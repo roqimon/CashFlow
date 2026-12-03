@@ -4922,6 +4922,38 @@ function setGeminiApiKey(val){
 }
 
 async function callGeminiWithRollingKeys(payload){
+  const appCfg = (typeof window !== 'undefined' && window.__APP_CONFIG__) || {};
+  if(appCfg.CUSTOM_AI_ENDPOINT && appCfg.CUSTOM_AI_KEY && appCfg.CUSTOM_AI_MODEL){
+    const endpoint = String(appCfg.CUSTOM_AI_ENDPOINT).replace(/\/+$/, '') + '/chat/completions';
+    const parts = payload?.contents?.[0]?.parts || [];
+    const openAiContent = parts.map(p => {
+      if(p.text) return { type: 'text', text: p.text };
+      if(p.inlineData?.data) return { type: 'image_url', image_url: { url: `data:${p.inlineData.mimeType || 'image/jpeg'};base64,${p.inlineData.data}` } };
+      return null;
+    }).filter(Boolean);
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timeoutId = controller ? setTimeout(() => controller.abort(), 15000) : null;
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + appCfg.CUSTOM_AI_KEY },
+        body: JSON.stringify({ model: appCfg.CUSTOM_AI_MODEL, max_tokens: 2048, temperature: 0.1, messages: [{ role: 'user', content: openAiContent }] }),
+        signal: controller ? controller.signal : undefined
+      });
+      if(timeoutId) clearTimeout(timeoutId);
+      if(!res.ok){
+        const errText = await res.text();
+        throw new Error(`Custom AI API error (${res.status}): ${errText}`);
+      }
+      const data = await res.json();
+      const text = data?.choices?.[0]?.message?.content || '';
+      return { candidates: [{ content: { parts: [{ text }] } }] };
+    } catch(err){
+      if(timeoutId) clearTimeout(timeoutId);
+      if(err && err.name === 'AbortError') throw new Error('Koneksi ke Custom AI API timeout (>15 detik).');
+      throw err;
+    }
+  }
   const keys = getGeminiApiKeys();
   if(!keys.length){
     throw new Error('Kunci Gemini API belum diisi');
