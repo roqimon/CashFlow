@@ -5642,8 +5642,14 @@ async function executeReceiptAiScan(file, apiKey){
   }catch(err){
     console.warn('[ArusKas] Scan receipt fallback:', err);
     if(statusBox){
+      const rawMsg = String(err && err.message ? err.message : err || '').trim();
+      let reason = 'Gagal membaca detail struk secara otomatis.';
+      if(/429|quota|resource_exhausted/i.test(rawMsg)) reason = 'Kuota Gemini API habis (429).';
+      else if(/401|403|api[_ ]?key|permission|unauthenticated/i.test(rawMsg)) reason = 'Kunci Gemini API tidak valid atau ditolak.';
+      else if(/404|not found/i.test(rawMsg)) reason = 'Model Gemini tidak ditemukan (404).';
+      else if(rawMsg) reason = rawMsg.slice(0, 140);
       statusBox.className='pratinjau';
-      statusBox.innerHTML='📝 <strong>Nota belum terbaca otomatis.</strong> Silakan masukkan nominal di bawah untuk mencatat langsung:';
+      statusBox.innerHTML=`📝 <strong>Nota belum terbaca otomatis.</strong> <small class="muted" style="display:block;margin-top:2px">Alasan: ${escapeHtml(reason)} Silakan masukkan nominal di bawah untuk mencatat langsung:</small>`;
     }
     setTimeout(()=>{ $('scanManualAmount')?.focus(); }, 150);
   }finally{
