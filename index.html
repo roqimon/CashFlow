@@ -4931,12 +4931,16 @@ async function callGeminiWithRollingKeys(payload){
 
   for(let i = 0; i < keys.length; i++){
     const apiKey = keys[i];
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timeoutId = controller ? setTimeout(() => controller.abort(), 20000) : null;
     try {
       const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(payload),
+        signal: controller ? controller.signal : undefined
       });
+      if(timeoutId) clearTimeout(timeoutId);
       if(res.ok){
         return await res.json();
       }
@@ -4948,7 +4952,10 @@ async function callGeminiWithRollingKeys(payload){
         continue;
       }
     } catch(networkErr){
-      lastError = networkErr;
+      if(timeoutId) clearTimeout(timeoutId);
+      lastError = networkErr && networkErr.name === 'AbortError'
+        ? new Error('Koneksi ke Gemini API timeout (>20 detik).')
+        : networkErr;
       console.warn('[ArusKas] Gemini fetch network error with key', i + 1, networkErr);
       if(i < keys.length - 1) continue;
     }
