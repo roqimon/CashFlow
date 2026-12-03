@@ -4929,10 +4929,11 @@ async function callGeminiWithRollingKeys(payload){
   const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent';
   let lastError = null;
 
+  const startedAt = Date.now();
   for(let i = 0; i < keys.length; i++){
     const apiKey = keys[i];
     const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    const timeoutId = controller ? setTimeout(() => controller.abort(), 20000) : null;
+    const timeoutId = controller ? setTimeout(() => controller.abort(), 10000) : null;
     try {
       const res = await fetch(url, {
         method: 'POST',
@@ -4954,10 +4955,10 @@ async function callGeminiWithRollingKeys(payload){
     } catch(networkErr){
       if(timeoutId) clearTimeout(timeoutId);
       lastError = networkErr && networkErr.name === 'AbortError'
-        ? new Error('Koneksi ke Gemini API timeout (>20 detik).')
+        ? new Error('Koneksi ke Gemini API timeout (>10 detik).')
         : networkErr;
       console.warn('[ArusKas] Gemini fetch network error with key', i + 1, networkErr);
-      if(i < keys.length - 1) continue;
+      if(i < keys.length - 1 && (Date.now() - startedAt) < 20000) continue;
     }
   }
   throw lastError || new Error('Semua Gemini API Key gagal diproses.');
