@@ -5657,7 +5657,7 @@ async function executeReceiptAiScan(file, apiKey){
       else if(/404|not found/i.test(rawMsg)) reason = 'Model Gemini tidak ditemukan (404).';
       else if(rawMsg) reason = rawMsg.slice(0, 140);
       statusBox.className='pratinjau';
-      statusBox.innerHTML=`📝 <strong>Nota belum terbaca otomatis.</strong> <small class="muted" style="display:block;margin-top:2px">Alasan: ${escapeHtml(reason)} Silakan masukkan nominal di bawah untuk mencatat langsung:</small>`;
+      statusBox.innerHTML=`📝 <strong>Nota belum terbaca otomatis.</strong> <small class="muted" style="display:block;margin-top:2px">Alasan: ${esc(reason)} Silakan masukkan nominal di bawah untuk mencatat langsung:</small>`;
     }
     setTimeout(()=>{ $('scanManualAmount')?.focus(); }, 150);
   }finally{
