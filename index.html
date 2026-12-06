@@ -821,7 +821,7 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
       color: var(--green, #1f8a5b);
     }
   </style>
-  <link rel="stylesheet" href="./warm-ui.css?v=20261207.2" />
+  <link rel="stylesheet" href="./warm-ui.css?v=20261207.3" />
 </head>
 <body>
 <div class="shell">
@@ -885,7 +885,7 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
             <button class="icon-btn quick-tool" id="scanBtn" type="button" title="Foto struk atau screenshot QRIS" aria-label="Catat dari foto"><img src="./icons/category/camera.svg" alt=""><span>Foto</span></button>
             <button class="primary" data-action="save-quick" type="button"><span aria-hidden="true">＋</span> Simpan</button>
           </div>
-          <div class="quick-template-strip" id="homeQuickTemplates"></div>
+          <div class="quick-template-strip" id="homeQuickTemplates" hidden></div>
           <label class="family-quick-toggle" id="homeFamilyToggleWrap" hidden><input type="checkbox" id="homeFamilyToggle"><span>🏠 Catat ke Kas Bersama</span></label>
           <div class="destination-chips-wrap" id="homeDestinationChips"></div>
           <div id="quickPreview" class="pratinjau" style="display:none"></div>
@@ -2000,7 +2000,7 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
 let deferredInstallPrompt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e;const b=document.getElementById('installBtn');if(b)b.style.display='block'});window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;const b=document.getElementById('installBtn');if(b)b.style.display='none';toast('ArusKas sudah dipasang di HP.')});
 if('serviceWorker' in navigator){
   navigator.serviceWorker.addEventListener('controllerchange',()=>{/* do not auto reload on background controller change */});
-  window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js?v=20261207.2').then(reg=>{reg.update()}).catch(()=>{})});
+  window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js?v=20261207.3').then(reg=>{reg.update()}).catch(()=>{})});
 }
 if(window.visualViewport){
   const onVPChange=()=>{
@@ -6820,6 +6820,11 @@ function updateScSelectUI(){
     el.classList.toggle('selected', sel);
     const cb = el.querySelector('.sc-cb');
     if(cb) cb.checked = sel;
+    const ind = el.querySelector('.sc-select-indicator');
+    if(ind){
+      ind.classList.toggle('selected', sel);
+      ind.textContent = sel ? '✓' : '';
+    }
   });
   updateBackButton();
 }
@@ -7484,7 +7489,7 @@ $('pocketSelectAllBtn')?.addEventListener('click',toggleSelectAllPockets);
 $('pocketModalSelectAllBtn')?.addEventListener('click',toggleSelectAllPockets);
 $('pocketBulkDelete')?.addEventListener('click',e=>{e.preventDefault();bulkDeletePockets()});
 $('pocketModalBulkDelete')?.addEventListener('click',e=>{e.preventDefault();bulkDeletePockets()});
-$('scToggleSelectBtn')?.addEventListener('click',()=>{if(scSelectMode)exitScSelectMode();if(typeof catSelectMode !== 'undefined' && catSelectMode) exitCatSelectMode();else startScSelectMode()});
+$('scToggleSelectBtn')?.addEventListener('click',()=>{if(scSelectMode){exitScSelectMode();return;}if(typeof catSelectMode !== 'undefined' && catSelectMode) exitCatSelectMode();startScSelectMode()});
 $('scSelectAllBtn')?.addEventListener('click',toggleSelectAllSc);
 $('scBulkDelete')?.addEventListener('click',e=>{e.preventDefault();bulkDeleteShortcuts()});
 $('catToggleSelectBtn')?.addEventListener('click',()=>{if(catSelectMode)exitCatSelectMode();else startCatSelectMode()});
@@ -8315,8 +8320,13 @@ function renderQuickTemplates(){
   const wrap=$('homeQuickTemplates');
   if(!wrap)return;
   const shortcuts=getSC().filter(s=>s&&s.showHome!==false).slice(0,6);
-  const fallback=[{code:'parkir 2rb',icon:'🛵',title:'Parkir 2rb'},{code:'es teh 5rb',icon:'🥤',title:'Es Teh 5rb'},{code:'makan 25rb',icon:'🍽️',title:'Makan 25rb'},{code:'bensin 30rb',icon:'⛽',title:'Bensin 30rb'}];
-  const items=shortcuts.length?shortcuts.map(s=>({cmd:s.amount?`${s.code} ${s.amount}`:`${s.code} `,icon:s.icon||'⚡',label:s.title,instant:!!s.amount})):fallback.map(f=>({cmd:f.code,icon:f.icon,label:f.title,instant:true}));
+  if(!shortcuts.length){
+    wrap.innerHTML='';
+    wrap.hidden=true;
+    return;
+  }
+  const items=shortcuts.map(s=>({cmd:s.amount?`${s.code} ${s.amount}`:`${s.code} `,icon:s.icon||'⚡',label:s.title,instant:!!s.amount}));
+  wrap.hidden=false;
   wrap.innerHTML=items.map(it=>`<button type="button" class="quick-template-chip" data-action="use-quick-template" data-cmd="${esc(it.cmd)}" data-instant="${it.instant?'1':'0'}"><span>${esc(it.icon)}</span><span>${esc(it.label)}</span></button>`).join('');
 }
 function renderHomeBillsAndDebts(arr=getTX()){

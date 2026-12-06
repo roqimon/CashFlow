@@ -86,8 +86,8 @@ body { background: var(--app-bg) !important; }
 .text-btn { color: var(--green2) !important; font-weight: 800; min-height: 38px; }
 .primary { background: var(--green) !important; color: #fff !important; border-radius: 15px; }
 .ghost { border-radius: 15px; }
-.input, .search, input, select, textarea { border-radius: 15px; border-color: var(--line) !important; background: var(--surface) !important; color: var(--ink) !important; }
-.input:focus, .search:focus, input:focus, select:focus, textarea:focus { border-color: var(--green) !important; box-shadow: 0 0 0 3px rgba(182, 83, 55, .14) !important; }
+.input, .search, input:not([type="checkbox"]):not([type="radio"]), select, textarea { border-radius: 15px; border-color: var(--line) !important; background: var(--surface) !important; color: var(--ink) !important; }
+.input:focus, .search:focus, input:not([type="checkbox"]):not([type="radio"]):focus, select:focus, textarea:focus { border-color: var(--green) !important; box-shadow: 0 0 0 3px rgba(182, 83, 55, .14) !important; }
 .income { color: var(--olive) !important; }
 .expense { color: var(--expense) !important; }
 .category-svg { display: block; width: 26px; height: 26px; object-fit: contain; filter: none; }
@@ -1432,6 +1432,7 @@ html[data-theme="dark"] .savings-date-icon img { filter: brightness(0) invert(94
 .wallet-pill-copy strong { font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .quick-template-strip { display: flex; gap: 6px; overflow-x: auto; padding: 8px 2px 2px; scrollbar-width: none; }
+.quick-template-strip[hidden] { display: none !important; }
 .quick-template-strip::-webkit-scrollbar { display: none; }
 .quick-template-chip { flex: none; display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface2); color: var(--ink); font-size: 11.5px; font-weight: 700; }
 .quick-template-chip:hover { border-color: var(--green); }
@@ -1484,6 +1485,63 @@ html[data-theme="dark"] .home-due-reminder { background: #3b2d1b !important; bor
 .family-quick-toggle { display: inline-flex; align-items: center; gap: 7px; margin-top: 8px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface2); font-size: 11.5px; font-weight: 750; color: var(--ink); cursor: pointer; }
 .family-quick-toggle[hidden] { display: none !important; }
 .family-quick-toggle input { width: 15px !important; height: 15px !important; min-width: 15px !important; accent-color: var(--green); margin: 0 !important; }
+
+.tx-item .tx-cb,
+.pocket-manage-item .pocket-cb,
+.category-manage-item .cat-cb,
+.shortcut-manage-item .sc-cb,
+.share-wa-pocket-cb {
+  width: 22px !important;
+  min-width: 22px !important;
+  max-width: 22px !important;
+  height: 22px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 6px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  appearance: auto !important;
+  -webkit-appearance: checkbox !important;
+  accent-color: var(--green) !important;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+#homeTxList .tx-item.selectable,
+#txList .tx-item.selectable {
+  grid-template-columns: 30px minmax(0, 1fr) auto !important;
+  padding: 10px 12px !important;
+  border-radius: 16px !important;
+  border: 1px solid var(--line);
+}
+.tx-item.selected,
+#txList .tx-item.selected,
+.page[data-page="home"] #homeTxList .tx-item.selected,
+#pocketManager .pocket-manage-item.selected,
+#pocketModalManagerList .pocket-manage-item.selected,
+.pocket-manage-item.selected,
+#shortcutList .shortcut-manage-item.selected,
+.shortcut-manage-item.selected,
+#catManager .category-manage-item.selected,
+.category-manage-item.selected {
+  background: color-mix(in srgb, var(--green) 16%, var(--surface)) !important;
+  border: 2px solid var(--green) !important;
+  box-shadow: inset 5px 0 0 var(--green) !important;
+}
+.sc-select-indicator {
+  width: 22px !important;
+  height: 22px !important;
+  flex: 0 0 22px !important;
+  border: 2px solid var(--muted) !important;
+  background: var(--surface) !important;
+  font-weight: 900;
+}
+.sc-select-indicator.selected {
+  background: var(--green) !important;
+  border-color: var(--green) !important;
+  color: #fff !important;
+}
+.bulk-bar { z-index: 220 !important; }
 
 /* Desktop & Laptop Operational Dashboard Layout (>= 1024px) */
 @media (min-width: 1024px) {

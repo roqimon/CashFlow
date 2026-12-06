@@ -251,6 +251,194 @@ async function main() {
     });
     assert.deepEqual(brokenImgs, [], `No broken local images allowed, found: ${JSON.stringify(brokenImgs)}`);
 
+    // Regression 1 & 2: Multi-select visual distinction, exit toggle, bulk delete, and empty quick shortcuts hidden on Home
+    // Initially after aruskas_cleared=1 there are 0 shortcuts -> Home quick templates must be hidden
+    await page.click('.nav [data-nav="home"]');
+    await page.waitForSelector('.page[data-page="home"].active');
+    const initialEmptyHomeSc = await page.evaluate(() => {
+      const wrap = document.getElementById('homeQuickTemplates');
+      return {
+        hiddenProp: wrap?.hidden,
+        display: wrap ? getComputedStyle(wrap).display : '',
+        chipCount: wrap ? wrap.querySelectorAll('.quick-template-chip').length : -1
+      };
+    });
+    assert.equal(initialEmptyHomeSc.hiddenProp, true, '#homeQuickTemplates must be hidden when no shortcuts exist in Settings');
+    assert.equal(initialEmptyHomeSc.display, 'none', '#homeQuickTemplates computed display must be none when hidden');
+    assert.equal(initialEmptyHomeSc.chipCount, 0, '#homeQuickTemplates must have 0 chips when no shortcuts exist');
+
+    await page.click('.nav [data-nav="settings"]');
+    await page.waitForSelector('.page[data-page="settings"].active');
+
+    // Add 2 shortcuts via UI, verify Home shows 2 chips, then test Pintasan multi-select + bulk delete
+    await page.click('[data-settings-toggle="shortcuts"]');
+    await page.waitForSelector('#settingsShortcutsPanel:not([hidden])');
+    for (const scItem of [{ code: 'kopi', title: 'Kopi Pagi', amount: '15000' }, { code: 'parkir', title: 'Parkir Motor', amount: '2000' }]) {
+      await page.click('[data-action="open-shortcut-editor"]');
+      await page.fill('#scCode', scItem.code);
+      await page.fill('#scTitle', scItem.title);
+      await page.click('#scCategory + .select-shell .fancy-select');
+      await page.click('#scCategory + .select-shell .fancy-option[data-value="Makan"]');
+      await page.fill('#scAmount', scItem.amount);
+      await page.click('#shortcutForm button[type="submit"]');
+    }
+    await page.waitForFunction(() => document.querySelectorAll('#shortcutList .shortcut-manage-item').length === 2);
+
+    await page.click('#scToggleSelectBtn');
+    await page.waitForSelector('#scBulkBar.show');
+    // Toggle 1st shortcut and verify clear visual difference vs 2nd unselected shortcut
+    await page.locator('#shortcutList .shortcut-manage-item').first().click();
+    const scStyleDiff = await page.evaluate(() => {
+      const items = Array.from(document.querySelectorAll('#shortcutList .shortcut-manage-item'));
+      const first = items[0], second = items[1];
+      const fInd = first.querySelector('.sc-select-indicator');
+      const sInd = second.querySelector('.sc-select-indicator');
+      return {
+        countText: document.getElementById('scSelCount')?.textContent,
+        firstSelected: first.classList.contains('selected'),
+        secondSelected: second.classList.contains('selected'),
+        firstCheck: fInd?.textContent?.trim(),
+        secondCheck: sInd?.textContent?.trim(),
+        firstBg: getComputedStyle(first).backgroundColor,
+        secondBg: getComputedStyle(second).backgroundColor,
+        firstBorder: getComputedStyle(first).borderColor,
+        secondBorder: getComputedStyle(second).borderColor
+      };
+    });
+    assert.equal(scStyleDiff.countText, '1 dipilih');
+    assert.equal(scStyleDiff.firstSelected, true);
+    assert.equal(scStyleDiff.secondSelected, false);
+    assert.equal(scStyleDiff.firstCheck, '✓');
+    assert.equal(scStyleDiff.secondCheck, '');
+    assert.notEqual(scStyleDiff.firstBg, scStyleDiff.secondBg, 'Selected shortcut must have distinct background color');
+    assert.notEqual(scStyleDiff.firstBorder, scStyleDiff.secondBorder, 'Selected shortcut must have distinct border color');
+    // Verify clicking "Selesai" (#scToggleSelectBtn) cleanly exits scSelectMode
+    await page.click('#scToggleSelectBtn');
+    const exitedSc = await page.evaluate(() => !document.getElementById('scBulkBar')?.classList.contains('show'));
+    assert.equal(exitedSc, true, 'Clicking Selesai on Pintasan Cepat must exit select mode');
+
+    // Now re-enter, select all shortcuts, and bulk delete all of them
+    await page.click('#scToggleSelectBtn');
+    await page.waitForSelector('#scBulkBar.show');
+    await page.click('#scSelectAllBtn');
+    await page.click('#scBulkDelete');
+    await page.waitForSelector('#confirmModal.active');
+    await page.click('#confirmOk');
+    await page.waitForFunction(() => document.querySelectorAll('#shortcutList .shortcut-manage-item').length === 0);
+
+    // Navigate Home and verify quick shortcut strip is completely removed/hidden when no shortcuts exist
+    await page.click('.nav [data-nav="home"]');
+    await page.waitForSelector('.page[data-page="home"].active');
+    const homeScState = await page.evaluate(() => {
+      const wrap = document.getElementById('homeQuickTemplates');
+      return {
+        exists: !!wrap,
+        hiddenProp: wrap?.hidden,
+        display: wrap ? getComputedStyle(wrap).display : '',
+        chipCount: wrap ? wrap.querySelectorAll('.quick-template-chip').length : -1
+      };
+    });
+    assert.equal(homeScState.hiddenProp, true, '#homeQuickTemplates must be hidden when no shortcuts exist');
+    assert.equal(homeScState.display, 'none', '#homeQuickTemplates computed display must be none when hidden');
+    assert.equal(homeScState.chipCount, 0, '#homeQuickTemplates must render 0 chips when no shortcuts exist');
+    console.log('✔ Empty Home shortcuts hidden cleanly & Pintasan multi-select verified');
+
+    // 2b. Settings -> Pos Anggaran & Kategori multi-select visual diff
+    await page.click('.nav [data-nav="settings"]');
+    await page.waitForSelector('.page[data-page="settings"].active');
+    await page.click('[data-settings-toggle="pockets"]');
+    await page.waitForSelector('#settingsPocketsPanel:not([hidden])');
+    if (await page.locator('#pocketManager .pocket-manage-item').count() < 2) {
+      await page.click('[data-action="new-pocket"]');
+      await page.waitForSelector('#pocketModal.active');
+      await page.fill('#pocketFormName', 'Belanja Dapur');
+      await page.fill('#pocketFormAmount', '500000');
+      await page.click('#pocketForm button[type="submit"]');
+      await page.waitForFunction(() => document.querySelectorAll('#pocketManager .pocket-manage-item').length >= 2);
+    }
+    await page.click('#pocketToggleSelectBtn');
+    await page.waitForSelector('#pocketBulkBar.show');
+    await page.locator('#pocketManager .pocket-manage-item').first().click();
+    const pocketSelectDiff = await page.evaluate(() => {
+      const items = Array.from(document.querySelectorAll('#pocketManager .pocket-manage-item'));
+      const cb0 = items[0].querySelector('.pocket-cb');
+      const cb1 = items[1]?.querySelector('.pocket-cb');
+      const rect0 = cb0.getBoundingClientRect();
+      return {
+        cb0Checked: cb0.checked,
+        cb1Checked: cb1?.checked,
+        cbWidth: Math.round(rect0.width),
+        cbHeight: Math.round(rect0.height),
+        bg0: getComputedStyle(items[0]).backgroundColor,
+        bg1: items[1] ? getComputedStyle(items[1]).backgroundColor : ''
+      };
+    });
+    assert.equal(pocketSelectDiff.cb0Checked, true);
+    assert.equal(pocketSelectDiff.cb1Checked, false);
+    assert.equal(pocketSelectDiff.cbWidth, 22, 'Checkbox width must be 22px (not distorted by input padding)');
+    assert.equal(pocketSelectDiff.cbHeight, 22, 'Checkbox height must be 22px');
+    assert.notEqual(pocketSelectDiff.bg0, pocketSelectDiff.bg1, 'Selected pocket must have distinct background color');
+    await page.click('[data-exit-pocket-select]');
+
+    await page.click('[data-settings-toggle="categories"]');
+    await page.waitForSelector('#settingsCategoriesPanel:not([hidden])');
+    await page.click('#catToggleSelectBtn');
+    await page.waitForSelector('#catBulkBar.show');
+    await page.locator('#catManager .category-manage-item.selectable').first().click();
+    const catSelectDiff = await page.evaluate(() => {
+      const items = Array.from(document.querySelectorAll('#catManager .category-manage-item.selectable'));
+      const cb0 = items[0].querySelector('.cat-cb');
+      const cb1 = items[1]?.querySelector('.cat-cb');
+      return {
+        cb0Checked: cb0.checked,
+        cb1Checked: cb1?.checked,
+        bg0: getComputedStyle(items[0]).backgroundColor,
+        bg1: items[1] ? getComputedStyle(items[1]).backgroundColor : ''
+      };
+    });
+    assert.equal(catSelectDiff.cb0Checked, true);
+    assert.equal(catSelectDiff.cb1Checked, false);
+    assert.notEqual(catSelectDiff.bg0, catSelectDiff.bg1, 'Selected category must have distinct background color');
+    await page.click('[data-exit-cat-select]');
+
+    // 2c. Transactions ("Daftar Transaksi") multi-select, visual distinction & bulk delete
+    await page.click('.nav [data-nav="transactions"]');
+    await page.waitForSelector('.page[data-page="transactions"].active');
+    const txCountBefore = await page.locator('#txList .tx-item').count();
+    assert.ok(txCountBefore >= 2, `Need at least 2 transactions to test multi-select, got ${txCountBefore}`);
+    await page.click('#txToggleSelectBtn');
+    await page.waitForSelector('#txBulkBar.show');
+    await page.locator('#txList .tx-item').first().click();
+    const txSelectDiff = await page.evaluate(() => {
+      const items = Array.from(document.querySelectorAll('#txList .tx-item'));
+      const cb0 = items[0].querySelector('.tx-cb');
+      const cb1 = items[1].querySelector('.tx-cb');
+      const rect0 = cb0.getBoundingClientRect();
+      return {
+        selCount: document.getElementById('txSelCount')?.textContent,
+        cb0Checked: cb0.checked,
+        cb1Checked: cb1.checked,
+        cbWidth: Math.round(rect0.width),
+        cbHeight: Math.round(rect0.height),
+        bg0: getComputedStyle(items[0]).backgroundColor,
+        bg1: getComputedStyle(items[1]).backgroundColor,
+        border0: getComputedStyle(items[0]).borderColor,
+        border1: getComputedStyle(items[1]).borderColor
+      };
+    });
+    assert.equal(txSelectDiff.selCount, '1 dipilih');
+    assert.equal(txSelectDiff.cb0Checked, true);
+    assert.equal(txSelectDiff.cb1Checked, false);
+    assert.equal(txSelectDiff.cbWidth, 22);
+    assert.equal(txSelectDiff.cbHeight, 22);
+    assert.notEqual(txSelectDiff.bg0, txSelectDiff.bg1, 'Checked transaction must have distinct background color');
+    assert.notEqual(txSelectDiff.border0, txSelectDiff.border1, 'Checked transaction must have distinct border color');
+    await page.click('#txBulkDelete');
+    await page.waitForSelector('#confirmModal.active');
+    await page.click('#confirmOk');
+    await page.waitForFunction((expected) => document.querySelectorAll('#txList .tx-item').length === expected, txCountBefore - 1);
+    console.log('✔ Pos, Kategori, and Transaksi multi-select + visual diff + bulk delete verified');
+
     // Check Desktop 1280x800 and 1024x768 across tabs
     for (const vp of [{ width: 1280, height: 800 }, { width: 1024, height: 768 }]) {
       await dPage.setViewportSize(vp);
