@@ -28,7 +28,7 @@ test('a signed-in account refreshes cloud data when the app returns to the foreg
       setItem: (key, value) => storage.set(key, String(value)),
       removeItem: key => storage.delete(key),
     },
-    location: { href: 'https://kas.bisabaca.web.id/#home/guard', pathname: '/', search: '', hash: '#home/guard' },
+    location: { href: 'https://kas.bpservice.web.id/#home/guard', pathname: '/', search: '', hash: '#home/guard' },
     URL,
     AbortController,
     Storage: class Storage {},

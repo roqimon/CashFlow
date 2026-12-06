@@ -19,7 +19,7 @@ Email/password is the first login method. Google OAuth is not enabled because no
 
 ## VPS routing
 
-Install this service directory at `/opt/cashflow-account`, owned by a dedicated non-root `cashflow` user. Add the API handler before the static file handler in the existing `kas.bisabaca.web.id` Caddy site:
+Install this service directory at `/opt/cashflow-account`, owned by a dedicated non-root `cashflow` user. Add the API handler before the static file handler in the existing `kas.bpservice.web.id` Caddy site:
 
 ```caddyfile
 handle /api/account/* {
@@ -27,7 +27,7 @@ handle /api/account/* {
 }
 ```
 
-The remaining site handler should continue serving `/home/ubuntu/CashFlow`. The systemd unit template is `cashflow-account.service`; create its dedicated OS user and `/etc/cashflow-account.env` from `env.example` with a separate PostgreSQL role/database, `APP_ORIGIN=https://kas.bisabaca.web.id`, and SMTP settings before enabling it. Do not point `DATABASE_URL` at the BisaBaca database or give this service access to BisaBaca's environment file. Run `npm ci --omit=dev` in `/opt/cashflow-account` after copying the service files there.
+The remaining site handler should continue serving `/home/ubuntu/CashFlow`. The systemd unit template is `cashflow-account.service`; create its dedicated OS user and `/etc/cashflow-account.env` from `env.example` with a separate PostgreSQL role/database, `APP_ORIGIN=https://kas.bpservice.web.id`, and SMTP settings before enabling it. Do not point `DATABASE_URL` at the BisaBaca database or give this service access to BisaBaca's environment file. Run `npm ci --omit=dev` in `/opt/cashflow-account` after copying the service files there.
 
 Create the database and apply its schema as an administrator:
 

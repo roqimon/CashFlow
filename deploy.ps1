@@ -29,5 +29,5 @@ ssh -o BatchMode=yes bisabaca-vps "cd /home/ubuntu/CashFlow && git pull origin m
 
 Write-Host "`n========================================" -ForegroundColor Green
 Write-Host "[BERHASIL] Aplikasi ArusKas berhasil di-update di VPS!" -ForegroundColor Green
-Write-Host "- https://kas.bisabaca.web.id/" -ForegroundColor Yellow
+Write-Host "- https://kas.bpservice.web.id/" -ForegroundColor Yellow
 Write-Host "========================================" -ForegroundColor Green

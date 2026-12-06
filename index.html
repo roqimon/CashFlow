@@ -1670,7 +1670,7 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
 <div class="modal" id="receiptPhotoModal" aria-hidden="true"><div class="sheet receipt-photo-sheet" role="dialog" aria-modal="true" aria-labelledby="receiptPhotoTitle"><div class="row"><div><h3 id="receiptPhotoTitle" style="margin:0">Foto Nota</h3><p class="muted" id="receiptPhotoDate" style="margin:3px 0 0;font-size:12px"></p></div><button class="icon-btn" id="receiptPhotoClose" type="button" aria-label="Tutup foto nota">×</button></div><img id="receiptPhotoFull" alt="Foto nota tersimpan"><div id="receiptPhotoTransactions"></div><div class="receipt-photo-actions"><button class="ghost" id="receiptPhotoDownload" type="button">Unduh foto</button></div><button class="text-btn receipt-photo-delete" id="receiptPhotoDelete" type="button">Hapus foto nota</button></div></div>
 <div class="modal" id="receiptShareFallbackModal" aria-hidden="true"><div class="sheet receipt-share-fallback-sheet" role="dialog" aria-modal="true" aria-labelledby="receiptShareFallbackTitle"><div class="row"><h3 id="receiptShareFallbackTitle" style="margin:0">Simpan foto untuk WhatsApp</h3><button class="icon-btn" id="receiptShareFallbackClose" type="button" aria-label="Tutup">×</button></div><p class="muted">Perangkat ini belum bisa membagikan semua foto langsung. Unduh tiap foto, lalu lampirkan dari WhatsApp.</p><div id="receiptShareFallbackList"></div><label class="receipt-share-fallback-text">Pesan yang akan dikirim<textarea id="receiptShareFallbackText" readonly rows="4"></textarea></label><button class="primary" id="receiptShareFallbackWhatsApp" type="button">Buka WhatsApp dengan pesan</button></div></div>
 <div class="modal" id="photoChoiceModal" aria-hidden="true"><div class="sheet" role="dialog" aria-modal="true" style="max-width:380px;text-align:center;border-radius:26px;padding:22px 18px"><div style="width:52px;height:52px;border-radius:50%;background:#eaf6ef;color:var(--green);font-size:26px;display:grid;place-items:center;margin:0 auto 12px">📷</div><h3 style="margin:0 0 6px;font-size:18px">Pilih Sumber Foto</h3><p class="muted" style="margin:0 0 18px;font-size:12.5px;line-height:1.4">Ambil foto struk langsung dengan kamera HP atau pilih dari galeri.</p><div style="display:grid;gap:10px"><button class="primary" id="btnTakePhoto" type="button" style="min-height:48px;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px"><span>📸</span><span>Ambil Foto (Kamera Langsung)</span></button><button class="ghost" id="btnPickGallery" type="button" style="min-height:48px;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--surface2);border:1px solid var(--line)"><span>🖼️</span><span>Pilih dari Galeri / File</span></button><button class="ghost" id="btnCancelPhotoChoice" type="button" style="min-height:42px;font-size:13px;font-weight:700">Batal</button></div></div></div>
-<div class="modal" id="voiceNoticeModal" aria-hidden="true"><div class="sheet" role="dialog" aria-modal="true" style="max-width:390px;text-align:center;border-radius:26px;padding:22px 18px"><div style="width:52px;height:52px;border-radius:50%;background:#eaf6ef;color:var(--green);font-size:26px;display:grid;place-items:center;margin:0 auto 12px">🎙️</div><h3 style="margin:0 0 6px;font-size:18px">Fitur Suara di HP</h3><p class="muted" style="margin:0 0 16px;font-size:12.5px;line-height:1.45">Browser HP membatasi akses mikrofon web pada jaringan <strong>HTTP lokal</strong>. Untuk mencatat dengan suara:</p><div style="display:grid;gap:10px;text-align:left"><div style="background:var(--surface2);border:1px solid var(--line);border-radius:16px;padding:12px"><strong style="display:block;font-size:13px;color:var(--ink);margin-bottom:3px">1. Gunakan Dikte Keyboard HP (Paling Praktis)</strong><span class="muted" style="font-size:12px;line-height:1.35;display:block">Ketuk kotak input teks, lalu tekan tombol <strong>Mikrofon (🎙️)</strong> pada keyboard bawaan HP Anda.</span></div><div style="background:var(--surface2);border:1px solid var(--line);border-radius:16px;padding:12px"><strong style="display:block;font-size:13px;color:var(--ink);margin-bottom:3px">2. Buka Versi Resmi HTTPS</strong><span class="muted" style="font-size:12px;line-height:1.35;display:block">Buka web resmi ber-HTTPS di mana izin mikrofon diizinkan penuh oleh Google Chrome.</span><a href="https://kas.bisabaca.web.id/" target="_blank" rel="noopener" class="primary" style="display:inline-flex;align-items:center;justify-content:center;margin-top:8px;padding:8px 14px;border-radius:999px;font-size:12px;text-decoration:none">Buka https://kas.bisabaca.web.id/ ↗</a></div></div><div class="dialog-actions" style="margin-top:16px"><button class="primary" id="voiceNoticeClose" type="button" style="width:100%;min-height:44px">Saya Mengerti</button></div></div></div>
+<div class="modal" id="voiceNoticeModal" aria-hidden="true"><div class="sheet" role="dialog" aria-modal="true" style="max-width:390px;text-align:center;border-radius:26px;padding:22px 18px"><div style="width:52px;height:52px;border-radius:50%;background:#eaf6ef;color:var(--green);font-size:26px;display:grid;place-items:center;margin:0 auto 12px">🎙️</div><h3 style="margin:0 0 6px;font-size:18px">Fitur Suara di HP</h3><p class="muted" style="margin:0 0 16px;font-size:12.5px;line-height:1.45">Browser HP membatasi akses mikrofon web pada jaringan <strong>HTTP lokal</strong>. Untuk mencatat dengan suara:</p><div style="display:grid;gap:10px;text-align:left"><div style="background:var(--surface2);border:1px solid var(--line);border-radius:16px;padding:12px"><strong style="display:block;font-size:13px;color:var(--ink);margin-bottom:3px">1. Gunakan Dikte Keyboard HP (Paling Praktis)</strong><span class="muted" style="font-size:12px;line-height:1.35;display:block">Ketuk kotak input teks, lalu tekan tombol <strong>Mikrofon (🎙️)</strong> pada keyboard bawaan HP Anda.</span></div><div style="background:var(--surface2);border:1px solid var(--line);border-radius:16px;padding:12px"><strong style="display:block;font-size:13px;color:var(--ink);margin-bottom:3px">2. Buka Versi Resmi HTTPS</strong><span class="muted" style="font-size:12px;line-height:1.35;display:block">Buka web resmi ber-HTTPS di mana izin mikrofon diizinkan penuh oleh Google Chrome.</span><a href="https://kas.bpservice.web.id/" target="_blank" rel="noopener" class="primary" style="display:inline-flex;align-items:center;justify-content:center;margin-top:8px;padding:8px 14px;border-radius:999px;font-size:12px;text-decoration:none">Buka https://kas.bpservice.web.id/ ↗</a></div></div><div class="dialog-actions" style="margin-top:16px"><button class="primary" id="voiceNoticeClose" type="button" style="width:100%;min-height:44px">Saya Mengerti</button></div></div></div>
 <div class="modal" id="scanModal" aria-hidden="true"><div class="sheet" role="dialog" aria-modal="true" style="max-width:440px"><div class="row"><h3 style="margin:0">Catat dari Nota</h3><button class="icon-btn" data-action="close-scan-modal" type="button">×</button></div><div style="margin:10px 0;text-align:center"><img id="scanPreviewImg" src="" alt="Pratinjau Nota" style="max-height:160px;max-width:100%;border-radius:14px;border:1px solid var(--line);object-fit:contain;background:var(--surface2)"></div><div id="scanStatusBox" class="pratinjau" style="margin-bottom:12px;display:block"></div><input type="hidden" id="scanApiKeyInput"><button type="button" id="scanAnalyzeBtn" style="display:none"></button><div class="form-grid" id="scanManualSection"><label class="wide">Tujuan & Pos Anggaran<select id="scanManualPocketSelect" style="width:100%"></select></label><label>Keterangan / Toko<input id="scanManualTitle" placeholder="Contoh: Indomaret, Makan Siang" autocomplete="off"></label><label>Nominal<input id="scanManualAmount" inputmode="numeric" placeholder="Contoh: 45.000" autocomplete="off"></label><label class="wide">Tanggal nota<input id="scanManualDate" type="date"></label><label class="wide">Kategori<select id="scanManualCategory"></select></label><label class="wide" id="scanManualWorkTypeWrap">Jenis pengeluaran kerja<select id="scanManualWorkType"><option value="">Pilih jenis deklarasi</option><option value="Fuel">Fuel</option><option value="Tol">Tol</option><option value="Parkir">Parkir</option><option value="Hotel">Hotel</option><option value="Laundry">Laundry</option><option value="Tiket">Tiket</option><option value="UPD">UPD</option><option value="Wrapping">Wrapping</option><option value="Cuci Mobil">Cuci Mobil</option><option value="Taxi">Taxi</option></select></label></div><div class="dialog-actions" style="margin-top:14px"><button class="ghost" data-action="close-scan-modal" type="button">Batal</button><button class="primary" id="scanManualSaveBtn" type="button">Simpan Transaksi</button></div></div></div>
 <div class="toast" id="toast"></div>
 <datalist id="catOptions"></datalist>
@@ -2167,7 +2167,7 @@ function generateCustomWhatsAppRecap(opts){
     sections.push('*Catatan:* '+String(opts.customNote).trim());
   }
 
-  sections.push('_ArusKas (https://kas.bisabaca.web.id/)_');
+  sections.push('_ArusKas (https://kas.bpservice.web.id/)_');
 
   return sections.join('\n\n');
 }
@@ -4917,45 +4917,91 @@ function getGeminiApiKey(){
   return keys[0] || '';
 }
 
+function hasConfiguredCustomAi(){
+  const cfg = (typeof window !== 'undefined' && window.__APP_CONFIG__) || {};
+  if(Array.isArray(cfg.CUSTOM_AI_PROVIDERS) && cfg.CUSTOM_AI_PROVIDERS.some(p => p && p.endpoint && p.apiKey && p.model)) return true;
+  return Boolean(cfg.CUSTOM_AI_ENDPOINT && cfg.CUSTOM_AI_KEY && cfg.CUSTOM_AI_MODEL);
+}
+
 function setGeminiApiKey(val){
   localStorage.setItem(KEY_GEMINI_API, String(val||'').trim());
 }
 
 async function callGeminiWithRollingKeys(payload){
   const appCfg = (typeof window !== 'undefined' && window.__APP_CONFIG__) || {};
-  if(appCfg.CUSTOM_AI_ENDPOINT && appCfg.CUSTOM_AI_KEY && appCfg.CUSTOM_AI_MODEL){
-    const endpoint = String(appCfg.CUSTOM_AI_ENDPOINT).replace(/\/+$/, '') + '/chat/completions';
+  const customProviders = Array.isArray(appCfg.CUSTOM_AI_PROVIDERS) && appCfg.CUSTOM_AI_PROVIDERS.length
+    ? appCfg.CUSTOM_AI_PROVIDERS.filter(p => p && p.endpoint && p.apiKey && p.model)
+    : (appCfg.CUSTOM_AI_ENDPOINT && appCfg.CUSTOM_AI_KEY && appCfg.CUSTOM_AI_MODEL
+        ? [{ name: 'custom-ai', endpoint: appCfg.CUSTOM_AI_ENDPOINT, apiKey: appCfg.CUSTOM_AI_KEY, model: appCfg.CUSTOM_AI_MODEL }]
+        : []);
+
+  if(customProviders.length){
     const parts = payload?.contents?.[0]?.parts || [];
-    const openAiContent = parts.map(p => {
-      if(p.text) return { type: 'text', text: p.text };
-      if(p.inlineData?.data) return { type: 'image_url', image_url: { url: `data:${p.inlineData.mimeType || 'image/jpeg'};base64,${p.inlineData.data}` } };
-      return null;
-    }).filter(Boolean);
-    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    const timeoutId = controller ? setTimeout(() => controller.abort(), 15000) : null;
-    try {
-      const customBody = { model: appCfg.CUSTOM_AI_MODEL, max_tokens: 800, temperature: 0, messages: [{ role: 'user', content: openAiContent }] };
-      if(payload?.generationConfig?.responseMimeType === 'application/json'){
+    const sysText = payload?.systemInstruction?.parts?.map(p => p.text).filter(Boolean).join('\n') || '';
+    const genCfg = payload?.generationConfig || {};
+    const maxTokens = Number(genCfg.maxOutputTokens) || 512;
+    const temperature = typeof genCfg.temperature === 'number' ? genCfg.temperature : 0.1;
+    let lastCustomErr = null;
+
+    for(let idx = 0; idx < customProviders.length; idx++){
+      const provider = customProviders[idx];
+      const endpoint = String(provider.endpoint).replace(/\/+$/, '') + '/chat/completions';
+      const openAiContent = parts.map(p => {
+        if(p.text) return { type: 'text', text: p.text };
+        if(p.inlineData?.data){
+          const imgObj = { url: `data:${p.inlineData.mimeType || 'image/jpeg'};base64,${p.inlineData.data}` };
+          if(provider.imageDetail) imgObj.detail = provider.imageDetail;
+          return { type: 'image_url', image_url: imgObj };
+        }
+        return null;
+      }).filter(Boolean);
+      const messages = [];
+      if(sysText) messages.push({ role: 'system', content: sysText });
+      messages.push({ role: 'user', content: openAiContent.length === 1 && openAiContent[0].type === 'text' ? openAiContent[0].text : openAiContent });
+
+      const customBody = { model: provider.model, max_tokens: maxTokens, temperature, messages };
+      if(genCfg.responseMimeType === 'application/json'){
         customBody.response_format = { type: 'json_object' };
       }
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + appCfg.CUSTOM_AI_KEY },
-        body: JSON.stringify(customBody),
-        signal: controller ? controller.signal : undefined
-      });
-      if(timeoutId) clearTimeout(timeoutId);
-      if(!res.ok){
-        const errText = await res.text();
-        throw new Error(`Custom AI API error (${res.status}): ${errText}`);
+      if(provider.reasoningEffort){
+        customBody.reasoning_effort = provider.reasoningEffort;
       }
-      const data = await res.json();
-      const text = data?.choices?.[0]?.message?.content || '';
-      return { candidates: [{ content: { parts: [{ text }] } }] };
-    } catch(err){
-      if(timeoutId) clearTimeout(timeoutId);
-      if(err && err.name === 'AbortError') throw new Error('Koneksi ke Custom AI API timeout (>15 detik).');
-      throw err;
+
+      const timeoutMs = Number(provider.timeoutMs) || 10000;
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timeoutId = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + provider.apiKey },
+          body: JSON.stringify(customBody),
+          signal: controller ? controller.signal : undefined
+        });
+        if(timeoutId) clearTimeout(timeoutId);
+        if(!res.ok){
+          const errText = await res.text();
+          lastCustomErr = new Error(`Custom AI (${provider.name || provider.model}) error (${res.status}): ${errText}`);
+          console.warn('[ArusKas] Custom AI provider failed:', provider.name || provider.model, res.status);
+          continue;
+        }
+        const data = await res.json();
+        const text = data?.choices?.[0]?.message?.content || '';
+        if(!String(text).trim()){
+          lastCustomErr = new Error(`Custom AI (${provider.name || provider.model}) mengembalikan respon kosong.`);
+          console.warn('[ArusKas] Custom AI empty response:', provider.name || provider.model);
+          continue;
+        }
+        return { candidates: [{ content: { parts: [{ text }] } }] };
+      } catch(err){
+        if(timeoutId) clearTimeout(timeoutId);
+        lastCustomErr = (err && err.name === 'AbortError')
+          ? new Error(`Koneksi ke ${provider.name || provider.model} timeout (>${Math.round(timeoutMs/1000)} detik).`)
+          : err;
+        console.warn('[ArusKas] Custom AI fetch error:', provider.name || provider.model, lastCustomErr);
+      }
+    }
+    if(lastCustomErr && !getGeminiApiKeys().length){
+      throw lastCustomErr;
     }
   }
   const keys = getGeminiApiKeys();
@@ -5039,34 +5085,25 @@ function saveDirectTransaction(txData){
 }
 
 async function aiCorrectTransactionText(rawText, apiKey){
-  if(!apiKey) apiKey=getGeminiApiKey();
-  if(!apiKey) throw new Error('Kunci Gemini API belum diisi');
+  if(!apiKey && !hasConfiguredCustomAi()){
+    apiKey=getGeminiApiKey();
+    if(!apiKey) throw new Error('Kunci AI API belum diisi');
+  }
   const cleanInput=cleanSpeechDuplicates(rawText);
   if(!cleanInput) throw new Error('Teks transaksi kosong');
   const existingCats=getCatList().join(', ');
   const pList=getPockets();
-  const activePocketsInfo=pList.length?pList.map(p=>`${p.name} (id: ${p.id})`).join(', '):'Belum ada pos khusus';
+  const activePocketsInfo=pList.length?pList.map(p=>`${p.name}:${p.id}`).join(','):'bebas';
   const activeST=getActiveSTSession();
-  const activeSTInfo=activeST?`Tersedia Sesi Dinas: ${activeST.label} (id: ${activeST.id})`:'Tidak ada sesi dinas aktif';
-  const prompt=`Anda adalah asisten pencatat transaksi keuangan ArusKas.
-Tugas Anda:
-1. Koreksi kesalahan ketik (typo), singkatan (misal: bbm = BBM, mkn = Makan, bensin = Bensin, tf = Transfer, byr = Bayar), atau pengulangan kata/stutter akibat pengenalan suara pada teks input berikut: "${cleanInput}".
-2. Ekstrak data transaksi keuangan ke format JSON murni TANPA markdown/backticks:
-{
-  "title": "Nama transaksi bersih dan wajar (contoh: BBM / Bensin, Makan Siang, Belanja Sayur)",
-  "amount": 200000,
-  "category": "Kategori yang paling cocok: ${existingCats} atau Makan, Belanja, Transport, Tagihan, Rumah, Digital, Akademik, Kesehatan, Investasi, Lainnya, Pemasukan",
-  "pocketId": "Pilih ID pos yang paling cocok dari daftar: [${activePocketsInfo}], atau bebas jika pribadi di luar pos",
-  "source": "${activeST ? 'st jika dinas/reimburse kantor, atau personal' : 'personal'}",
-  "type": "expense" atau "income",
-  "note": "Catatan ringkas bila ada"
-}
-Format nominal adalah angka bulat tanpa tanda baca (misal: 200rb atau dua ratus ribu -> 200000).
-Kembalikan HANYA format JSON valid.`;
+  const systemPrompt=`Koreksi typo/singkatan/stutter suara transaksi Indonesia ke 1 JSON valid tanpa markdown:
+{"title":"str","amount":0,"category":"str","pocketId":"id|bebas","source":"personal|st","type":"expense|income","note":"str"}
+Aturan: amount angka bulat (200rb->200000). Kembalikan hanya JSON.`;
+  const userPrompt=`Input: "${cleanInput}"\nKategori: ${existingCats}\nPos: ${activePocketsInfo}\nDinas: ${activeST?activeST.id:'none'}`;
 
   const payload={
-    contents:[{parts:[{text:prompt}]}],
-    generationConfig:{responseMimeType:'application/json',temperature:0.1}
+    systemInstruction:{parts:[{text:systemPrompt}]},
+    contents:[{parts:[{text:userPrompt}]}],
+    generationConfig:{responseMimeType:'application/json',temperature:0.1,maxOutputTokens:256}
   };
   const data=await callGeminiWithRollingKeys(payload);
   const candidateText=data.candidates?.[0]?.content?.parts?.[0]?.text;
@@ -5088,8 +5125,8 @@ async function triggerAiCorrection(inputId){
     return;
   }
   const apiKey=getGeminiApiKey();
-  if(!apiKey){
-    const ok=confirm('Fitur koreksi AI membutuhkan Google Gemini API Key. Masukkan API Key di pengaturan sekarang?');
+  if(!apiKey && !hasConfiguredCustomAi()){
+    const ok=confirm('Fitur koreksi AI membutuhkan API Key AI. Masukkan API Key di pengaturan sekarang?');
     if(ok){
       navigate('settings');
       setTimeout(()=>{$('geminiApiKeyInput')?.focus();}, 300);
@@ -5264,7 +5301,7 @@ function initVoiceInput(){
     if(e.error==='not-allowed'||e.error==='service-not-allowed'){
       errMsg='Izin mikrofon ditolak atau diblokir.';
       if(location.protocol!=='https:'&&location.hostname!=='localhost'&&location.hostname!=='127.0.0.1'){
-        errMsg+='\n\nCatatan: Browser HP otomatis memblokir mikrofon pada HTTP IP lokal. Silakan gunakan versi HTTPS di: https://kas.bisabaca.web.id/';
+        errMsg+='\n\nCatatan: Browser HP otomatis memblokir mikrofon pada HTTP IP lokal. Silakan gunakan versi HTTPS di: https://kas.bpservice.web.id/';
       }
       alert(errMsg);
     }else if(e.error==='no-speech'){
@@ -5306,9 +5343,9 @@ function initVoiceInput(){
       return;
     }
 
-    // Jika parser lokal belum mengenali kalimat suara, gunakan Gemini AI sebagai smart fallback
+    // Jika parser lokal belum mengenali kalimat suara, gunakan AI sebagai smart fallback
     const apiKey=getGeminiApiKey();
-    if(apiKey){
+    if(apiKey || hasConfiguredCustomAi()){
       const box=$(page==='add'?'focusPreview':'quickPreview');
       if(box){
         box.className='pratinjau';
@@ -5535,7 +5572,7 @@ async function handleReceiptFileSelected(file){
   openModalLayer('scanModal');
 
   const statusBox=$('scanStatusBox');
-  if(apiKey&&!isPdf){
+  if((apiKey || hasConfiguredCustomAi())&&!isPdf){
     executeReceiptAiScan(file, apiKey);
   } else {
     if(statusBox){
@@ -5565,7 +5602,7 @@ async function executeReceiptAiScan(file, apiKey){
   if(!file) file=currentReceiptFile;
   const selectionToken=receiptSelectionToken;
   if(!apiKey) apiKey=$('scanApiKeyInput')?.value.trim()||getGeminiApiKey();
-  if(!apiKey){
+  if(!apiKey && !hasConfiguredCustomAi()){
     const statusBox=$('scanStatusBox');
     if(statusBox){
       statusBox.className='pratinjau';
@@ -5574,7 +5611,7 @@ async function executeReceiptAiScan(file, apiKey){
     setTimeout(()=>{ $('scanManualAmount')?.focus(); }, 150);
     return;
   }
-  setGeminiApiKey(apiKey);
+  if(apiKey) setGeminiApiKey(apiKey);
   setScanningState(true);
   const statusBox=$('scanStatusBox');
   if(statusBox){
@@ -5582,32 +5619,26 @@ async function executeReceiptAiScan(file, apiKey){
     statusBox.innerHTML='⏳ <strong>Sedang membaca rincian nota otomatis...</strong> <small class="muted" style="display:block;margin-top:2px">Mohon tunggu 1-2 detik.</small>';
   }
   try{
-    const base64Data=await compressImage(file, 800, 0.7);
-    const pList=getPockets();
-    const activePocketsInfo=pList.length?pList.map(p=>`${p.name} (id: ${p.id})`).join(', '):'Belum ada pos khusus';
+    const base64Data=await compressImage(file, 720, 0.65);
     const activeCategories=getCatList();
-    const activeST=getActiveSTSession();
-    const activeSTInfo=activeST?`Tersedia Sesi Dinas: ${activeST.label} (id: ${activeST.id})`:'Tidak ada sesi dinas aktif';
+    const systemPrompt=
+      'Ekstrak nota/bukti transaksi Indonesia ke 1 JSON valid tanpa markdown:\n'+
+      '{"merchant":"str","receiptDate":"YYYY-MM-DD|null","total":num|null,"type":"expense|income","items":[{"title":"str","amount":num,"category":"str"}]}\n'+
+      'Aturan: format tanggal nota DD/MM/YYYY (null jika tak jelas, jangan tebak hari ini). '+
+      'total=nominal akhir dibayar (null jika tak jelas). '+
+      'items=produk dengan amount harga akhir baris (qty*harga-diskon); abaikan subtotal,total,tunai,kembalian,pajak,biaya,diskon; kosong [] jika tak jelas.';
     const payload={
+      systemInstruction:{parts:[{text:systemPrompt}]},
       contents:[{
         parts:[
-          {
-            text:'Anda adalah asisten pencatat transaksi keuangan otomatis. Analisa gambar bukti nota / struk / mutasi bank / QRIS / transfer ini.\n' +
-                 'Daftar Pos Anggaran aktif: ' + activePocketsInfo + '.\n' +
-                 'Status Sesi Dinas: ' + activeSTInfo + '.\n' +
-                 'Kategori yang tersedia: ' + activeCategories.join(', ') + '.\n' +
-                 'Baca tanggal yang tercetak pada nota. Jika tidak jelas, isi null. Jangan memakai tanggal hari ini sebagai tebakan.\n' +
-                 'Untuk nota belanja, baca total yang benar-benar dibayar dan rincian produk. amount tiap produk adalah harga akhir baris (kuantitas dikali harga, sesudah diskon baris). Jangan masukkan subtotal, total, uang tunai, kembalian, pajak, biaya, atau diskon sebagai produk. Bila baris produk tidak jelas, isi items array kosong. Jangan menebak nama atau harga.\n' +
-                 'Balas satu objek JSON murni: {"merchant":"Nama toko/penerima","receiptDate":"YYYY-MM-DD atau null","total":12345,"type":"expense atau income","items":[{"title":"Nama produk","amount":1000,"category":"salah satu kategori yang tersedia"}]}.\n' +
-                 'Jika total tidak jelas, isi null. Hanya respon JSON valid.'
-          },
+          {text:'Kategori: '+activeCategories.join(', ')},
           {inlineData:{mimeType:'image/jpeg',data:base64Data}}
         ]
       }],
       generationConfig:{
         responseMimeType:'application/json',
         temperature:0.1,
-        maxOutputTokens:2048
+        maxOutputTokens:600
       }
     };
     const data=await callGeminiWithRollingKeys(payload);

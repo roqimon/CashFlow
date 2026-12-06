@@ -7,7 +7,7 @@ import nodemailer from 'nodemailer';
 const { Pool } = pg;
 const scrypt = promisify(scryptCallback);
 const PORT = Number(process.env.PORT || 3001);
-const APP_ORIGIN = new URL(process.env.APP_ORIGIN || 'https://kas.bisabaca.web.id').origin;
+const APP_ORIGIN = new URL(process.env.APP_ORIGIN || 'https://kas.bpservice.web.id').origin;
 if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL wajib diatur untuk layanan akun CashFlow.');
 if (process.env.NODE_ENV === 'production' && new URL(APP_ORIGIN).protocol !== 'https:') throw new Error('APP_ORIGIN produksi harus memakai HTTPS.');
 const SESSION_MS = 30 * 24 * 60 * 60 * 1000;
