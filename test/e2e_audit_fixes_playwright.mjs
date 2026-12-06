@@ -507,7 +507,44 @@ async function main() {
     assert.equal(emptyResetCheck.pocketPercents.some(txt => txt.includes('-100%')), false, `Pocket percent must never display -100%: ${JSON.stringify(emptyResetCheck.pocketPercents)}`);
     console.log('✔ Webhook UI removed cleanly & budget reconciliation on empty transactions verified');
 
-    // Check Desktop 1280x800 and 1024x768 across tabs
+    // Check Desktop 1280x800 proportions & 1024x768 across tabs
+    await dPage.setViewportSize({ width: 1280, height: 800 });
+    await dPage.click('.nav [data-nav="add"]');
+    await dPage.waitForSelector('.page[data-page="add"].active');
+    const addDesktopWidth = await dPage.evaluate(() => Math.round(document.querySelector('.page[data-page="add"] .focus-entry').getBoundingClientRect().width));
+    assert.ok(addDesktopWidth <= 620, `Desktop Add card must stay centered <= 620px, got ${addDesktopWidth}`);
+
+    await dPage.click('.nav [data-nav="transactions"]');
+    await dPage.waitForSelector('.page[data-page="transactions"].active');
+    const txSideBySide = await dPage.evaluate(() => {
+      const p = document.querySelector('.page[data-page="transactions"] .tx-period-card').getBoundingClientRect();
+      const f = document.querySelector('.page[data-page="transactions"] .tx-filter-card').getBoundingClientRect();
+      return { sameRow: Math.abs(p.top - f.top) < 10, sideBySide: f.left > p.right - 5 };
+    });
+    assert.equal(txSideBySide.sameRow && txSideBySide.sideBySide, true, 'Desktop Transaksi period and filter cards must sit side-by-side');
+
+    await dPage.click('.nav [data-nav="settings"]');
+    await dPage.waitForSelector('.page[data-page="settings"].active');
+    const settingsGridCols = await dPage.evaluate(() => getComputedStyle(document.querySelector('.page[data-page="settings"]')).gridTemplateColumns.split(' ').length);
+    assert.equal(settingsGridCols, 2, 'Desktop Settings must use 2-column grid');
+
+    // Regression: Pengaturan Lanjutan (Isi Dummy & Hapus Data) must both require confirmation pop-up
+    await page.click('.nav [data-nav="settings"]');
+    await page.waitForSelector('.page[data-page="settings"].active');
+    await page.click('[data-action="seed-dummy"]');
+    await page.waitForSelector('#confirmModal.active');
+    await page.click('#confirmCancel');
+    const countAfterCancel = await page.evaluate(() => JSON.parse(localStorage.getItem('aruskas_transactions_v4_st') || '[]').length);
+    assert.equal(countAfterCancel, 0, 'Cancelling Isi Dummy pop-up must not insert data');
+    await page.click('[data-action="seed-dummy"]');
+    await page.waitForSelector('#confirmModal.active');
+    await page.click('#confirmOk');
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem('aruskas_transactions_v4_st') || '[]').length > 0);
+    await page.click('[data-action="clear-data"]');
+    await page.waitForSelector('#clearDataModal.active');
+    await page.click('[data-action="close-clear-modal"]');
+    console.log('✔ Desktop proportions & Pengaturan Lanjutan pop-up confirmations (Isi Dummy & Hapus Data) verified');
+
     for (const vp of [{ width: 1280, height: 800 }, { width: 1024, height: 768 }]) {
       await dPage.setViewportSize(vp);
       for (const tab of ['home', 'transactions', 'report', 'settings']) {

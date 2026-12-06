@@ -821,7 +821,7 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
       color: var(--green, #1f8a5b);
     }
   </style>
-  <link rel="stylesheet" href="./warm-ui.css?v=20261207.5" />
+  <link rel="stylesheet" href="./warm-ui.css?v=20261207.6" />
 </head>
 <body>
 <div class="shell">
@@ -1259,16 +1259,17 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
         </section>
 
         <!-- Pengaturan Lanjutan -->
-        <section class="card settings-card" style="margin-bottom:28px;border-color:#ffdcd8">
+        <section class="card settings-card settings-advanced-card" style="margin-bottom:28px;border-color:#ffdcd8">
           <div class="settings-card-head">
             <span class="settings-card-icon" style="background:#fff1ef;color:var(--danger)">⚠️</span>
             <div style="flex:1;min-width:0">
               <strong style="font-size:13.5px;color:var(--danger);display:block">Pengaturan Lanjutan</strong>
-              <small class="muted" style="font-size:11.5px">Reset atau hapus data terpilih dari peramban</small>
+              <small class="muted" style="font-size:11.5px">Isi data contoh untuk latihan atau hapus data dari perangkat</small>
             </div>
           </div>
-          <div style="display:flex;gap:8px;margin-top:12px">
-            <button class="danger" data-action="clear-data" type="button" style="flex:1;min-height:38px;font-size:11.5px;border:0;border-radius:12px;background:#fff1ef;color:var(--danger);font-weight:800">Hapus Data Terpilih</button>
+          <div class="settings-advanced-actions">
+            <button class="ghost" data-action="seed-dummy" type="button">Isi Dummy</button>
+            <button class="danger" data-action="clear-data" type="button">Hapus Data</button>
           </div>
         </section>
       </section>
@@ -1983,7 +1984,7 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
 let deferredInstallPrompt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e;const b=document.getElementById('installBtn');if(b)b.style.display='block'});window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;const b=document.getElementById('installBtn');if(b)b.style.display='none';toast('ArusKas sudah dipasang di HP.')});
 if('serviceWorker' in navigator){
   navigator.serviceWorker.addEventListener('controllerchange',()=>{/* do not auto reload on background controller change */});
-  window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js?v=20261207.5').then(reg=>{reg.update()}).catch(()=>{})});
+  window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js?v=20261207.6').then(reg=>{reg.update()}).catch(()=>{})});
 }
 if(window.visualViewport){
   const onVPChange=()=>{
@@ -7388,6 +7389,25 @@ if(a==='open-home-donut-range'){openHomeDonutRangeModal();return}
 if(a==='close-home-donut-range'){closeModalLayer('homeDonutRangeModal');return}
 if(a==='toggle-home-donut'){toggleHomeDonutExpand();return}
 if(a==='new-shortcut')clearShortcutForm();if(a==='new-category')openCategoryEdit('');if(a==='toggle-report-type'){reportType=reportType==='expense'?'income':'expense';render()}if(a==='export-json')exportData('json');if(a==='export-csv')exportData('csv');if(a==='copy-export'){navigator.clipboard?.writeText($('exportText').value)}
+if(a==='seed-dummy'){
+  const ok=await confirmBox({
+    title:'Isi Data Contoh (Dummy)?',
+    message:'Contoh transaksi harian, transfer dompet, dan pintasan cepat akan ditambahkan agar kamu bisa mencoba semua fitur aplikasi.',
+    okText:'Ya, Isi Dummy',
+    tone:'safe'
+  });
+  if(!ok)return;
+  localStorage.removeItem('aruskas_cleared');
+  const existingTx=getTX();
+  const sampleRows=sample.map(item=>tx({...item,id:id(),updatedAt:new Date().toISOString()}));
+  saveTX([...sampleRows,...existingTx]);
+  if(!getSC().length){
+    saveSC(defaultShortcuts.map(item=>sc({...item,id:id()})));
+  }
+  render();
+  toast('✅ Data contoh (dummy) berhasil ditambahkan.');
+  return;
+}
 if(a==='clear-data'){
   openClearDataModal();
   return;

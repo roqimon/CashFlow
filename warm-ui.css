@@ -1543,6 +1543,11 @@ html[data-theme="dark"] .home-due-reminder { background: #3b2d1b !important; bor
 }
 .bulk-bar { z-index: 220 !important; }
 
+.settings-advanced-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.settings-advanced-actions button { min-height: 44px; font-size: 13px; font-weight: 800; border-radius: 13px; border: 0; padding: 0 14px; }
+.settings-advanced-actions .danger { background: #fff1ef; color: var(--danger); }
+html[data-theme="dark"] .settings-advanced-actions .danger { background: var(--danger-bg); }
+
 /* Desktop & Laptop Operational Dashboard Layout (>= 1024px) */
 @media (min-width: 1024px) {
   .panel { display: none !important; }
@@ -1560,6 +1565,7 @@ html[data-theme="dark"] .home-due-reminder { background: #3b2d1b !important; bor
   .screen { grid-column: 2; grid-row: 1; height: 100vh !important; overflow-y: auto !important; padding: 24px 32px 48px !important; }
   .topbar.home-topbar { max-width: 1160px; margin: 0 auto 14px !important; }
   .topbar:not(.home-topbar) { max-width: 1160px; margin: 0 auto 14px !important; }
+  .topbar:not(.home-topbar) .back-btn:not(.visible) { display: none !important; }
   .page { max-width: 1160px; margin: 0 auto; padding-bottom: 40px !important; }
   .page[data-page="home"].active { display: grid !important; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); grid-auto-flow: dense; gap: 14px 16px; align-items: start; }
   .page[data-page="home"] .home-onboarding-card,
@@ -1572,16 +1578,51 @@ html[data-theme="dark"] .home-due-reminder { background: #3b2d1b !important; bor
   .page[data-page="home"] .home-bills-debts-card,
   .page[data-page="home"] .home-savings,
   .page[data-page="home"] .home-recent-transactions { grid-column: 2; }
+
+  /* Desktop Transaksi: 2-kolom kontrol period + filter di atas, daftar leluasa di bawah */
+  .page[data-page="transactions"].active { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 14px; align-items: stretch; }
+  .page[data-page="transactions"] .tx-period-card,
+  .page[data-page="transactions"] .tx-filter-card { margin-top: 0 !important; display: flex; flex-direction: column; justify-content: space-between; }
+  .page[data-page="transactions"] .tx-summary,
+  .page[data-page="transactions"] #txAiScreenBanner,
+  .page[data-page="transactions"] > .section-head,
+  .page[data-page="transactions"] #txList { grid-column: 1 / -1; margin-top: 0 !important; }
+  .page[data-page="transactions"] .period-tabs button,
+  .page[data-page="transactions"] .tx-seg-type button { min-height: 44px !important; }
+
+  /* Desktop Tambah: kartu terpusat ergonomis (tidak memanjang 1000px) & 4 tool sebaris */
+  .page[data-page="add"].active { max-width: 600px; margin: 8px auto 0; }
+  .page[data-page="add"] .focus-entry { padding: 28px 28px 24px !important; }
+  .page[data-page="add"] .focus-tools { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+  .page[data-page="add"] .focus-save { max-width: 320px; min-height: 50px !important; margin: 16px auto 0; display: flex; align-items: center; justify-content: center; }
+
+  /* Desktop Laporan: periode & navigator sejajar dalam 1 baris + 3 KPI simetris + galeri 2 kolom */
   .page[data-page="report"].active { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
   .page[data-page="report"] .report-period-card,
   .page[data-page="report"] .report-summary { grid-column: 1 / -1; }
-  .page[data-page="report"] .report-summary { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  .page[data-page="report"] .report-period-card { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 12px 16px; align-items: center; }
+  .page[data-page="report"] .report-period-card .period-tabs { margin-top: 0 !important; }
+  .page[data-page="report"] .report-period-card .period-control { margin-top: 0 !important; }
+  .page[data-page="report"] .report-period-card .period-tabs button { min-height: 44px; }
+  .page[data-page="report"] .report-summary { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; margin-top: 4px !important; }
   .page[data-page="report"] .report-summary .mini-box:has(#reportIncome),
   .page[data-page="report"] .report-summary .mini-box:has(#reportExpense),
   .page[data-page="report"] .report-summary .mini-box:has(#reportNet) { grid-column: auto !important; grid-row: auto !important; min-height: 84px !important; padding: 14px 16px !important; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 2px; }
   .page[data-page="report"] .report-summary .mini-box:has(#reportIncome) strong,
   .page[data-page="report"] .report-summary .mini-box:has(#reportExpense) strong,
   .page[data-page="report"] .report-summary .mini-box:has(#reportNet) strong { font-size: 20px !important; }
+  .page[data-page="report"] #shareWaBtn { max-width: 360px; margin-inline: auto !important; }
   .page[data-page="report"] .receipt-gallery-card { grid-column: 1 / -1; }
+  .page[data-page="report"] .receipt-gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  /* Desktop Tabungan: nyaman terbaca di tengah layar */
+  .page[data-page="savings"].active { max-width: 820px; margin: 0 auto; }
+
+  /* Desktop Setting: grid 2 kolom agar tombol proporsional & nyaman diklik */
+  .page[data-page="settings"].active { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+  .page[data-page="settings"] .settings-card { margin: 0 !important; height: 100%; display: flex; flex-direction: column; justify-content: space-between; }
+  .page[data-page="settings"] .settings-card:has(.settings-collapse-trigger[aria-expanded="true"]) { grid-column: 1 / -1; height: auto; }
+  .page[data-page="settings"] .settings-card button:not(.settings-collapse-trigger):not(.icon-btn) { min-height: 44px !important; font-size: 12.5px !important; }
+  .page[data-page="settings"] .settings-collapse-trigger { min-height: 50px !important; padding: 4px 0; }
   .toast { bottom: 24px !important; left: calc(50% + 118px) !important; }
 }
