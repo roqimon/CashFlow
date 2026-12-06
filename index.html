@@ -821,7 +821,7 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
       color: var(--green, #1f8a5b);
     }
   </style>
-  <link rel="stylesheet" href="./warm-ui.css?v=20261207.4" />
+  <link rel="stylesheet" href="./warm-ui.css?v=20261207.5" />
 </head>
 <body>
 <div class="shell">
@@ -1030,18 +1030,17 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
             <button class="ghost" type="button" data-action="manage-recurring" style="min-height:40px;font-size:11.5px;font-weight:750">Tagihan Rutin</button>
           </div>
         </section>
-        <!-- Kas Bersama Keluarga & Bot Webhook -->
+        <!-- Kas Bersama Keluarga -->
         <section class="card settings-card">
           <div class="settings-card-head">
             <span class="settings-card-icon" style="background:#fef3eb;color:var(--green2)">🏠</span>
             <div style="flex:1;min-width:0">
-              <strong style="font-size:14px;color:var(--ink);display:block">Kas Bersama &amp; Otomatisasi Bot</strong>
-              <small id="settingsFamilyStatus" class="muted" style="font-size:11.5px">Catat bareng pasangan &amp; terima input dari WA/Telegram/MacroDroid</small>
+              <strong style="font-size:14px;color:var(--ink);display:block">Kas Bersama Keluarga</strong>
+              <small id="settingsFamilyStatus" class="muted" style="font-size:11.5px">Catat keuangan bareng pasangan atau anggota keluarga</small>
             </div>
           </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px">
-            <button class="ghost" type="button" data-action="open-family-modal" style="min-height:40px;font-size:11.5px;font-weight:750">🏠 Kas Bersama</button>
-            <button class="ghost" type="button" data-action="open-webhook-modal" style="min-height:40px;font-size:11.5px;font-weight:750">🤖 Bot / Webhook</button>
+          <div style="margin-top:10px">
+            <button class="ghost" type="button" data-action="open-family-modal" style="width:100%;min-height:40px;font-size:12px;font-weight:750">🏠 Kelola Kas Bersama</button>
           </div>
         </section>
         <!-- 1. Tema Tampilan -->
@@ -1966,22 +1965,6 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
   </div>
 </div>
 
-<div class="modal" id="webhookModal" aria-hidden="true">
-  <div class="sheet sweep-sheet" role="dialog" aria-modal="true" aria-labelledby="webhookModalTitle" style="max-width:460px">
-    <div class="row">
-      <div>
-        <h3 id="webhookModalTitle" style="margin:0">Bot &amp; Webhook Catat Cepat</h3>
-        <p class="muted" style="margin:3px 0 0;font-size:12px">Hubungkan Bot WhatsApp, Telegram, MacroDroid, atau iOS Shortcuts langsung ke akunmu.</p>
-      </div>
-      <button class="icon-btn" data-action="close-webhook-modal" type="button" aria-label="Tutup">×</button>
-    </div>
-    <div id="webhookModalBody" style="margin-top:12px;display:grid;gap:10px"></div>
-    <div class="dialog-actions">
-      <button class="primary" type="button" data-action="close-webhook-modal" style="width:100%">Tutup</button>
-    </div>
-  </div>
-</div>
-
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <datalist id="catOptions"></datalist>
 <script src="./ui-icons.js?v=20261023.1"></script>
@@ -2000,7 +1983,7 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
 let deferredInstallPrompt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e;const b=document.getElementById('installBtn');if(b)b.style.display='block'});window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;const b=document.getElementById('installBtn');if(b)b.style.display='none';toast('ArusKas sudah dipasang di HP.')});
 if('serviceWorker' in navigator){
   navigator.serviceWorker.addEventListener('controllerchange',()=>{/* do not auto reload on background controller change */});
-  window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js?v=20261207.4').then(reg=>{reg.update()}).catch(()=>{})});
+  window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js?v=20261207.5').then(reg=>{reg.update()}).catch(()=>{})});
 }
 if(window.visualViewport){
   const onVPChange=()=>{
@@ -3067,7 +3050,30 @@ function calculateSafeDailySpend(txList=[],pockets=[],savings=null,targetDate=ne
 function ensureCurrentBudgetAllocations(targetDate=new Date()){
   const date=new Date(targetDate),cycle=getPaydayCycle(date,getPaydaySetting()),cycleKey=dateInput(cycle.start),cycleStart=dateInput(cycle.start),cycleEnd=dateInput(cycle.end);
   const pockets=getPockets(),txList=getTX(),savings=getSavings(),transfers=getPocketTransfers();
-  let freeAvailable=calculateSafeDailySpend(txList,pockets,savings,date,getPaydaySetting()).freeMoneyRemaining,changed=false;
+  const safe=calculateSafeDailySpend(txList,pockets,savings,date,getPaydaySetting());
+  let freeAvailable=safe.freeMoneyRemaining,changed=false;
+
+  // Kembalikan alokasi otomatis jika pemasukan/transaksi dihapus sehingga Uang Bebas tidak minus semu
+  if(freeAvailable<0){
+    let deficit=-freeAvailable;
+    const cycleTxEmpty=!(txList||[]).some(item=>{const day=dateInput(new Date(item.createdAt||Date.now()));return day>=cycleStart&&day<=cycleEnd&&isCashflowBudgetItem(item)});
+    for(let i=transfers.length-1;i>=0&&deficit>0;i--){
+      const tr=transfers[i];
+      if(!tr||tr.fromPocketId!=='bebas'||(tr.kind!=='budget-cycle'&&tr.kind!=='budget-reactivation')||tr.date<cycleStart||tr.date>cycleEnd)continue;
+      const destPocket=pockets.find(p=>p.id===tr.toPocketId);
+      const destUsage=destPocket?calculatePocketUsage(destPocket,date,txList,pockets):null;
+      const reclaimCap=(cycleTxEmpty&&safe.openingBalance<=0)?tr.amount:Math.max(0,destUsage?destUsage.remaining:tr.amount);
+      const take=Math.min(deficit,tr.amount,reclaimCap);
+      if(take<=0)continue;
+      if(take>=tr.amount)transfers.splice(i,1);
+      else tr.amount-=take;
+      deficit-=take;
+      freeAvailable+=take;
+      if(destPocket)destPocket.budgetFundedCycle='';
+      changed=true;
+    }
+  }
+
   for(const pocket of pockets){
     if(pocket.id==='bebas'||!isPocketActive(pocket)||isDedicatedSTPocket(pocket)||pocket.budgetFundedCycle===cycleKey)continue;
     if(transfers.some(item=>item.fromPocketId===pocket.id&&item.toPocketId==='bebas'&&item.date>=cycleStart&&item.date<=cycleEnd)){
@@ -3466,24 +3472,24 @@ function renderBudgetPockets(){
     const usage=calculatePocketUsage(p,now,tx);
     const totalCap=usage.budgetAmount??usage.amount??0;
     const rem=usage.remaining;
-    const remainingPercent=totalCap>0?Math.round((rem/totalCap)*100):(rem<0?-100:0);
-    return { pocket: p, usage, remainingPercent };
+    const remainingPercent=totalCap>0?Math.max(0,Math.round((rem/totalCap)*100)):0;
+    return { pocket: p, usage, remainingPercent, isMinus: rem<0 };
   });
   const {totalPlafond,totalRemaining,totalAllocated}=summarizeHomeBudgetPockets(pocketsWithUsage);
 
   // Urutkan pos berdasarkan persentase sisa terendah ke tertinggi (yang paling tipis/habis tampil di atas)
-  pocketsWithUsage.sort((a,b)=>a.remainingPercent - b.remainingPercent);
+  pocketsWithUsage.sort((a,b)=>(a.isMinus?-1:a.remainingPercent) - (b.isMinus?-1:b.remainingPercent));
 
-  let pocketCardsHtml = pocketsWithUsage.map(({pocket: p, usage, remainingPercent})=>{
+  let pocketCardsHtml = pocketsWithUsage.map(({pocket: p, usage, remainingPercent, isMinus})=>{
     const safeRemainingPercent=Math.max(0,Math.min(100,remainingPercent));
     if(p.id==='bebas')return `<button type="button" class="home-pocket-card${usage.isOver?' is-over':''}" style="--pocket-accent:${esc(p.color||'#64748b')}" data-home-pocket-transactions="${esc(p.id)}" aria-label="Uang Bebas ${usage.remaining<0?'minus '+short(Math.abs(usage.remaining)):'tersisa '+short(usage.remaining)}">
       <span class="home-pocket-head"><span class="pocket-icon">${renderIcon('⚪')}</span><span class="home-pocket-name"><strong>Uang Bebas</strong><small>Sisa uang ${usage.remaining<0?'−':''}${money(Math.abs(usage.remaining))}</small></span><span class="home-pocket-chevron" aria-hidden="true">›</span></span>
-      <span class="home-pocket-progress-row"><span class="home-pocket-progress" role="progressbar" aria-label="Sisa Uang Bebas" aria-valuenow="${safeRemainingPercent}" aria-valuemin="0" aria-valuemax="100"><span style="width:${safeRemainingPercent}%;background:${usage.isOver?'#ef4444':'#64748b'}"></span></span><span class="home-pocket-percent">${remainingPercent}% sisa</span></span>
+      <span class="home-pocket-progress-row"><span class="home-pocket-progress" role="progressbar" aria-label="Sisa Uang Bebas" aria-valuenow="${safeRemainingPercent}" aria-valuemin="0" aria-valuemax="100"><span style="width:${safeRemainingPercent}%;background:${usage.isOver?'#ef4444':'#64748b'}"></span></span><span class="home-pocket-percent">${isMinus?'Minus':remainingPercent+'% sisa'}</span></span>
       <span class="home-pocket-numbers"><span><span>Belanja</span><strong>${short(usage.spent)}</strong></span><span title="Alokasi dari Uang Bebas ke pos anggaran dan tabungan dalam siklus ini"><span>Alokasi</span><strong>${short(usage.moved)}</strong></span><span><span>${usage.remaining<0?'Minus':'Sisa'}</span><strong>${usage.remaining<0?'−'+short(Math.abs(usage.remaining)):short(usage.remaining)}</strong></span></span>
     </button>`;
     return `<button type="button" class="home-pocket-card${usage.isOver?' is-over':''}" style="--pocket-accent:${esc(p.color||'#1f8a5b')}" data-home-pocket-transactions="${esc(p.id)}" aria-label="Lihat transaksi ${esc(p.name)}. Dana pos tersisa ${short(Math.max(0,usage.remaining))}">
       <span class="home-pocket-head"><span class="pocket-icon">${renderIcon(p.icon||'❓')}</span><span class="home-pocket-name"><strong>${esc(p.name)}</strong><small>Sisa uang ${usage.remaining<0?'−':''}${money(Math.abs(usage.remaining))}</small></span><span class="home-pocket-chevron" aria-hidden="true">›</span></span>
-      <span class="home-pocket-progress-row"><span class="home-pocket-progress" role="progressbar" aria-label="Sisa dana pos ${esc(p.name)}" aria-valuenow="${safeRemainingPercent}" aria-valuemin="0" aria-valuemax="100"><span style="width:${safeRemainingPercent}%"></span></span><span class="home-pocket-percent">${remainingPercent}% sisa</span></span>
+      <span class="home-pocket-progress-row"><span class="home-pocket-progress" role="progressbar" aria-label="Sisa dana pos ${esc(p.name)}" aria-valuenow="${safeRemainingPercent}" aria-valuemin="0" aria-valuemax="100"><span style="width:${safeRemainingPercent}%"></span></span><span class="home-pocket-percent">${isMinus?'Minus':remainingPercent+'% sisa'}</span></span>
       <span class="home-pocket-numbers"><span><span>Jatah pos</span><strong>${short(usage.budgetAmount??usage.amount)}</strong></span><span><span>Belanja</span><strong>${short(usage.spent)}</strong></span><span><span>${usage.isOver?'Lebih jatah':'Sisa'}</span><strong>${short(usage.isOver?usage.budgetOverAmount:Math.max(0,usage.budgetRemaining))}</strong></span></span>
     </button>`;
   }).join('');
@@ -8388,7 +8394,7 @@ function renderFamilyControls(){
   const fam=window.AccountSync?.getCachedFamily?.();
   const statusEl=$('settingsFamilyStatus');
   if(statusEl){
-    statusEl.textContent=fam?`${fam.name} (${fam.members?.length||1} anggota · Kode: ${fam.inviteCode})`:'Catat bareng pasangan & terima input dari WA/Telegram/MacroDroid';
+    statusEl.textContent=fam?`${fam.name} (${fam.members?.length||1} anggota · Kode: ${fam.inviteCode})`:'Catat keuangan bareng pasangan atau anggota keluarga';
   }
   const wrap=$('homeFamilyToggleWrap'), cb=$('homeFamilyToggle');
   if(wrap){
@@ -8467,48 +8473,6 @@ async function renderFamilyModalBody(){
     await renderFamilyModalBody();
     toast('Anda keluar dari Kas Bersama.');
   });
-}
-async function openWebhookModal(){
-  openModalLayer('webhookModal');
-  const body=$('webhookModalBody');
-  if(!body)return;
-  if(!window.AccountSync?.isSignedIn?.()){
-    body.innerHTML=`<p class="muted" style="margin:0;font-size:12.5px">Masuk ke akun terlebih dahulu untuk membuat token Bot WhatsApp / Telegram / MacroDroid.</p><button type="button" class="primary" onclick="closeModalLayer('webhookModal');window.openAccountModal?.()">Masuk / Daftar Akun</button>`;
-    return;
-  }
-  body.innerHTML='<div class="empty">Memeriksa token webhook...</div>';
-  let status={active:false,endpoint:`${location.origin}/api/account/ingest`};
-  try{status=await window.AccountSync.getIngestTokenStatus()}catch{}
-  const renderBody=(createdToken='')=>{
-    const endpoint=status.endpoint||`${location.origin}/api/account/ingest`;
-    body.innerHTML=`
-      <div style="padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface2);display:grid;gap:6px">
-        <strong style="font-size:12.5px">Endpoint Webhook</strong>
-        <code style="font-size:11px;word-break:break-all">${esc(endpoint)}</code>
-        <small class="muted" style="font-size:11px">Status token: <strong>${status.active?'Aktif':'Belum dibuat'}</strong></small>
-      </div>
-      ${createdToken?`<div style="padding:12px;border:1.5px solid var(--green);border-radius:14px;background:#eaf6ef;display:grid;gap:6px"><strong style="font-size:12px;color:var(--green2)">Token Baru (Salin sekarang, hanya tampil 1x):</strong><code id="webhookTokenVal" style="font-size:11.5px;word-break:break-all">${esc(createdToken)}</code><button type="button" class="primary" id="copyWebhookTokenBtn" style="min-height:38px">Salin Token</button></div>`:''}
-      <div style="font-size:11.5px;color:var(--muted);line-height:1.45;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px">
-        <strong>Contoh payload POST JSON:</strong><br>
-        <code>{"text": "nasgor 20rb"}</code><br>
-        Header: <code>Authorization: Bearer &lt;TOKEN&gt;</code><br>
-        Bisa dipakai dari MacroDroid (baca notif m-Banking Android), Bot WhatsApp, Telegram Bot, atau iOS Shortcuts.
-      </div>
-      <div style="display:flex;gap:8px">
-        <button type="button" class="primary" id="genWebhookTokenBtn" style="flex:1;min-height:42px">${status.active?'Buat Ulang Token':'Buat Token Webhook'}</button>
-        ${status.active?'<button type="button" class="ghost danger" id="revWebhookTokenBtn" style="min-height:42px">Cabut</button>':''}
-      </div>`;
-    $('copyWebhookTokenBtn')?.addEventListener('click',()=>{navigator.clipboard?.writeText(createdToken);toast('Token webhook disalin!');});
-    $('genWebhookTokenBtn')?.addEventListener('click',async()=>{
-      try{const res=await window.AccountSync.createIngestToken();status={...status,active:true};renderBody(res.token||'');toast('Token webhook siap digunakan.');}
-      catch(err){toast(err.message||'Gagal membuat token.');}
-    });
-    $('revWebhookTokenBtn')?.addEventListener('click',async()=>{
-      try{await window.AccountSync.revokeIngestToken();status={...status,active:false};renderBody('');toast('Token webhook dicabut.');}
-      catch(err){toast(err.message||'Gagal mencabut token.');}
-    });
-  };
-  renderBody();
 }
 async function checkShareTargetPayload(){
   try{
@@ -8869,8 +8833,6 @@ document.addEventListener('click',e=>{
   if(act==='close-paste-mutasi'){closeModalLayer('pasteMutasiModal');return}
   if(act==='open-family-modal'){openFamilyModal();return}
   if(act==='close-family-modal'){closeModalLayer('familyModal');return}
-  if(act==='open-webhook-modal'){openWebhookModal();return}
-  if(act==='close-webhook-modal'){closeModalLayer('webhookModal');return}
   if(act==='use-quick-template'){const cmd=btn.dataset.cmd||'';if(btn.dataset.instant==='1'){addFrom('quickInput',cmd);}else{const qi=$('quickInput');if(qi){qi.value=cmd;qi.focus();pratinjau('quickInput','quickPreview');}}return}
 });
 $('homeFamilyToggle')?.addEventListener('change',e=>{window.AruskasID?.saveFamilyPrefs?.({autoShareNewTx:e.target.checked});toast(e.target.checked?'Transaksi baru otomatis masuk Kas Bersama.':'Mode catatan pribadi aktif.');});

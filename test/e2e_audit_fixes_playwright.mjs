@@ -477,6 +477,36 @@ async function main() {
     await page.waitForFunction((expected) => document.querySelectorAll('#txList .tx-item').length === expected, txCountBefore - 1);
     console.log('✔ Pos, Kategori, and Transaksi multi-select + visual diff + bulk delete verified');
 
+    // 2d. Regression: Webhook UI removed cleanly & clearing all transactions reconciles auto budget allocations (no -900rb or -100%)
+    const webhookGone = await page.evaluate(() => !document.getElementById('webhookModal') && !document.querySelector('[data-action="open-webhook-modal"]'));
+    assert.equal(webhookGone, true, 'Bot / Webhook UI must be removed for beginner simplicity');
+
+    await page.click('.nav [data-nav="settings"]');
+    await page.waitForSelector('.page[data-page="settings"].active');
+    await page.click('[data-action="new-pocket"]');
+    await page.waitForSelector('#pocketModal.active');
+    await page.fill('#pocketFormName', 'Jatah Dapur');
+    await page.fill('#pocketFormAmount', '900000');
+    await page.click('#pocketForm button[type="submit"]');
+    // Simulate deleting all transactions + zeroing opening balance after auto-allocation ran
+    await page.evaluate(() => {
+      const wallets = window.AruskasID.getWallets().map(w => ({ ...w, openingBalance: 0 }));
+      window.AruskasID.saveWallets(wallets);
+      localStorage.setItem('aruskas_transactions_v4_st', '[]');
+      localStorage.setItem('aruskas_cleared', '1');
+      location.reload();
+    });
+    await page.waitForSelector('.nav [data-nav="home"]');
+    await page.click('.nav [data-nav="home"]');
+    await page.waitForSelector('.page[data-page="home"].active');
+    const emptyResetCheck = await page.evaluate(() => ({
+      freeBalance: document.getElementById('netBalance')?.textContent?.trim(),
+      pocketPercents: Array.from(document.querySelectorAll('.home-pocket-percent')).map(el => el.textContent.trim())
+    }));
+    assert.equal(emptyResetCheck.freeBalance, 'Rp 0', `Clearing all tx with active pocket must reconcile Uang Bebas to Rp 0, got: ${emptyResetCheck.freeBalance}`);
+    assert.equal(emptyResetCheck.pocketPercents.some(txt => txt.includes('-100%')), false, `Pocket percent must never display -100%: ${JSON.stringify(emptyResetCheck.pocketPercents)}`);
+    console.log('✔ Webhook UI removed cleanly & budget reconciliation on empty transactions verified');
+
     // Check Desktop 1280x800 and 1024x768 across tabs
     for (const vp of [{ width: 1280, height: 800 }, { width: 1024, height: 768 }]) {
       await dPage.setViewportSize(vp);
