@@ -4971,6 +4971,9 @@ async function callGeminiWithRollingKeys(payload){
       if(provider.reasoningEffort){
         customBody.reasoning_effort = provider.reasoningEffort;
       }
+      if(provider.thinkingDisabled){
+        customBody.thinking = { type: 'disabled' };
+      }
 
       const timeoutMs = Number(provider.timeoutMs) || 10000;
       const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
@@ -5116,12 +5119,12 @@ async function aiRefineSavedTransaction(txId, rawText, item, previewBoxId){
     const cleanInput = cleanSpeechDuplicates(item.title || rawText);
     if(!cleanInput) return null;
     const cats = getCatList();
-    const systemPrompt = 'Koreksi typo/suara nama transaksi ID(tanpa nominal) & pilih 1 kategori tepat. JSON:{"title":"str","category":"str"}';
-    const userPrompt = `Input:"${cleanInput}"\nKat:${cats.join(',')}`;
+    const catIdxStr = cats.map((c, i) => `${i}:${c}`).join(',');
+    const systemPrompt = `Koreksi typo/suara nama transaksi ID(tanpa nominal)&pilih idx c.JSON:{"n":"str","c":idx}\nc:${catIdxStr}`;
     const payload = {
       systemInstruction: { parts: [{ text: systemPrompt }] },
-      contents: [{ parts: [{ text: userPrompt }] }],
-      generationConfig: { responseMimeType: 'application/json', temperature: 0.1, maxOutputTokens: 72 }
+      contents: [{ parts: [{ text: cleanInput }] }],
+      generationConfig: { responseMimeType: 'application/json', temperature: 0.1, maxOutputTokens: 56 }
     };
     const data = await callGeminiWithRollingKeys(payload);
     const candidateText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
@@ -5131,8 +5134,10 @@ async function aiRefineSavedTransaction(txId, rawText, item, previewBoxId){
       cleanJson = cleanJson.replace(/^```(?:json)?\s*/i,'').replace(/```\s*$/,'').trim();
     }
     const aiRes = JSON.parse(cleanJson);
-    const nextTitle = cleanSpeechDuplicates(aiRes.title || '') || item.title;
-    const matchedCat = cats.find(c => norm(c) === norm(aiRes.category || '')) || aiRes.category || item.category;
+    const nextTitle = cleanSpeechDuplicates(aiRes.n || aiRes.title || '') || item.title;
+    const rawCatVal = aiRes.c !== undefined ? aiRes.c : aiRes.category;
+    const catByIdx = (typeof rawCatVal === 'number' || /^\d+$/.test(String(rawCatVal))) ? cats[Number(rawCatVal)] : null;
+    const matchedCat = catByIdx || cats.find(c => norm(c) === norm(String(rawCatVal || ''))) || String(rawCatVal || '') || item.category;
     const nextCat = activeCategory(matchedCat, item.type);
     if(nextTitle === item.title && nextCat === item.category) return null;
 
@@ -5167,15 +5172,16 @@ async function aiCorrectTransactionText(rawText, apiKey){
   }
   const cleanInput=cleanSpeechDuplicates(rawText);
   if(!cleanInput) throw new Error('Teks transaksi kosong');
-  const existingCats=getCatList().join(',');
+  const cats=getCatList();
+  const catIdxStr=cats.map((c,i)=>`${i}:${c}`).join(',');
   const activeST=getActiveSTSession();
-  const systemPrompt='Koreksi typo/suara transaksi ID ke JSON:{"title":"str","amount":0,"category":"str","source":"personal|st","type":"expense|income"}\namount bulat(200rb->200000).';
-  const userPrompt=`Input:"${cleanInput}"\nKat:${existingCats}\nDinas:${activeST?'ada':'none'}`;
+  const systemPrompt=`Koreksi typo/suara transaksi ID.JSON:{"n":"str","a":num,"c":idx,"k":"e|i","s":"p|s"} (a=bulat 50rb->50000,k=e/i,s=p/s)\nc:${catIdxStr}`;
+  const userPrompt=activeST?`${cleanInput}\n[dinas]`:cleanInput;
 
   const payload={
     systemInstruction:{parts:[{text:systemPrompt}]},
     contents:[{parts:[{text:userPrompt}]}],
-    generationConfig:{responseMimeType:'application/json',temperature:0.1,maxOutputTokens:160}
+    generationConfig:{responseMimeType:'application/json',temperature:0.1,maxOutputTokens:96}
   };
   const data=await callGeminiWithRollingKeys(payload);
   const candidateText=data.candidates?.[0]?.content?.parts?.[0]?.text;
@@ -5184,7 +5190,18 @@ async function aiCorrectTransactionText(rawText, apiKey){
   if(cleanJson.startsWith('```')){
     cleanJson=cleanJson.replace(/^```(?:json)?\s*/i,'').replace(/```\s*$/,'').trim();
   }
-  return JSON.parse(cleanJson);
+  const raw=JSON.parse(cleanJson);
+  const rawCat=raw.c!==undefined?raw.c:raw.category;
+  const catByIdx=(typeof rawCat==='number'||/^\d+$/.test(String(rawCat)))?cats[Number(rawCat)]:null;
+  const resolvedCat=catByIdx||cats.find(c=>norm(c)===norm(String(rawCat||'')))||String(rawCat||'Lainnya');
+  return {
+    title: raw.n || raw.title || cleanInput,
+    amount: Number(raw.a ?? raw.amount) || 0,
+    category: resolvedCat,
+    type: (raw.k === 'i' || raw.type === 'income') ? 'income' : 'expense',
+    source: (raw.s === 's' || raw.source === 'st') ? 'st' : 'personal',
+    note: raw.note || ''
+  };
 }
 
 async function triggerAiCorrection(inputId){
@@ -5693,21 +5710,22 @@ async function executeReceiptAiScan(file, apiKey){
   try{
     const base64Data=await compressImage(file, 720, 0.65);
     const activeCategories=getCatList();
+    const catIdxStr=activeCategories.map((c,i)=>`${i}:${c}`).join(',');
     const systemPrompt=
-      'Ekstrak nota ID ke JSON:{"merchant":"str","receiptDate":"YYYY-MM-DD|null","total":num|null,"type":"expense|income","items":[{"title":"str","amount":num,"category":"str"}]}\n'+
-      'Tgl DD/MM/YYYY(null jika kabur,jgn tebak). total=dibayar akhir(null jika kabur). items=produk harga akhir baris; abaikan subtotal/total/tunai/kembali/pajak/diskon; [] jika kabur.';
+      'Ekstrak nota ID ke JSON:{"m":"str","d":"YYYY-MM-DD|null","t":num|null,"k":"e|i","r":[{"n":"str","a":num,"c":idx}]}\n'+
+      'm=nama toko/penerima;d=tgl cetak DD/MM/YYYY->YYYY-MM-DD(null jika kabur);t=total bayar akhir;r=produk harga akhir baris(abaikan subtotal/tunai/kembali/pajak/diskon,[] jika kabur).\n'+
+      'c:'+catIdxStr;
     const payload={
       systemInstruction:{parts:[{text:systemPrompt}]},
       contents:[{
         parts:[
-          {text:'Kat:'+activeCategories.join(',')},
           {inlineData:{mimeType:'image/jpeg',data:base64Data}}
         ]
       }],
       generationConfig:{
         responseMimeType:'application/json',
         temperature:0.1,
-        maxOutputTokens:500
+        maxOutputTokens:320
       }
     };
     const data=await callGeminiWithRollingKeys(payload);
@@ -5717,7 +5735,18 @@ async function executeReceiptAiScan(file, apiKey){
     if(cleanJson.startsWith('```')){
       cleanJson=cleanJson.replace(/^```(?:json)?\s*/i,'').replace(/```\s*$/,'').trim();
     }
-    const parsed=JSON.parse(cleanJson);
+    const rawParsed=JSON.parse(cleanJson);
+    const mapCat=v=>{
+      if(typeof v==='number'||/^\d+$/.test(String(v))) return activeCategories[Number(v)]||'';
+      return String(v||'').trim();
+    };
+    const parsed=rawParsed.m!==undefined||rawParsed.t!==undefined||rawParsed.r!==undefined?{
+      merchant: rawParsed.m||rawParsed.merchant||'Nota',
+      receiptDate: rawParsed.d!==undefined?rawParsed.d:(rawParsed.receiptDate||null),
+      total: rawParsed.t!==undefined?rawParsed.t:rawParsed.total,
+      type: (rawParsed.k==='i'||rawParsed.type==='income')?'income':'expense',
+      items: Array.isArray(rawParsed.r)?rawParsed.r.map(it=>({title:it.n||it.title||'',amount:it.a??it.amount,category:mapCat(it.c!==undefined?it.c:it.category)})):(rawParsed.items||[])
+    }:rawParsed;
     const analysis=window.ReceiptAnalysis.chooseTransactions(parsed,activeCategories);
     if(analysis.mode==='manual') throw new Error('Total nota belum terbaca.');
     if(selectionToken!==receiptSelectionToken||file!==currentReceiptFile)return;
