@@ -223,6 +223,7 @@ async function callUpstreamAi({ messages, max_tokens = 400, temperature = 0.1, r
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
+      const startedAt = Date.now();
       const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${provider.apiKey}` },
@@ -241,7 +242,7 @@ async function callUpstreamAi({ messages, max_tokens = 400, temperature = 0.1, r
         lastErr = new Error(`AI provider ${provider.name} mengembalikan respon kosong.`);
         continue;
       }
-      return { text, model: provider.model, provider: provider.name, usage: data?.usage || {} };
+      return { text, model: provider.model, provider: provider.name, usage: data?.usage || {}, latencyMs: Date.now() - startedAt };
     } catch (err) {
       clearTimeout(timer);
       lastErr = err?.name === 'AbortError'
@@ -250,6 +251,54 @@ async function callUpstreamAi({ messages, max_tokens = 400, temperature = 0.1, r
     }
   }
   throw Object.assign(lastErr || new Error('Semua penyedia AI gagal merespons.'), { status: 502 });
+}
+
+const IDR_PER_USD = Number(process.env.IDR_PER_USD || 16000);
+
+function isDeepSeekPeakUtc(now = new Date()) {
+  const day = now.getUTCDay(); // 0=Sun .. 6=Sat
+  if (day === 0 || day === 6) return false;
+  const mins = now.getUTCHours() * 60 + now.getUTCMinutes();
+  return (mins >= 60 && mins < 240) || (mins >= 360 && mins < 600);
+}
+
+function estimateAiCost(providerName, modelName, usage = {}, now = new Date()) {
+  const isPeak = isDeepSeekPeakUtc(now);
+  const promptTokens = Number(usage?.prompt_tokens) || 0;
+  const cachedFromDetails = Number(usage?.prompt_tokens_details?.cached_tokens) || 0;
+  const hitTokens = Number(usage?.prompt_cache_hit_tokens ?? cachedFromDetails) || 0;
+  const missTokens = Number(usage?.prompt_cache_miss_tokens ?? Math.max(0, promptTokens - hitTokens)) || 0;
+  const outTokens = Number(usage?.completion_tokens) || 0;
+  const totalTokens = Number(usage?.total_tokens) || (promptTokens + outTokens);
+
+  let rateHit = 0.003, rateMiss = 0.15, rateOut = 0.60;
+  if (String(modelName).includes('gpt-6-luna')) {
+    rateHit = 0.01; rateMiss = 0.10; rateOut = 0.50;
+  } else if (String(providerName).includes('sumopod') && String(modelName).includes('deepseek-flash')) {
+    rateHit = 0.003; rateMiss = 0.15; rateOut = 0.60;
+  } else if (isPeak) {
+    rateHit = 0.006; rateMiss = 0.30; rateOut = 1.20;
+  }
+  const costUsd = (hitTokens * rateHit + missTokens * rateMiss + outTokens * rateOut) / 1_000_000;
+  const costIdr = costUsd * IDR_PER_USD;
+  return { isPeak, promptTokens, hitTokens, missTokens, outTokens, totalTokens, costUsd, costIdr };
+}
+
+async function recordAiUsage(accountId, feature, aiResult) {
+  if (!accountId || !aiResult) return null;
+  const metrics = estimateAiCost(aiResult.provider, aiResult.model, aiResult.usage || {});
+  await pool.query(
+    `INSERT INTO cashflow_ai_usage(id, account_id, feature, provider, model, is_peak, prompt_tokens, cache_hit_tokens, cache_miss_tokens, completion_tokens, total_tokens, cost_usd, cost_idr, latency_ms)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)`,
+    [
+      randomUUID(), accountId, String(feature || 'other').slice(0, 40),
+      String(aiResult.provider || 'unknown').slice(0, 60), String(aiResult.model || 'unknown').slice(0, 60),
+      metrics.isPeak, metrics.promptTokens, metrics.hitTokens, metrics.missTokens,
+      metrics.outTokens, metrics.totalTokens, metrics.costUsd, metrics.costIdr,
+      Math.max(0, Math.round(Number(aiResult.latencyMs) || 0))
+    ]
+  ).catch(err => console.warn('[CashFlow AI usage log]', err?.message || err));
+  return metrics;
 }
 
 function getSuspectCategoryReason(txPayload) {
@@ -397,6 +446,7 @@ async function runScreeningForAccount(accountId, { trigger = 'manual', scope = '
   } finally {
     client.release();
   }
+  await recordAiUsage(accountId, trigger === 'nightly' ? 'screen_nightly' : 'screen_manual', aiResult);
   return { checkedCount: candidates.length, updatedCount: changes.length, changes, usage: aiResult.usage || {} };
 }
 
@@ -531,7 +581,66 @@ async function handle(req, res) {
         temperature: data.temperature,
         response_format: data.response_format || null
       });
-      return json(res, 200, result);
+      const metrics = await recordAiUsage(account.id, data.feature || 'other', result);
+      return json(res, 200, { ...result, metrics });
+    }
+    if (route === 'ai-usage') {
+      if (req.method !== 'GET') return json(res, 405, { error: 'Metode tidak didukung.' });
+      const account = await currentAccount(req);
+      if (!account) return json(res, 401, { error: 'Silakan masuk kembali.' });
+      const days = Math.min(90, Math.max(1, Number(url.searchParams.get('days') || 30)));
+      const summaryRes = await pool.query(
+        `SELECT
+           count(*)::int AS calls,
+           coalesce(sum(prompt_tokens), 0)::bigint AS prompt_tokens,
+           coalesce(sum(cache_hit_tokens), 0)::bigint AS cache_hit_tokens,
+           coalesce(sum(cache_miss_tokens), 0)::bigint AS cache_miss_tokens,
+           coalesce(sum(completion_tokens), 0)::bigint AS completion_tokens,
+           coalesce(sum(total_tokens), 0)::bigint AS total_tokens,
+           coalesce(sum(cost_usd), 0)::float8 AS cost_usd,
+           coalesce(sum(cost_idr), 0)::float8 AS cost_idr,
+           coalesce(avg(latency_ms), 0)::int AS avg_latency_ms
+         FROM cashflow_ai_usage
+         WHERE account_id = $1 AND created_at >= now() - ($2 || ' days')::interval`,
+        [account.id, String(days)]
+      );
+      const todayRes = await pool.query(
+        `SELECT
+           count(*)::int AS calls,
+           coalesce(sum(total_tokens), 0)::bigint AS total_tokens,
+           coalesce(sum(cost_idr), 0)::float8 AS cost_idr
+         FROM cashflow_ai_usage
+         WHERE account_id = $1 AND (created_at AT TIME ZONE 'Asia/Jakarta')::date = (now() AT TIME ZONE 'Asia/Jakarta')::date`,
+        [account.id]
+      );
+      const byFeatureRes = await pool.query(
+        `SELECT
+           feature,
+           count(*)::int AS calls,
+           coalesce(sum(total_tokens), 0)::bigint AS total_tokens,
+           coalesce(sum(cost_idr), 0)::float8 AS cost_idr,
+           coalesce(avg(latency_ms), 0)::int AS avg_latency_ms
+         FROM cashflow_ai_usage
+         WHERE account_id = $1 AND created_at >= now() - ($2 || ' days')::interval
+         GROUP BY feature ORDER BY cost_idr DESC`,
+        [account.id, String(days)]
+      );
+      const recentRes = await pool.query(
+        `SELECT feature, provider, model, is_peak, prompt_tokens, cache_hit_tokens, cache_miss_tokens, completion_tokens, total_tokens, cost_usd::float8, cost_idr::float8, latency_ms, created_at
+         FROM cashflow_ai_usage
+         WHERE account_id = $1
+         ORDER BY created_at DESC LIMIT 12`,
+        [account.id]
+      );
+      return json(res, 200, {
+        days,
+        isPeakNow: isDeepSeekPeakUtc(new Date()),
+        idrPerUsd: IDR_PER_USD,
+        today: todayRes.rows[0],
+        summary: summaryRes.rows[0],
+        byFeature: byFeatureRes.rows,
+        recent: recentRes.rows
+      });
     }
     if (route === 'ai-screen') {
       if (req.method !== 'POST') return json(res, 405, { error: 'Metode tidak didukung.' });

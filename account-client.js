@@ -107,6 +107,7 @@
     }
     if(el('settingsAccountSyncBtn'))el('settingsAccountSyncBtn').disabled=!signedIn||busy;
     if(el('settingsAiScreenBtn'))el('settingsAiScreenBtn').disabled=!signedIn||busy;
+    if(el('settingsAiUsageBtn'))el('settingsAiUsageBtn').disabled=!signedIn;
     const trigger=el('accountOpenBtn');
     if(trigger){const state=!signedIn?'signed-out':!navigator.onLine?'offline':busy?'syncing':'signed-in';trigger.dataset.state=state;trigger.title=state==='offline'?'Offline · perubahan menunggu koneksi':signedIn?'Akun tersambung':'Akun dan sinkronisasi';trigger.setAttribute('aria-label',trigger.title)}
   }
@@ -301,7 +302,19 @@
         elInfo.textContent='Jadwal otomatis tiap 00:30 WIB (jam hemat Non-Peak)';
       }
     }
+    const usage=await serverCall('ai-usage?days=30').catch(()=>null);
+    const elUsage=el('settingsAiUsageSummary');
+    if(elUsage&&usage?.summary){
+      const s=usage.summary, t=usage.today||{};
+      const idr30=Number(s.cost_idr||0).toLocaleString('id-ID',{maximumFractionDigits:2});
+      const idrToday=Number(t.cost_idr||0).toLocaleString('id-ID',{maximumFractionDigits:2});
+      elUsage.textContent=`Hari ini: ${Number(t.total_tokens||0).toLocaleString('id-ID')} token (Rp ${idrToday}) · 30 hari: ${Number(s.total_tokens||0).toLocaleString('id-ID')} token (Rp ${idr30})`;
+    }
     return data;
+  }
+  async function getAiUsage(days=30){
+    if(!user)throw new Error('Silakan masuk akun untuk melihat pengeluaran AI.');
+    return serverCall(`ai-usage?days=${Math.min(90,Math.max(1,Number(days)||30))}`);
   }
   async function callAi(body){
     if(!user)throw new Error('Silakan masuk akun untuk menggunakan fitur AI.');
@@ -423,6 +436,6 @@
   async function submitFormWithToken(form,route,extra){const body={...Object.fromEntries(new FormData(form).entries()),...extra};busy=true;renderUser();try{const result=await serverCall(route,{method:'POST',body});setMessage(result.message,'success');form.reset();form.hidden=true;if(route==='reset')setAccountFormMode('login');const url=new URL(location.href);url.searchParams.delete('account_token');url.searchParams.delete('account_action');history.replaceState({},'',url.pathname+url.search+url.hash)}catch(error){setMessage(error.message,'error')}finally{busy=false;renderUser()}}
   async function logout(route){if(!user)return;busy=true;renderUser();try{await serverCall(route,{method:'POST',body:{}});user=null;localStorage.removeItem(USER_KEY);if(el('accountOnboarding'))el('accountOnboarding').hidden=true;if(el('accountNewUserOnboarding'))el('accountNewUserOnboarding').hidden=true;setMessage('Keluar berhasil. Data yang sudah tersimpan di HP tetap tersedia di perangkat ini.','success')}catch(error){setMessage(error.message,'error')}finally{busy=false;renderUser()}}
   function storageDataChanged(){if(user){queueSync();saveCacheSoon()}}
-  root.AccountSync={start,transactionsChanged:noteTransactionChanges,storageDataChanged,syncNow,uploadReceipt:queueReceiptUpload,deleteReceipt:queueReceiptDelete,callAi,runAiScreen,refreshAiStatus,isSignedIn:()=>!!user,currentUser:()=>user};
+  root.AccountSync={start,transactionsChanged:noteTransactionChanges,storageDataChanged,syncNow,uploadReceipt:queueReceiptUpload,deleteReceipt:queueReceiptDelete,callAi,runAiScreen,refreshAiStatus,getAiUsage,isSignedIn:()=>!!user,currentUser:()=>user};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>start().catch(error=>setMessage(error.message,'error')),{once:true});else start().catch(error=>setMessage(error.message,'error'));
 })(window);

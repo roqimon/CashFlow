@@ -927,11 +927,13 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
             <span class="theme-badge" id="settingsAccountBadge" style="font-size:10.5px">Lokal</span>
           </div>
           <small id="settingsAiLastRun" class="muted" style="display:block;margin-top:8px;font-size:11.5px">Screening AI otomatis tiap 00:30 WIB (jam hemat Non-Peak)</small>
+          <small id="settingsAiUsageSummary" class="muted" style="display:block;margin-top:4px;font-size:11.5px">Beban token AI: masuk akun untuk memantau penggunaan</small>
           <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px">
             <button class="ghost" type="button" onclick="window.openAccountModal?.()" style="min-height:38px;font-size:11.5px;font-weight:750">Akun / Login</button>
             <button class="ghost" id="settingsAccountSyncBtn" type="button" onclick="window.AccountSync?.syncNow?.()" style="min-height:38px;font-size:11.5px;font-weight:750">Sinkronkan</button>
             <button class="primary" id="settingsAiScreenBtn" data-action="run-ai-screen" type="button" style="min-height:38px;font-size:11.5px;font-weight:800">✨ Cek AI</button>
           </div>
+          <button class="ghost" id="settingsAiUsageBtn" data-action="open-ai-usage" type="button" style="width:100%;margin-top:6px;min-height:36px;font-size:11.5px;font-weight:750">📊 Pengeluaran & Beban Token AI</button>
         </section>
         <!-- 1. Tema Tampilan -->
         <section class="card settings-card">
@@ -1677,6 +1679,7 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
 <div class="modal" id="photoChoiceModal" aria-hidden="true"><div class="sheet" role="dialog" aria-modal="true" style="max-width:380px;text-align:center;border-radius:26px;padding:22px 18px"><div style="width:52px;height:52px;border-radius:50%;background:#eaf6ef;color:var(--green);font-size:26px;display:grid;place-items:center;margin:0 auto 12px">📷</div><h3 style="margin:0 0 6px;font-size:18px">Pilih Sumber Foto</h3><p class="muted" style="margin:0 0 18px;font-size:12.5px;line-height:1.4">Ambil foto struk langsung dengan kamera HP atau pilih dari galeri.</p><div style="display:grid;gap:10px"><button class="primary" id="btnTakePhoto" type="button" style="min-height:48px;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px"><span>📸</span><span>Ambil Foto (Kamera Langsung)</span></button><button class="ghost" id="btnPickGallery" type="button" style="min-height:48px;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--surface2);border:1px solid var(--line)"><span>🖼️</span><span>Pilih dari Galeri / File</span></button><button class="ghost" id="btnCancelPhotoChoice" type="button" style="min-height:42px;font-size:13px;font-weight:700">Batal</button></div></div></div>
 <div class="modal" id="voiceNoticeModal" aria-hidden="true"><div class="sheet" role="dialog" aria-modal="true" style="max-width:390px;text-align:center;border-radius:26px;padding:22px 18px"><div style="width:52px;height:52px;border-radius:50%;background:#eaf6ef;color:var(--green);font-size:26px;display:grid;place-items:center;margin:0 auto 12px">🎙️</div><h3 style="margin:0 0 6px;font-size:18px">Fitur Suara di HP</h3><p class="muted" style="margin:0 0 16px;font-size:12.5px;line-height:1.45">Browser HP membatasi akses mikrofon web pada jaringan <strong>HTTP lokal</strong>. Untuk mencatat dengan suara:</p><div style="display:grid;gap:10px;text-align:left"><div style="background:var(--surface2);border:1px solid var(--line);border-radius:16px;padding:12px"><strong style="display:block;font-size:13px;color:var(--ink);margin-bottom:3px">1. Gunakan Dikte Keyboard HP (Paling Praktis)</strong><span class="muted" style="font-size:12px;line-height:1.35;display:block">Ketuk kotak input teks, lalu tekan tombol <strong>Mikrofon (🎙️)</strong> pada keyboard bawaan HP Anda.</span></div><div style="background:var(--surface2);border:1px solid var(--line);border-radius:16px;padding:12px"><strong style="display:block;font-size:13px;color:var(--ink);margin-bottom:3px">2. Buka Versi Resmi HTTPS</strong><span class="muted" style="font-size:12px;line-height:1.35;display:block">Buka web resmi ber-HTTPS di mana izin mikrofon diizinkan penuh oleh Google Chrome.</span><a href="https://kas.bpservice.web.id/" target="_blank" rel="noopener" class="primary" style="display:inline-flex;align-items:center;justify-content:center;margin-top:8px;padding:8px 14px;border-radius:999px;font-size:12px;text-decoration:none">Buka https://kas.bpservice.web.id/ ↗</a></div></div><div class="dialog-actions" style="margin-top:16px"><button class="primary" id="voiceNoticeClose" type="button" style="width:100%;min-height:44px">Saya Mengerti</button></div></div></div>
 <div class="modal" id="scanModal" aria-hidden="true"><div class="sheet" role="dialog" aria-modal="true" style="max-width:440px"><div class="row"><h3 style="margin:0">Catat dari Nota</h3><button class="icon-btn" data-action="close-scan-modal" type="button">×</button></div><div style="margin:10px 0;text-align:center"><img id="scanPreviewImg" src="" alt="Pratinjau Nota" style="max-height:160px;max-width:100%;border-radius:14px;border:1px solid var(--line);object-fit:contain;background:var(--surface2)"></div><div id="scanStatusBox" class="pratinjau" style="margin-bottom:12px;display:block"></div><input type="hidden" id="scanApiKeyInput"><button type="button" id="scanAnalyzeBtn" style="display:none"></button><div class="form-grid" id="scanManualSection"><label class="wide">Pos Anggaran<select id="scanManualPocketSelect" style="width:100%"></select></label><label>Keterangan / Toko<input id="scanManualTitle" placeholder="Contoh: Indomaret, Makan Siang" autocomplete="off"></label><label>Nominal<input id="scanManualAmount" inputmode="numeric" placeholder="Contoh: 45.000" autocomplete="off"></label><label class="wide">Tanggal nota<input id="scanManualDate" type="date"></label><label class="wide">Kategori<select id="scanManualCategory"></select></label></div><div class="dialog-actions" style="margin-top:14px"><button class="ghost" data-action="close-scan-modal" type="button">Batal</button><button class="primary" id="scanManualSaveBtn" type="button">Simpan Transaksi</button></div></div></div>
+<div class="modal" id="aiUsageModal" aria-hidden="true"><div class="sheet" role="dialog" aria-modal="true" style="max-width:460px"><div class="row"><div><h3 style="margin:0">Pengeluaran & Beban Token AI</h3><p id="aiUsageSub" class="muted" style="margin:3px 0 0;font-size:11.5px">Memuat data pemakaian...</p></div><button class="icon-btn" data-action="close-ai-usage" type="button" aria-label="Tutup">×</button></div><div id="aiUsageBody" style="margin-top:10px;display:grid;gap:10px;max-height:65vh;overflow-y:auto"></div><div class="dialog-actions" style="margin-top:12px"><button class="ghost" data-action="probe-ai-usage" id="aiUsageProbeBtn" type="button">⚡ Uji Beban Token</button><button class="primary" data-action="close-ai-usage" type="button">Tutup</button></div></div></div>
 <div class="toast" id="toast"></div>
 <datalist id="catOptions"></datalist>
 <script src="./ui-icons.js?v=20261023.1"></script>
@@ -4935,11 +4938,13 @@ async function callGeminiWithRollingKeys(payload){
     if(sysText) messages.push({ role: 'system', content: sysText });
     messages.push({ role: 'user', content: openAiContent.length === 1 && openAiContent[0].type === 'text' ? openAiContent[0].text : openAiContent });
     const aiRes = await window.AccountSync.callAi({
+      feature: payload?.feature || 'other',
       messages,
       max_tokens: Number(genCfg.maxOutputTokens) || 512,
       temperature: typeof genCfg.temperature === 'number' ? genCfg.temperature : 0.1,
       response_format: genCfg.responseMimeType === 'application/json' ? { type: 'json_object' } : null
     });
+    window.AccountSync?.refreshAiStatus?.().catch(()=>{});
     return { candidates: [{ content: { parts: [{ text: aiRes.text || '' }] } }] };
   }
   const customProviders = Array.isArray(appCfg.CUSTOM_AI_PROVIDERS) && appCfg.CUSTOM_AI_PROVIDERS.length
@@ -5130,6 +5135,7 @@ async function aiRefineSavedTransaction(txId, rawText, item, previewBoxId){
     const catIdxStr = cats.map((c, i) => `${i}:${c}`).join(',');
     const systemPrompt = `Koreksi typo/suara nama transaksi ID(tanpa nominal)&pilih idx c.JSON:{"n":"str","c":idx}\nc:${catIdxStr}`;
     const payload = {
+      feature: 'voice_refine',
       systemInstruction: { parts: [{ text: systemPrompt }] },
       contents: [{ parts: [{ text: cleanInput }] }],
       generationConfig: { responseMimeType: 'application/json', temperature: 0.1, maxOutputTokens: 56 }
@@ -5187,6 +5193,7 @@ async function aiCorrectTransactionText(rawText, apiKey){
   const userPrompt=activeST?`${cleanInput}\n[dinas]`:cleanInput;
 
   const payload={
+    feature:'voice_full',
     systemInstruction:{parts:[{text:systemPrompt}]},
     contents:[{parts:[{text:userPrompt}]}],
     generationConfig:{responseMimeType:'application/json',temperature:0.1,maxOutputTokens:96}
@@ -5723,6 +5730,7 @@ async function executeReceiptAiScan(file, apiKey){
       'm=nama toko/penerima;d=tgl cetak DD/MM/YYYY->YYYY-MM-DD(null jika kabur);t=total bayar akhir;r=produk harga akhir baris(abaikan subtotal/tunai/kembali/pajak/diskon,[] jika kabur).\n'+
       'c:'+catIdxStr;
     const payload={
+      feature:'receipt',
       systemInstruction:{parts:[{text:systemPrompt}]},
       contents:[{
         parts:[
@@ -6965,7 +6973,7 @@ if(a==='force-update'){
   u.hash='#'+page;
   window.location.replace(u.toString());
   return;
-}if(a==='manual'){populatePocketOptions($('manPocketSelect'),'');refreshFancySelect($('manPocketSelect'));openModalLayer('manualModal');}if(a==='close-manual'){closeModalLayer('manualModal');}if(a==='save-manual')saveManual();if(a==='close-modal'){closeModalLayer('txModal');}if(a==='edit-tx')editMode();if(a==='cancel-edit')closeEditLayer();if(a==='save-edit')saveEdit();if(a==='duplicate-tx')duplicateTx();if(a==='delete-tx')deleteTx();if(a==='undo-ai-tx'){undoAiTransaction(escBtn.dataset.txId);return}if(a==='run-ai-screen'){runManualAiScreening();return}if(a==='reset-keyword'){const t=getTX().find(x=>x.id===escBtn.dataset.txId);if(t)resetKeyword(t.rawInput,t.category)}
+}if(a==='manual'){populatePocketOptions($('manPocketSelect'),'');refreshFancySelect($('manPocketSelect'));openModalLayer('manualModal');}if(a==='close-manual'){closeModalLayer('manualModal');}if(a==='save-manual')saveManual();if(a==='close-modal'){closeModalLayer('txModal');}if(a==='edit-tx')editMode();if(a==='cancel-edit')closeEditLayer();if(a==='save-edit')saveEdit();if(a==='duplicate-tx')duplicateTx();if(a==='delete-tx')deleteTx();if(a==='undo-ai-tx'){undoAiTransaction(escBtn.dataset.txId);return}if(a==='run-ai-screen'){runManualAiScreening();return}if(a==='open-ai-usage'){openAiUsageModal();return}if(a==='close-ai-usage'){closeModalLayer('aiUsageModal');return}if(a==='probe-ai-usage'){probeAiUsage();return}if(a==='reset-keyword'){const t=getTX().find(x=>x.id===escBtn.dataset.txId);if(t)resetKeyword(t.rawInput,t.category)}
 if(a==='open-home-donut-range'){openHomeDonutRangeModal();return}
 if(a==='close-home-donut-range'){closeModalLayer('homeDonutRangeModal');return}
 if(a==='toggle-home-donut'){toggleHomeDonutExpand();return}
@@ -7571,6 +7579,65 @@ function undoAiTransaction(tid){
   render();
   openTx(tid,false);
   toast('Transaksi dikembalikan ke sebelum koreksi AI.');
+}
+
+const AI_FEATURE_LABELS={receipt:'Scan Nota',voice_refine:'Koreksi Suara Ringkas',voice_full:'Parser Suara Penuh',screen_nightly:'Screening Malam (00:30)',screen_manual:'Cek AI Manual',test_probe:'Uji Beban API',other:'Lainnya'};
+
+async function openAiUsageModal(){
+  if(!window.AccountSync?.isSignedIn?.()){window.openAccountModal?.();return}
+  openModalLayer('aiUsageModal');
+  await renderAiUsageModal();
+}
+
+async function renderAiUsageModal(){
+  const sub=$('aiUsageSub'), body=$('aiUsageBody');
+  if(!body)return;
+  body.innerHTML='<div class="empty">Mengambil catatan beban token dari server...</div>';
+  try{
+    const d=await window.AccountSync.getAiUsage(30);
+    const s=d.summary||{}, t=d.today||{};
+    if(sub)sub.textContent=`Tarif saat ini: ${d.isPeakNow?'Peak (Normal)':'Off-Peak (Diskon 50%)'} · Kurs Rp ${Number(d.idrPerUsd||16000).toLocaleString('id-ID')}/USD`;
+    const fmtIdr=v=>'Rp '+Number(v||0).toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2});
+    const fmtInt=v=>Number(v||0).toLocaleString('id-ID');
+    const byFeat=(d.byFeature||[]).map(f=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px dashed var(--line);font-size:12px"><span><strong>${esc(AI_FEATURE_LABELS[f.feature]||f.feature)}</strong> <span class="muted">(${f.calls}x · ${f.avg_latency_ms}ms)</span></span><span style="white-space:nowrap"><strong>${fmtInt(f.total_tokens)}</strong> tok · ${fmtIdr(f.cost_idr)}</span></div>`).join('');
+    const recent=(d.recent||[]).map(r=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px dashed var(--line);font-size:11.5px"><div><strong>${esc(AI_FEATURE_LABELS[r.feature]||r.feature)}</strong> <span class="muted">· ${esc(r.model)} · ${r.is_peak?'Peak':'Off-Peak'} · ${r.latency_ms}ms</span><div class="muted">${new Date(r.created_at).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · in ${r.cache_hit_tokens}hit/${r.cache_miss_tokens}miss · out ${r.completion_tokens}</div></div><strong style="white-space:nowrap">${fmtIdr(r.cost_idr)}</strong></div>`).join('');
+    body.innerHTML=`
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div class="mini-box" style="padding:10px"><span>Hari Ini (${fmtInt(t.calls)}x)</span><strong>${fmtIdr(t.cost_idr)}</strong><small class="muted">${fmtInt(t.total_tokens)} token</small></div>
+        <div class="mini-box" style="padding:10px"><span>30 Hari (${fmtInt(s.calls)}x)</span><strong>${fmtIdr(s.cost_idr)}</strong><small class="muted">${fmtInt(s.total_tokens)} token · ~${fmtInt(s.avg_latency_ms)}ms</small></div>
+      </div>
+      <div class="card" style="box-shadow:none;padding:10px 12px;margin:0;border:1px solid var(--line)">
+        <div style="font-size:11.5px;color:var(--muted)">Input Cache Hit: <strong>${fmtInt(s.cache_hit_tokens)}</strong> · Cache Miss: <strong>${fmtInt(s.cache_miss_tokens)}</strong> · Output: <strong>${fmtInt(s.completion_tokens)}</strong></div>
+      </div>
+      <div><strong style="font-size:12.5px">Per Fitur (30 Hari)</strong>${byFeat||'<div class="muted" style="font-size:12px;margin-top:4px">Belum ada pemakaian AI.</div>'}</div>
+      <div><strong style="font-size:12.5px">12 Pemanggilan Terakhir</strong>${recent||'<div class="muted" style="font-size:12px;margin-top:4px">Belum ada log.</div>'}</div>`;
+  }catch(err){
+    body.innerHTML=`<div class="pratinjau bad">⚠️ ${esc(err.message||err)}</div>`;
+  }
+}
+
+async function probeAiUsage(){
+  const btn=$('aiUsageProbeBtn');
+  if(btn)btn.disabled=true;
+  try{
+    await window.AccountSync.callAi({
+      feature:'test_probe',
+      messages:[
+        {role:'system',content:'Koreksi typo/suara nama transaksi ID(tanpa nominal)&pilih idx c.JSON:{"n":"str","c":idx}\nc:0:Makan,1:Transportasi,2:Lainnya'},
+        {role:'user',content:'bebeem spbu'}
+      ],
+      max_tokens:40,
+      temperature:0.1,
+      response_format:{type:'json_object'}
+    });
+    await renderAiUsageModal();
+    await window.AccountSync.refreshAiStatus?.();
+    toast('✅ Uji beban token berhasil dicatat.');
+  }catch(err){
+    alert('Uji beban gagal: '+(err.message||err));
+  }finally{
+    if(btn)btn.disabled=false;
+  }
 }
   
   $('shareWaPeriodSeg')?.addEventListener('click', e => {

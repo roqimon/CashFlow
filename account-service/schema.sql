@@ -81,3 +81,22 @@ CREATE TABLE IF NOT EXISTS cashflow_ai_runs (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS cashflow_ai_runs_account_date_idx ON cashflow_ai_runs (account_id, run_date DESC, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS cashflow_ai_usage (
+  id uuid PRIMARY KEY,
+  account_id uuid NOT NULL REFERENCES cashflow_accounts(id) ON DELETE CASCADE,
+  feature text NOT NULL DEFAULT 'other',
+  provider text NOT NULL,
+  model text NOT NULL,
+  is_peak boolean NOT NULL DEFAULT false,
+  prompt_tokens int NOT NULL DEFAULT 0,
+  cache_hit_tokens int NOT NULL DEFAULT 0,
+  cache_miss_tokens int NOT NULL DEFAULT 0,
+  completion_tokens int NOT NULL DEFAULT 0,
+  total_tokens int NOT NULL DEFAULT 0,
+  cost_usd numeric(12, 8) NOT NULL DEFAULT 0,
+  cost_idr numeric(12, 4) NOT NULL DEFAULT 0,
+  latency_ms int NOT NULL DEFAULT 0,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS cashflow_ai_usage_account_time_idx ON cashflow_ai_usage (account_id, created_at DESC);
