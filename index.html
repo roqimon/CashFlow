@@ -2330,7 +2330,7 @@ function findCatRecord(name){const n=String(name||'').trim(), nn=norm(n);return 
 function findCatRecordByCode(code){const n=norm(code);return n?getCatRecords().find(c=>c.code===n)||null:null}
 function upsertCatRecord(data={}){const name=String(data.name||'').trim();if(!name)return null;const old=String(data.oldName||data.name||'').trim();const arr=getCatRecords().filter(c=>norm(c.name)!==norm(old)&&norm(c.name)!==norm(name));const existing=findCatRecord(old)||findCatRecord(name)||{};const rec=catRecord({...existing,...data,name,icon:String(data.icon||existing.icon||icon(name,data.type||existing.type||'expense')||'•').trim(),type:data.type||existing.type||'expense'});arr.unshift(rec);saveCatRecords(arr);return rec}
 function removeCatRecord(name){const n=norm(name);saveCatRecords(getCatRecords().filter(c=>norm(c.name)!==n))}
-const INDONESIAN_STOPWORDS=new Set(['pribadi','belanja','berbelanja','beli','membeli','pembelian','bayar','membayar','pembayaran','isi','ngisi','isi ulang','topup','top up','tarik','ambil','tf','transfer','kirim','pesan','order','ongkos','biaya','uang','sewa','ganti','buat','untuk','ke','di','dari','pada','dan','dengan','yg','yang','nominal','harga','sebesar','rp','rupiah','st','toko','warung','abang','mas','mbak']);
+const INDONESIAN_STOPWORDS=new Set(['pribadi','belanja','berbelanja','beli','membeli','pembelian','bayar','membayar','pembayaran','isi','ngisi','isi ulang','topup','top up','tarik','ambil','tf','transfer','kirim','pesan','order','ongkos','biaya','uang','sewa','ganti','buat','pakai','sama','hari','ini','tadi','kemarin','besok','cash','tunai','qris','untuk','ke','di','dari','pada','dan','dengan','yg','yang','nominal','harga','sebesar','rp','rupiah','st','toko','warung','abang','mas','mbak','nya','aja','saja']);
 function getCatMem(){try{return JSON.parse(localStorage.getItem(KEY_CATMEM)||'{}')}catch{return{}}} function saveCatMem(keyword,category){const k=keyword.toLowerCase().trim();if(INDONESIAN_STOPWORDS.has(k))return;const mem=getCatMem();mem[k]=category;localStorage.setItem(KEY_CATMEM,JSON.stringify(mem))}
 function getTitleMem(){try{return JSON.parse(localStorage.getItem(KEY_TITLEMEM)||'{}')}catch{return{}}} function saveTitleMem(keyword,title){const k=keyword.toLowerCase().trim();if(INDONESIAN_STOPWORDS.has(k))return;const mem=getTitleMem();mem[k]=title;localStorage.setItem(KEY_TITLEMEM,JSON.stringify(mem))}
 function learnCategory(rawInput,category){if(!category||category==="Lainnya")return;const clean=rawInput.toLowerCase().trim().replace(/^st\s+/,'');const words=clean.split(/\s+/).filter(w=>w.length>1&&!/^\d+$/.test(w)&&!['rb','ribu','jt','juta','k','m'].includes(w)&&!INDONESIAN_STOPWORDS.has(w));words.forEach(w=>saveCatMem(w,category));FUZZY_CACHE=null;}
@@ -2403,23 +2403,7 @@ function smartInferCat(input,type,existingCats=[],previousTx=[]){
     if(incomeRule)return incomeRule[0];
   }
   
-  // 1. Prioritas memori transaksi pengguna sebelumnya untuk kata kunci substantif persis
-  if(previousTx&&previousTx.length&&words.length>0){
-    const catFreq={};
-    for(const tx of previousTx){
-      if(!tx.category||tx.category==='Lainnya'||(tx.type&&tx.type!==type))continue;
-      const txWords=(tx.title+' '+(tx.note||'')).toLowerCase().split(/\s+/).filter(w=>!INDONESIAN_STOPWORDS.has(w));
-      const matchCount=words.filter(w=>txWords.includes(w)).length;
-      if(matchCount>0)catFreq[tx.category]=(catFreq[tx.category]||0)+matchCount;
-    }
-    let bestCat=null,maxCount=0;
-    for(const[c,count]of Object.entries(catFreq)){
-      if(count>maxCount){maxCount=count;bestCat=c}
-    }
-    if(bestCat)return bestCat;
-  }
-
-  // 2. Disambiguasi Pintar Konteks Indonesia (Prioritas Spesifik Lebih Dulu)
+  // 1. Disambiguasi Pintar Konteks Indonesia (Prioritas Spesifik Lebih Dulu sebelum riwayat lama agar tidak salah waris kategori)
   if(type==='expense'){
     // Bayi & Anak / Pendidikan (Periksa minyak telon sebelum minyak goreng dapur)
     if(/\b(?:susu anak|sufor|pampers|popok|mamypoko|sweety|merries|minyak telon|telon|zwitsal|spp|uang sekolah|bimbel|les)\b/i.test(t)){
@@ -2432,12 +2416,12 @@ function smartInferCat(input,type,existingCats=[],previousTx=[]){
       if(sosial) return sosial;
     }
     // Tagihan & Utilitas
-    if(/\b(?:listrik|token|token pln|pdam|air pdam|wifi|indihome|biznet|pulsa|paket data|kuota|iuran rt|iuran rw|sewa kos|kontrakan)\b/i.test(t)){
+    if(/\b(?:listrik|token|token pln|pln|pdam|air pdam|wifi|indihome|biznet|pulsa|paket data|kuota|iuran rt|iuran rw|sewa kos|kontrakan)\b/i.test(t)){
       const tagihan=existingCats.find(c=>/tagihan|utilitas/i.test(c));
       if(tagihan) return tagihan;
     }
     // Transportasi & BBM
-    if(/\b(?:bensin|bbm|pertalite|pertamax|solar|spbu|tol|e-toll|parkir|ojol|gojek|grab|maxim|servis motor|servis mobil|ganti oli)\b/i.test(t)){
+    if(/\b(?:bensin|bbm|pertalite|pertamax|dexlite|pertamina|pertashop|solar|spbu|tol|e-toll|etoll|parkir|ojol|gojek|grab|maxim|servis motor|servis mobil|ganti oli)\b/i.test(t)){
       const trans=existingCats.find(c=>/transport/i.test(c));
       if(trans) return trans;
     }
@@ -2466,18 +2450,34 @@ function smartInferCat(input,type,existingCats=[],previousTx=[]){
     }
   }
 
-  // 3. Cek exact match ke nama kategori yang ada
+  // 2. Cek exact match ke nama kategori yang ada
   for(const cat of existingCats){
     if(t.includes(cat.toLowerCase())) return cat;
   }
 
-  // 4. Rule-based lookup dari EXPENSE_RULES / INCOME_RULES
+  // 3. Rule-based lookup dari EXPENSE_RULES / INCOME_RULES
   const rules=type==='income'?INCOME_RULES:EXPENSE_RULES;
   for(const r of rules){
     if(r[1].some(w=>words.includes(w))) return r[0];
   }
   const fallbackMatch = rules.find(r=>r[1].some(w=>t.includes(w)));
   if(fallbackMatch) return fallbackMatch[0];
+
+  // 4. Memori transaksi pengguna sebelumnya untuk kata kunci substantif (dipakai jika aturan domain eksplisit tidak cocok)
+  if(previousTx&&previousTx.length&&words.length>0){
+    const catFreq={};
+    for(const tx of previousTx){
+      if(!tx.category||tx.category==='Lainnya'||(tx.type&&tx.type!==type))continue;
+      const txWords=(tx.title+' '+(tx.note||'')).toLowerCase().split(/\s+/).filter(w=>!INDONESIAN_STOPWORDS.has(w));
+      const matchCount=words.filter(w=>txWords.includes(w)).length;
+      if(matchCount>0)catFreq[tx.category]=(catFreq[tx.category]||0)+matchCount;
+    }
+    let bestCat=null,maxCount=0;
+    for(const[c,count]of Object.entries(catFreq)){
+      if(count>maxCount){maxCount=count;bestCat=c}
+    }
+    if(bestCat)return bestCat;
+  }
 
   return type==='income'?'Pemasukan':'Lainnya';
 }
@@ -4609,8 +4609,9 @@ function prepareShortcutDateBatch(rawInput){
 let pendingShortcutDateBatch=false,confirmVoiceRecognition=null;
 function showShortcutDateError(inputId,message){const box=$(inputId==='quickInput'?'quickPreview':'focusPreview');if(box){box.className='pratinjau bad';box.textContent='❌ '+message;box.style.display='block'}}
 async function confirmShortcutDateVoice(){const SpeechRec=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SpeechRec){$('confirmVoiceStatus').textContent='Pengenalan suara tidak tersedia. Gunakan tombol Oke.';return}if(confirmVoiceRecognition){try{confirmVoiceRecognition.stop()}catch(e){}confirmVoiceRecognition=null;return}const rec=new SpeechRec();confirmVoiceRecognition=rec;rec.lang='id-ID';rec.continuous=false;rec.interimResults=false;rec.maxAlternatives=1;const button=$('confirmVoice');button.textContent='Mendengarkan…';$('confirmVoiceStatus').textContent='Ucapkan “Oke” untuk menyimpan.';rec.onresult=e=>{const spoken=String(e.results?.[0]?.[0]?.transcript||'').trim().toLowerCase().replace(/[.!?。，]+$/g,'');if(/^(?:oke|ok)$/.test(spoken)){resolveConfirm(true)}else{$('confirmVoiceStatus').textContent=`Terdengar “${spoken}”. Ucapkan “Oke” atau gunakan tombol.`;try{rec.stop()}catch(err){}}};rec.onerror=e=>{$('confirmVoiceStatus').textContent=e.error==='not-allowed'?'Izin mikrofon ditolak. Gunakan tombol Oke.':'Suara tidak terbaca. Gunakan tombol Oke.';confirmVoiceRecognition=null;button.textContent='🎙 Ucapkan Oke'};rec.onend=()=>{if(confirmVoiceRecognition===rec)confirmVoiceRecognition=null;button.textContent='🎙 Ucapkan Oke'};try{rec.start()}catch(e){confirmVoiceRecognition=null;button.textContent='🎙 Ucapkan Oke';$('confirmVoiceStatus').textContent='Mikrofon tidak bisa dimulai. Gunakan tombol Oke.'}}
-async function addFrom(inputId,overrideValue){
+async function addFrom(inputId,overrideValue,opts={}){
   try {
+    const fromVoice=!!(opts&&opts.fromVoice);
     const el=$(inputId);
     let val=overrideValue!==undefined?overrideValue:(el?el.value:'');
     val=sanitizeBankNotificationText(val);
@@ -4709,12 +4710,16 @@ async function addFrom(inputId,overrideValue){
     if(parsedCat!==r.item.category) r.item.icon=icon(r.item.category,r.item.type);
     const arr=getTX();
     arr.unshift(r.item);
-        saveTX(arr);
+    saveTX(arr);
     learnCategory(val,r.item.category);
     learnTitle(val,r.item.title);
     if(el) el.value='';
-    pratinjau(inputId,inputId==='quickInput'?'quickPreview':'focusPreview');
+    const previewBoxId=inputId==='quickInput'?'quickPreview':'focusPreview';
+    pratinjau(inputId,previewBoxId);
     render();
+    if(typeof needsAiRefinement==='function' && needsAiRefinement(val, r.item, fromVoice)){
+      aiRefineSavedTransaction(r.item.id, val, r.item, previewBoxId);
+    }
   } catch(err) {
     console.error('[ArusKas] addFrom error:', err);
   }
@@ -5084,6 +5089,77 @@ function saveDirectTransaction(txData){
   return item;
 }
 
+function hasKnownCategorySignal(rawText, type){
+  const t = String(rawText || '').toLowerCase().trim();
+  const words = t.split(/\s+/).filter(w => w.length > 1 && !/^\d+$/.test(w) && !INDONESIAN_STOPWORDS.has(w));
+  if(!words.length) return false;
+  const rules = type === 'income' ? INCOME_RULES : EXPENSE_RULES;
+  if(rules.some(r => r[1].some(w => words.includes(w) || (w.includes(' ') && t.includes(w))))) return true;
+  const mem = getCatMem();
+  return words.some(w => mem[w] && mem[w] !== 'Lainnya');
+}
+
+function needsAiRefinement(rawText, item, fromVoice){
+  if(!item || item.shortcutCode) return false;
+  if(!hasConfiguredCustomAi() && !getGeminiApiKey()) return false;
+  if(item.category === 'Lainnya') return true;
+  if(fromVoice){
+    if(!hasKnownCategorySignal(rawText, item.type)) return true;
+    const ruleCat = smartInferCat(rawText, item.type, getCatList(), []);
+    if(ruleCat && ruleCat !== 'Lainnya' && norm(ruleCat) !== norm(item.category)) return true;
+  }
+  return false;
+}
+
+async function aiRefineSavedTransaction(txId, rawText, item, previewBoxId){
+  try {
+    const cleanInput = cleanSpeechDuplicates(item.title || rawText);
+    if(!cleanInput) return null;
+    const cats = getCatList();
+    const systemPrompt = 'Koreksi typo/suara nama transaksi ID(tanpa nominal) & pilih 1 kategori tepat. JSON:{"title":"str","category":"str"}';
+    const userPrompt = `Input:"${cleanInput}"\nKat:${cats.join(',')}`;
+    const payload = {
+      systemInstruction: { parts: [{ text: systemPrompt }] },
+      contents: [{ parts: [{ text: userPrompt }] }],
+      generationConfig: { responseMimeType: 'application/json', temperature: 0.1, maxOutputTokens: 72 }
+    };
+    const data = await callGeminiWithRollingKeys(payload);
+    const candidateText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    if(!candidateText) return null;
+    let cleanJson = candidateText.trim();
+    if(cleanJson.startsWith('```')){
+      cleanJson = cleanJson.replace(/^```(?:json)?\s*/i,'').replace(/```\s*$/,'').trim();
+    }
+    const aiRes = JSON.parse(cleanJson);
+    const nextTitle = cleanSpeechDuplicates(aiRes.title || '') || item.title;
+    const matchedCat = cats.find(c => norm(c) === norm(aiRes.category || '')) || aiRes.category || item.category;
+    const nextCat = activeCategory(matchedCat, item.type);
+    if(nextTitle === item.title && nextCat === item.category) return null;
+
+    const arr = getTX();
+    const idx = arr.findIndex(t => t.id === txId);
+    if(idx === -1) return null;
+    arr[idx].title = nextTitle;
+    arr[idx].category = nextCat;
+    arr[idx].icon = icon(nextCat, arr[idx].type);
+    saveTX(arr);
+    learnCategory(nextTitle, nextCat);
+    learnTitle(cleanInput, nextTitle);
+    render();
+    const box = previewBoxId ? $(previewBoxId) : null;
+    if(box){
+      box.className = 'pratinjau';
+      box.style.display = 'block';
+      box.innerHTML = `✨ <strong>Dikoreksi AI:</strong> ${esc(nextTitle)} • ${money(arr[idx].amount)} (${esc(nextCat)})`;
+      setTimeout(() => { if(box.textContent.includes('Dikoreksi AI:')) box.style.display = 'none'; }, 2500);
+    }
+    return arr[idx];
+  } catch(err) {
+    console.warn('[ArusKas] Micro AI refine skipped:', err);
+    return null;
+  }
+}
+
 async function aiCorrectTransactionText(rawText, apiKey){
   if(!apiKey && !hasConfiguredCustomAi()){
     apiKey=getGeminiApiKey();
@@ -5091,19 +5167,15 @@ async function aiCorrectTransactionText(rawText, apiKey){
   }
   const cleanInput=cleanSpeechDuplicates(rawText);
   if(!cleanInput) throw new Error('Teks transaksi kosong');
-  const existingCats=getCatList().join(', ');
-  const pList=getPockets();
-  const activePocketsInfo=pList.length?pList.map(p=>`${p.name}:${p.id}`).join(','):'bebas';
+  const existingCats=getCatList().join(',');
   const activeST=getActiveSTSession();
-  const systemPrompt=`Koreksi typo/singkatan/stutter suara transaksi Indonesia ke 1 JSON valid tanpa markdown:
-{"title":"str","amount":0,"category":"str","pocketId":"id|bebas","source":"personal|st","type":"expense|income","note":"str"}
-Aturan: amount angka bulat (200rb->200000). Kembalikan hanya JSON.`;
-  const userPrompt=`Input: "${cleanInput}"\nKategori: ${existingCats}\nPos: ${activePocketsInfo}\nDinas: ${activeST?activeST.id:'none'}`;
+  const systemPrompt='Koreksi typo/suara transaksi ID ke JSON:{"title":"str","amount":0,"category":"str","source":"personal|st","type":"expense|income"}\namount bulat(200rb->200000).';
+  const userPrompt=`Input:"${cleanInput}"\nKat:${existingCats}\nDinas:${activeST?'ada':'none'}`;
 
   const payload={
     systemInstruction:{parts:[{text:systemPrompt}]},
     contents:[{parts:[{text:userPrompt}]}],
-    generationConfig:{responseMimeType:'application/json',temperature:0.1,maxOutputTokens:256}
+    generationConfig:{responseMimeType:'application/json',temperature:0.1,maxOutputTokens:160}
   };
   const data=await callGeminiWithRollingKeys(payload);
   const candidateText=data.candidates?.[0]?.content?.parts?.[0]?.text;
@@ -5335,11 +5407,11 @@ function initVoiceInput(){
     if(input) input.value=val;
     if(!val||!val.trim()) return;
 
-    // Smart Hybrid: Prioritaskan parser lokal terlebih dahulu (Instan, Hemat Kuota, Bebas Delay)
+    // Smart Hybrid: Prioritaskan parser lokal terlebih dahulu, lalu auto-koreksi mikro AI jika ragu/konflik
     const trimmedVal = val.trim();
     const localParsed = parseInput(trimmedVal);
     if(localParsed.ok){
-      addFrom(targetInputId, trimmedVal);
+      addFrom(targetInputId, trimmedVal, { fromVoice: true });
       return;
     }
 
@@ -5369,7 +5441,7 @@ function initVoiceInput(){
             category:cleanCat,
             note:aiRes.note||'Input Suara (AI)',
             rawInput:'suara: '+val,
-            source:'personal'
+            source:aiRes.source==='st'?'st':'personal'
           });
           setInputDestination('auto');
           if(input) input.value='';
@@ -5622,23 +5694,20 @@ async function executeReceiptAiScan(file, apiKey){
     const base64Data=await compressImage(file, 720, 0.65);
     const activeCategories=getCatList();
     const systemPrompt=
-      'Ekstrak nota/bukti transaksi Indonesia ke 1 JSON valid tanpa markdown:\n'+
-      '{"merchant":"str","receiptDate":"YYYY-MM-DD|null","total":num|null,"type":"expense|income","items":[{"title":"str","amount":num,"category":"str"}]}\n'+
-      'Aturan: format tanggal nota DD/MM/YYYY (null jika tak jelas, jangan tebak hari ini). '+
-      'total=nominal akhir dibayar (null jika tak jelas). '+
-      'items=produk dengan amount harga akhir baris (qty*harga-diskon); abaikan subtotal,total,tunai,kembalian,pajak,biaya,diskon; kosong [] jika tak jelas.';
+      'Ekstrak nota ID ke JSON:{"merchant":"str","receiptDate":"YYYY-MM-DD|null","total":num|null,"type":"expense|income","items":[{"title":"str","amount":num,"category":"str"}]}\n'+
+      'Tgl DD/MM/YYYY(null jika kabur,jgn tebak). total=dibayar akhir(null jika kabur). items=produk harga akhir baris; abaikan subtotal/total/tunai/kembali/pajak/diskon; [] jika kabur.';
     const payload={
       systemInstruction:{parts:[{text:systemPrompt}]},
       contents:[{
         parts:[
-          {text:'Kategori: '+activeCategories.join(', ')},
+          {text:'Kat:'+activeCategories.join(',')},
           {inlineData:{mimeType:'image/jpeg',data:base64Data}}
         ]
       }],
       generationConfig:{
         responseMimeType:'application/json',
         temperature:0.1,
-        maxOutputTokens:600
+        maxOutputTokens:500
       }
     };
     const data=await callGeminiWithRollingKeys(payload);
