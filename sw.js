@@ -1,6 +1,7 @@
-const CACHE_NAME = 'aruskas-pwa-v144';
+const CACHE_NAME = 'aruskas-pwa-v145';
+const SHARE_CACHE_NAME = 'aruskas-share-target-v1';
 const ICON_NAMES = 'airplane apple-logo baby bank barbell basket bicycle book book-open bowl-food bread briefcase buildings bus calendar camera car chart-line-up cloud coffee coins cooking-pot credit-card currency-circle-dollar desktop device-mobile drop film-strip first-aid first-aid-kit fish fork-knife game-controller gas-pump gift globe hamburger hand-coins hand-heart hands-praying heart house house-line laptop leaf lightning map-pin microphone money motorcycle music-notes paint-brush park paw-print person-simple-run phone pencil-simple piggy-bank pill popcorn question receipt receipt-x savings-sheep shield-check shopping-bag shopping-cart sneaker squares-four storefront student graduation-cap suitcase sun t-shirt train users-three wallet wifi-high'.split(' ');
-const APP_SHELL = ['./', './index.html', './account-client.js?v=20261207.1', './id-finance.js?v=20261207.1', './manifest.json?v=20261024-icon3', './warm-ui.css?v=20261207.1', './ui-icons.js?v=20261023.1', './savings-core.js?v=20261024.3', './receipt-store.js?v=20261021.1', './receipt-pdf.js?v=20261021.1', './receipt-gallery.js?v=20261021.5', './receipt-backup.js?v=20261021.1', './receipt-analysis.js?v=20261021.1', './shortcut-date.js?v=20261023.2', './icons/icon-192-v3.png', './icons/icon-512-v3.png', './icons/icon-maskable-192-v3.png', './icons/icon-maskable-512-v3.png', './icons/favicon-16-v2.png', './icons/favicon-32-v2.png', ...ICON_NAMES.map(name => `./icons/category/${name}.svg`)];
+const APP_SHELL = ['./', './index.html', './account-client.js?v=20261207.2', './id-finance.js?v=20261207.2', './manifest.json?v=20261207-share1', './warm-ui.css?v=20261207.2', './ui-icons.js?v=20261023.1', './savings-core.js?v=20261024.3', './receipt-store.js?v=20261021.1', './receipt-pdf.js?v=20261021.1', './receipt-gallery.js?v=20261021.5', './receipt-backup.js?v=20261021.1', './receipt-analysis.js?v=20261021.1', './shortcut-date.js?v=20261023.2', './icons/icon-192-v3.png', './icons/icon-512-v3.png', './icons/icon-maskable-192-v3.png', './icons/icon-maskable-512-v3.png', './icons/favicon-16-v2.png', './icons/favicon-32-v2.png', ...ICON_NAMES.map(name => `./icons/category/${name}.svg`)];
 
 self.addEventListener('install', event => {
   event.waitUntil(
@@ -13,15 +14,58 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))))
+      .then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME && key !== SHARE_CACHE_NAME).map(key => caches.delete(key))))
       .then(() => self.clients.claim())
   );
 });
 
+async function handleShareTarget(request) {
+  try {
+    const formData = await request.formData();
+    const title = String(formData.get('title') || '').trim();
+    const text = String(formData.get('text') || '').trim();
+    const url = String(formData.get('url') || '').trim();
+    let fileEntry = null;
+    for (const val of formData.values()) {
+      if (val && typeof val === 'object' && typeof val.arrayBuffer === 'function' && val.size > 0) {
+        fileEntry = val;
+        break;
+      }
+    }
+    const cache = await caches.open(SHARE_CACHE_NAME);
+    const meta = {
+      title,
+      text,
+      url,
+      hasFile: !!fileEntry,
+      fileName: fileEntry?.name || 'bukti-transfer.jpg',
+      mimeType: fileEntry?.type || 'image/jpeg',
+      createdAt: Date.now()
+    };
+    await cache.put('./__shared_meta__', new Response(JSON.stringify(meta), {
+      headers: { 'Content-Type': 'application/json' }
+    }));
+    if (fileEntry) {
+      await cache.put('./__shared_file__', new Response(fileEntry, {
+        headers: { 'Content-Type': fileEntry.type || 'application/octet-stream' }
+      }));
+    } else {
+      await cache.delete('./__shared_file__');
+    }
+  } catch (err) {
+    // Fallback gracefully to app shell even if share payload could not be parsed
+  }
+  return Response.redirect('./index.html?shared=1', 303);
+}
+
 self.addEventListener('fetch', event => {
+  const url = new URL(event.request.url);
+  if (event.request.method === 'POST' && url.pathname.endsWith('/share-target')) {
+    event.respondWith(handleShareTarget(event.request));
+    return;
+  }
   if (event.request.method !== 'GET') return;
 
-  const url = new URL(event.request.url);
   if (url.pathname.startsWith('/api/')) return;
   const isHtml = event.request.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname === '/' || url.pathname.endsWith('/');
 

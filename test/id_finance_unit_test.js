@@ -55,3 +55,18 @@ test('getPendingBillsForCycle excludes paid bills for current cycle', () => {
   ];
   assert.equal(idFin.totalPendingBillsAmount(cycleStart, bills), 300000);
 });
+
+test('getDueSoonBills flags overdue and upcoming bills within 3 days', () => {
+  const cycleStart = new Date(2026, 10, 25); // Nov 25
+  const cycleEnd = new Date(2026, 11, 24);   // Dec 24
+  const now = new Date(2026, 11, 7);         // Dec 7
+  const bills = [
+    { id: 'b1', title: 'Listrik', amount: 200000, dueDay: 5, isActive: true, lastPaidCycleKey: '' }, // -2 days (overdue)
+    { id: 'b2', title: 'WiFi', amount: 300000, dueDay: 10, isActive: true, lastPaidCycleKey: '' },   // +3 days (due soon)
+    { id: 'b3', title: 'Kos', amount: 1000000, dueDay: 20, isActive: true, lastPaidCycleKey: '' }    // +13 days (not yet)
+  ];
+  const due = idFin.getDueSoonBills(cycleStart, cycleEnd, now, 3, bills);
+  assert.deepEqual(due.map(d => d.id), ['b1', 'b2']);
+  assert.equal(due[0].diffDays, -2);
+  assert.equal(due[1].diffDays, 3);
+});

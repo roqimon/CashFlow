@@ -23,7 +23,8 @@ const DOCUMENT_KEYS = new Set([
   'aruskas_free_balance_adjustments_v1', 'aruskas_savings_goals_v1',
   'aruskas_share_wa_prefs_v1', 'aruskas_add_action_v1', 'aruskas_pocket_order_v1',
   'aruskas_payday_date_v1', 'aruskas_cleared', 'aruskas_pockets_cleared',
-  'aruskas_wallets_v1', 'aruskas_recurring_v1', 'aruskas_onboarding_v1'
+  'aruskas_wallets_v1', 'aruskas_recurring_v1', 'aruskas_onboarding_v1',
+  'aruskas_family_prefs_v1'
 ]);
 const ST_DOC_KEYS = ['aruskas_st_sessions_v1', 'aruskas_st_mode', 'aruskas_receipt_destination'];
 const SAFE_RECEIPT_ID = /^[A-Za-z0-9_-]{4,80}$/;
@@ -556,13 +557,333 @@ async function syncPost(accountId, data, res) {
   await syncGet(accountId, res);
 }
 
+let extraSchemaReady = null;
+function ensureExtraSchema() {
+  if (extraSchemaReady) return extraSchemaReady;
+  extraSchemaReady = pool.query(`
+    CREATE TABLE IF NOT EXISTS cashflow_family_ledgers (
+      id uuid PRIMARY KEY,
+      name text NOT NULL,
+      invite_code text NOT NULL UNIQUE,
+      owner_account_id uuid NOT NULL REFERENCES cashflow_accounts(id) ON DELETE CASCADE,
+      created_at timestamptz NOT NULL DEFAULT now()
+    );
+    CREATE TABLE IF NOT EXISTS cashflow_family_members (
+      ledger_id uuid NOT NULL REFERENCES cashflow_family_ledgers(id) ON DELETE CASCADE,
+      account_id uuid NOT NULL REFERENCES cashflow_accounts(id) ON DELETE CASCADE,
+      role text NOT NULL CHECK (role IN ('owner', 'member')),
+      joined_at timestamptz NOT NULL DEFAULT now(),
+      PRIMARY KEY (ledger_id, account_id)
+    );
+    CREATE INDEX IF NOT EXISTS cashflow_family_members_account_idx ON cashflow_family_members (account_id);
+    CREATE TABLE IF NOT EXISTS cashflow_family_transactions (
+      ledger_id uuid NOT NULL REFERENCES cashflow_family_ledgers(id) ON DELETE CASCADE,
+      transaction_id text NOT NULL,
+      author_account_id uuid NOT NULL REFERENCES cashflow_accounts(id) ON DELETE CASCADE,
+      author_email text NOT NULL,
+      payload jsonb,
+      is_deleted boolean NOT NULL DEFAULT false,
+      client_updated_at timestamptz,
+      server_updated_at timestamptz NOT NULL DEFAULT now(),
+      revision bigint NOT NULL DEFAULT 1,
+      PRIMARY KEY (ledger_id, transaction_id)
+    );
+    CREATE INDEX IF NOT EXISTS cashflow_family_transactions_updated_idx ON cashflow_family_transactions (ledger_id, server_updated_at);
+    CREATE TABLE IF NOT EXISTS cashflow_ingest_tokens (
+      id uuid PRIMARY KEY,
+      account_id uuid NOT NULL REFERENCES cashflow_accounts(id) ON DELETE CASCADE,
+      token_hash char(64) NOT NULL UNIQUE,
+      label text NOT NULL DEFAULT 'Bot / Webhook',
+      created_at timestamptz NOT NULL DEFAULT now(),
+      revoked_at timestamptz
+    );
+    CREATE INDEX IF NOT EXISTS cashflow_ingest_tokens_account_idx ON cashflow_ingest_tokens (account_id, revoked_at);
+  `).catch(err => {
+    extraSchemaReady = null;
+    throw err;
+  });
+  return extraSchemaReady;
+}
+
+function generateFamilyInviteCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const bytes = randomBytes(6);
+  let code = 'KAS-';
+  for (let i = 0; i < 6; i++) code += chars[bytes[i] % chars.length];
+  return code;
+}
+
+function parseIndonesianIngestText(raw) {
+  const text = String(raw || '').replace(/\s+/g, ' ').trim();
+  if (!text) return null;
+  // Support m-Banking / QRIS notifications first
+  const bankAmt = text.match(/(?:rp\.?|idr)\s*(\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?)/i);
+  const shortAmt = text.match(/\b(\d+(?:[.,]\d+)?)\s*(juta|jt|m|ribu|rb|k)\b/i);
+  const plainAmt = text.match(/\b(\d{1,3}(?:\.\d{3})+|\d+)\b/);
+
+  let amount = 0;
+  let cleanTitle = text;
+  if (shortAmt) {
+    const num = parseFloat(shortAmt[1].replace(',', '.')) || 0;
+    const suf = shortAmt[2].toLowerCase();
+    amount = Math.round(num * (['juta', 'jt', 'm'].includes(suf) ? 1e6 : 1e3));
+    cleanTitle = text.replace(shortAmt[0], ' ').replace(/\s+/g, ' ').trim();
+  } else if (bankAmt) {
+    let s = bankAmt[1];
+    if (/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(s)) s = s.replace(/\./g, '').replace(',', '.');
+    else if (/^\d{1,3}(,\d{3})+(\.\d{1,2})?$/.test(s)) s = s.replace(/,/g, '');
+    else s = s.replace(/\./g, '').replace(',', '.');
+    amount = Math.round(parseFloat(s) || 0);
+    const merchantMatch = text.match(/(?:merchant|toko|di|ke|kepada|penerima)\s+([A-Za-z0-9\s.&'_-]{2,40}?)(?=\s+(?:via|ref|berhasil|sukses|pada|sebesar|nominal|rp|idr|tgl|tanggal|jam|\d{2}[\/-])|\s*$)/i);
+    cleanTitle = merchantMatch?.[1]?.trim() || text.replace(bankAmt[0], ' ').replace(/\s+/g, ' ').trim();
+  } else if (plainAmt) {
+    const val = parseInt(plainAmt[1].replace(/\./g, ''), 10) || 0;
+    amount = val > 0 && val < 1000 ? val * 1000 : val;
+    cleanTitle = text.replace(plainAmt[0], ' ').replace(/\s+/g, ' ').trim();
+  }
+  if (!amount || amount <= 0) return null;
+
+  const isIncome = /^\+/.test(text) || (/\b(gaji|gajian|bonus|thr|masuk|diterima|transfer masuk|pemasukan|income|refund)\b/i.test(text) && !/\b(bayar|beli|qris|keluar)\b/i.test(text));
+  cleanTitle = cleanTitle.replace(/^[+\-]\s*/, '').trim() || (isIncome ? 'Pemasukan Webhook' : 'Pengeluaran Webhook');
+  const titleFmt = cleanTitle.split(' ').filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)).join(' ').slice(0, 120);
+  const category = isIncome
+    ? (/\bgaji/i.test(text) ? 'Gaji' : 'Pemasukan')
+    : (/\b(bensin|bbm|pertalite|pertamax|ojol|gojek|grab|parkir|tol)\b/i.test(text) ? 'Transportasi'
+      : /\b(listrik|token|pln|wifi|pulsa|kuota|pdam)\b/i.test(text) ? 'Tagihan & Utilitas'
+      : /\b(kopi|jajan|snack|boba|teh)\b/i.test(text) ? 'Jajan & Nongkrong'
+      : /\b(beras|sayur|telur|minyak|galon|gas)\b/i.test(text) ? 'Dapur & Bahan Makanan'
+      : /\b(makan|nasi|warteg|padang|soto|bakso|gofood|grabfood|sarapan|siang|malam)\b/i.test(text) ? 'Makan & Minum'
+      : 'Lainnya');
+  const nowIso = new Date().toISOString();
+  return {
+    id: 'wh-' + randomUUID(),
+    title: titleFmt,
+    amount,
+    type: isIncome ? 'income' : 'expense',
+    category,
+    icon: isIncome ? '💰' : '⚡',
+    note: 'Via Bot / Webhook',
+    rawInput: text.slice(0, 200),
+    shortcutCode: '',
+    source: 'personal',
+    pocketId: isIncome ? 'bebas' : null,
+    txKind: 'normal',
+    walletId: /\b(qris|gopay|dana|ovo|shopeepay)\b/i.test(text) && !/\b(bca|bri|bni|mandiri|seabank|jago)\b/i.test(text)
+      ? 'wallet-ewallet'
+      : (/\b(bca|bri|bni|mandiri|seabank|jago|transfer|rekening)\b/i.test(text) ? 'wallet-bank' : 'wallet-cash'),
+    createdAt: nowIso,
+    updatedAt: nowIso
+  };
+}
+
+async function getAccountFamilyInfo(accountId) {
+  await ensureExtraSchema();
+  const { rows } = await pool.query(
+    `SELECT l.id, l.name, l.invite_code, m.role
+     FROM cashflow_family_members m
+     JOIN cashflow_family_ledgers l ON l.id = m.ledger_id
+     WHERE m.account_id = $1
+     LIMIT 1`,
+    [accountId]
+  );
+  if (!rows[0]) return null;
+  const ledger = rows[0];
+  const membersRes = await pool.query(
+    `SELECT a.id, a.email, m.role, m.joined_at
+     FROM cashflow_family_members m
+     JOIN cashflow_accounts a ON a.id = m.account_id
+     WHERE m.ledger_id = $1
+     ORDER BY m.joined_at ASC`,
+    [ledger.id]
+  );
+  return {
+    id: ledger.id,
+    name: ledger.name,
+    inviteCode: ledger.invite_code,
+    role: ledger.role,
+    members: membersRes.rows.map(r => ({ id: r.id, email: r.email, role: r.role, joinedAt: r.joined_at?.toISOString() || null }))
+  };
+}
+
+async function familyGet(accountId, res) {
+  const ledger = await getAccountFamilyInfo(accountId);
+  if (!ledger) return json(res, 200, { ledger: null, transactions: [], deletedIds: [] });
+  const { rows } = await pool.query(
+    `SELECT transaction_id, author_email, payload, is_deleted, client_updated_at, revision
+     FROM cashflow_family_transactions
+     WHERE ledger_id = $1
+     ORDER BY server_updated_at DESC
+     LIMIT 20000`,
+    [ledger.id]
+  );
+  return json(res, 200, {
+    ledger,
+    transactions: rows.filter(r => !r.is_deleted).map(r => ({
+      id: r.transaction_id,
+      transaction: { ...(r.payload || {}), familyLedgerId: ledger.id, familyAuthorEmail: r.author_email },
+      revision: Number(r.revision),
+      updatedAt: r.client_updated_at?.toISOString() || null
+    })),
+    deletedIds: rows.filter(r => r.is_deleted).map(r => r.transaction_id)
+  });
+}
+
 async function handle(req, res) {
   const url = new URL(req.url, APP_ORIGIN);
   if (url.pathname === '/health') return json(res, 200, { ok: true, service: 'cashflow-account' });
   if (!url.pathname.startsWith('/api/account/')) return json(res, 404, { error: 'Rute tidak ditemukan.' });
   const route = url.pathname.slice('/api/account/'.length);
   try {
+    if (route === 'ingest') {
+      if (req.method !== 'POST') return json(res, 405, { error: 'Metode tidak didukung.' });
+      await ensureExtraSchema();
+      const data = await bodyJson(req);
+      const authHeader = String(req.headers.authorization || '');
+      const bearer = authHeader.toLowerCase().startsWith('bearer ') ? authHeader.slice(7).trim() : '';
+      const rawToken = bearer || String(data.token || '').trim();
+      if (!rawToken) return json(res, 401, { error: 'Token webhook diperlukan.' });
+      const { rows } = await pool.query(
+        `SELECT t.account_id, a.email
+         FROM cashflow_ingest_tokens t
+         JOIN cashflow_accounts a ON a.id = t.account_id
+         WHERE t.token_hash = $1 AND t.revoked_at IS NULL
+         LIMIT 1`,
+        [tokenHash(rawToken)]
+      );
+      if (!rows[0]) return json(res, 401, { error: 'Token webhook tidak valid atau telah dicabut.' });
+      const parsed = parseIndonesianIngestText(data.text);
+      if (!parsed) return json(res, 400, { error: 'Format pesan belum terbaca. Contoh: "makan siang 25rb".' });
+      const accountId = rows[0].account_id;
+      const authorEmail = rows[0].email;
+      const family = data.shareToFamily ? await getAccountFamilyInfo(accountId) : null;
+      if (family) {
+        parsed.familyLedgerId = family.id;
+        parsed.familyAuthorEmail = authorEmail;
+      }
+      await pool.query(
+        `INSERT INTO cashflow_transactions(account_id, transaction_id, payload, client_updated_at)
+         VALUES ($1, $2, $3::jsonb, $4)
+         ON CONFLICT (account_id, transaction_id) DO NOTHING`,
+        [accountId, parsed.id, JSON.stringify(parsed), parsed.updatedAt]
+      );
+      if (family) {
+        await pool.query(
+          `INSERT INTO cashflow_family_transactions(ledger_id, transaction_id, author_account_id, author_email, payload, client_updated_at)
+           VALUES ($1, $2, $3, $4, $5::jsonb, $6)
+           ON CONFLICT (ledger_id, transaction_id) DO NOTHING`,
+          [family.id, parsed.id, accountId, authorEmail, JSON.stringify(parsed), parsed.updatedAt]
+        );
+      }
+      return json(res, 200, { ok: true, transaction: parsed });
+    }
     if (req.method === 'POST') requireSameOrigin(req);
+    if (route === 'ingest-token') {
+      await ensureExtraSchema();
+      const account = await currentAccount(req);
+      if (!account) return json(res, 401, { error: 'Silakan masuk kembali.' });
+      if (req.method === 'GET') {
+        const { rows } = await pool.query(
+          `SELECT id, label, created_at FROM cashflow_ingest_tokens WHERE account_id = $1 AND revoked_at IS NULL ORDER BY created_at DESC LIMIT 1`,
+          [account.id]
+        );
+        return json(res, 200, { active: !!rows[0], label: rows[0]?.label || '', createdAt: rows[0]?.created_at?.toISOString() || null, endpoint: `${APP_ORIGIN}/api/account/ingest` });
+      }
+      if (req.method === 'POST') {
+        const plain = 'ak_' + randomBytes(24).toString('base64url');
+        await pool.query('UPDATE cashflow_ingest_tokens SET revoked_at = now() WHERE account_id = $1 AND revoked_at IS NULL', [account.id]);
+        await pool.query(
+          `INSERT INTO cashflow_ingest_tokens(id, account_id, token_hash, label) VALUES ($1, $2, $3, $4)`,
+          [randomUUID(), account.id, tokenHash(plain), 'Bot / Webhook']
+        );
+        return json(res, 200, { active: true, token: plain, endpoint: `${APP_ORIGIN}/api/account/ingest` });
+      }
+      if (req.method === 'DELETE') {
+        await pool.query('UPDATE cashflow_ingest_tokens SET revoked_at = now() WHERE account_id = $1 AND revoked_at IS NULL', [account.id]);
+        return json(res, 200, { active: false });
+      }
+      return json(res, 405, { error: 'Metode tidak didukung.' });
+    }
+    if (route === 'family') {
+      await ensureExtraSchema();
+      const account = await currentAccount(req);
+      if (!account) return json(res, 401, { error: 'Silakan masuk kembali.' });
+      if (req.method === 'GET') return await familyGet(account.id, res);
+      if (req.method !== 'POST') return json(res, 405, { error: 'Metode tidak didukung.' });
+      const data = await bodyJson(req);
+      const action = String(data.action || 'sync');
+      if (action === 'create') {
+        const existing = await getAccountFamilyInfo(account.id);
+        if (existing) return json(res, 200, { ledger: existing });
+        const name = String(data.name || 'Kas Keluarga').trim().slice(0, 60) || 'Kas Keluarga';
+        const ledgerId = randomUUID();
+        const inviteCode = generateFamilyInviteCode();
+        const client = await pool.connect();
+        try {
+          await client.query('BEGIN');
+          await client.query('INSERT INTO cashflow_family_ledgers(id, name, invite_code, owner_account_id) VALUES ($1, $2, $3, $4)', [ledgerId, name, inviteCode, account.id]);
+          await client.query("INSERT INTO cashflow_family_members(ledger_id, account_id, role) VALUES ($1, $2, 'owner')", [ledgerId, account.id]);
+          await client.query('COMMIT');
+        } catch (err) {
+          await client.query('ROLLBACK').catch(() => {});
+          throw err;
+        } finally { client.release(); }
+        return json(res, 200, { ledger: await getAccountFamilyInfo(account.id) });
+      }
+      if (action === 'join') {
+        const code = String(data.inviteCode || '').trim().toUpperCase();
+        if (!code) return json(res, 400, { error: 'Masukkan kode undangan kas keluarga.' });
+        const { rows } = await pool.query('SELECT id FROM cashflow_family_ledgers WHERE upper(invite_code) = $1 LIMIT 1', [code]);
+        if (!rows[0]) return json(res, 404, { error: 'Kode undangan tidak ditemukan.' });
+        await pool.query('DELETE FROM cashflow_family_members WHERE account_id = $1', [account.id]);
+        await pool.query("INSERT INTO cashflow_family_members(ledger_id, account_id, role) VALUES ($1, $2, 'member') ON CONFLICT DO NOTHING", [rows[0].id, account.id]);
+        return await familyGet(account.id, res);
+      }
+      if (action === 'leave') {
+        await pool.query('DELETE FROM cashflow_family_members WHERE account_id = $1', [account.id]);
+        return json(res, 200, { ledger: null, transactions: [], deletedIds: [] });
+      }
+      const ledger = await getAccountFamilyInfo(account.id);
+      if (!ledger) return json(res, 404, { error: 'Anda belum tergabung dalam Kas Bersama.' });
+      const incoming = Array.isArray(data.transactions) ? data.transactions : [];
+      const deletedIds = Array.isArray(data.deletedIds) ? data.deletedIds : [];
+      const records = incoming.map(validateTransaction);
+      if (records.some(r => !r)) return json(res, 400, { error: 'Format transaksi keluarga tidak valid.' });
+      const client = await pool.connect();
+      try {
+        await client.query('BEGIN');
+        for (const row of records) {
+          const payload = { ...row.payload, familyLedgerId: ledger.id, familyAuthorEmail: row.payload.familyAuthorEmail || account.email };
+          await client.query(
+            `INSERT INTO cashflow_family_transactions(ledger_id, transaction_id, author_account_id, author_email, payload, client_updated_at)
+             VALUES ($1, $2, $3, $4, $5::jsonb, $6)
+             ON CONFLICT (ledger_id, transaction_id) DO UPDATE SET
+               payload = EXCLUDED.payload,
+               client_updated_at = EXCLUDED.client_updated_at,
+               server_updated_at = now(), revision = cashflow_family_transactions.revision + 1
+             WHERE cashflow_family_transactions.is_deleted = false
+               AND cashflow_family_transactions.payload IS DISTINCT FROM EXCLUDED.payload
+               AND EXCLUDED.client_updated_at IS NOT NULL
+               AND (cashflow_family_transactions.client_updated_at IS NULL OR EXCLUDED.client_updated_at >= cashflow_family_transactions.client_updated_at)`,
+            [ledger.id, row.id, account.id, payload.familyAuthorEmail, JSON.stringify(payload), row.updatedAt]
+          );
+        }
+        if (deletedIds.length) {
+          await client.query(
+            `INSERT INTO cashflow_family_transactions(ledger_id, transaction_id, author_account_id, author_email, payload, is_deleted)
+             SELECT $1, ids.id, $2, $3, NULL, true FROM unnest($4::text[]) AS ids(id)
+             ON CONFLICT (ledger_id, transaction_id) DO UPDATE SET payload = NULL, is_deleted = true,
+               client_updated_at = NULL, server_updated_at = now(), revision = cashflow_family_transactions.revision + 1
+             WHERE cashflow_family_transactions.is_deleted = false`,
+            [ledger.id, account.id, account.email, [...new Set(deletedIds)]]
+          );
+        }
+        await client.query('COMMIT');
+      } catch (err) {
+        await client.query('ROLLBACK').catch(() => {});
+        throw err;
+      } finally { client.release(); }
+      return await familyGet(account.id, res);
+    }
     if (route === 'sync') {
       const account = await currentAccount(req);
       if (!account) return json(res, 401, { error: 'Silakan masuk kembali.' });

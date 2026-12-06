@@ -296,10 +296,92 @@
     };
   }
 
+  const KEY_FAMILY_PREFS = 'aruskas_family_prefs_v1';
+  const KEY_DUE_NOTIF_ENABLED = 'aruskas_due_notif_enabled_v1';
+  const KEY_DUE_NOTIFIED = 'aruskas_due_notified_v1';
+
+  /**
+   * Return active unpaid bills for the current payday cycle whose dueDay is overdue or within daysAhead days.
+   */
+  function getDueSoonBills(cycleStart, cycleEnd, now = new Date(), daysAhead = 3, bills = getRecurringBills()) {
+    const pending = getPendingBillsForCycle(cycleStart, bills);
+    if (!pending.length) return [];
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const start = new Date(cycleStart.getFullYear(), cycleStart.getMonth(), cycleStart.getDate());
+    const end = new Date(cycleEnd.getFullYear(), cycleEnd.getMonth(), cycleEnd.getDate());
+    const results = [];
+    for (const b of pending) {
+      let dueDate = null;
+      const cur = new Date(start);
+      while (cur <= end) {
+        const lastDayOfMonth = new Date(cur.getFullYear(), cur.getMonth() + 1, 0).getDate();
+        const targetDay = Math.min(b.dueDay, lastDayOfMonth);
+        if (cur.getDate() === targetDay) {
+          dueDate = new Date(cur);
+          break;
+        }
+        cur.setDate(cur.getDate() + 1);
+      }
+      if (!dueDate) dueDate = new Date(end);
+      const diffDays = Math.round((dueDate.getTime() - today.getTime()) / 86400000);
+      if (diffDays <= daysAhead) {
+        results.push({ ...b, diffDays, dueDate });
+      }
+    }
+    return results.sort((a, b) => a.diffDays - b.diffDays);
+  }
+
+  function getFamilyPrefs() {
+    const def = { autoShareNewTx: false };
+    const stored = safeParse(KEY_FAMILY_PREFS, null);
+    return stored && typeof stored === 'object' ? { ...def, ...stored } : def;
+  }
+
+  function saveFamilyPrefs(patch) {
+    const next = { ...getFamilyPrefs(), ...(patch || {}) };
+    safeSave(KEY_FAMILY_PREFS, next);
+    return next;
+  }
+
+  function isDueNotifEnabled() {
+    return localStorage.getItem(KEY_DUE_NOTIF_ENABLED) === '1';
+  }
+
+  function setDueNotifEnabled(enabled) {
+    try {
+      if (enabled) localStorage.setItem(KEY_DUE_NOTIF_ENABLED, '1');
+      else localStorage.removeItem(KEY_DUE_NOTIF_ENABLED);
+    } catch {}
+  }
+
+  function maybeNotifyDueBills(cycleStart, cycleEnd, now = new Date()) {
+    if (!isDueNotifEnabled() || typeof Notification === 'undefined' || Notification.permission !== 'granted') return 0;
+    const dueSoon = getDueSoonBills(cycleStart, cycleEnd, now, 3);
+    if (!dueSoon.length) return 0;
+    const todayKey = cycleKeyFromDate(now);
+    const notified = safeParse(KEY_DUE_NOTIFIED, {});
+    let count = 0;
+    for (const bill of dueSoon) {
+      if (notified[bill.id] === todayKey) continue;
+      try {
+        const statusTxt = bill.diffDays < 0 ? `terlambat ${Math.abs(bill.diffDays)} hari` : bill.diffDays === 0 ? 'jatuh tempo hari ini' : `${bill.diffDays} hari lagi`;
+        new Notification(`Pengingat Tagihan: ${bill.title}`, {
+          body: `Rp ${Number(bill.amount).toLocaleString('id-ID')} (${statusTxt})`,
+          icon: './icons/icon-192-v3.png'
+        });
+        notified[bill.id] = todayKey;
+        count++;
+      } catch {}
+    }
+    if (count > 0) safeSave(KEY_DUE_NOTIFIED, notified);
+    return count;
+  }
+
   const api = {
     KEY_WALLETS,
     KEY_RECURRING,
     KEY_ONBOARDING,
+    KEY_FAMILY_PREFS,
     DEFAULT_WALLETS,
     BILL_PRESETS,
     getWallets,
@@ -312,6 +394,12 @@
     cycleKeyFromDate,
     getPendingBillsForCycle,
     totalPendingBillsAmount,
+    getDueSoonBills,
+    getFamilyPrefs,
+    saveFamilyPrefs,
+    isDueNotifEnabled,
+    setDueNotifEnabled,
+    maybeNotifyDueBills,
     getOpenDebtsSummary,
     getOnboardingState,
     saveOnboardingState,

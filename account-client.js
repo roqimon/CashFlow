@@ -10,7 +10,7 @@
   ];
   const KEYS = [
     ...CORE_KEYS,
-    'aruskas_wallets_v1','aruskas_recurring_v1','aruskas_onboarding_v1'
+    'aruskas_wallets_v1','aruskas_recurring_v1','aruskas_onboarding_v1','aruskas_family_prefs_v1'
   ];
   const TX_KEY='aruskas_transactions_v4_st';
   const OWNER_KEY='aruskas_account_owner_v1';
@@ -222,6 +222,7 @@
       retry=!!(readJson(PENDING_TX,false)||readJson(PENDING_DELETED,[]).length||Object.keys(readJson(PENDING_DOCS,{})).length);
       const count=(remote.transactions||[]).length;
       if(root.ReceiptStore)await syncReceipts().catch(()=>{});
+      await syncFamilyLedger().catch(()=>{});
       await refreshAiStatus().catch(()=>{});
       setMessage(`Tersinkron · ${count.toLocaleString('id-ID')} transaksi · ${new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}`,'success');
     }finally{busy=false;renderUser();if(retry)queueSync()}
@@ -449,7 +450,90 @@
   }
   async function submitFormWithToken(form,route,extra){const body={...Object.fromEntries(new FormData(form).entries()),...extra};busy=true;renderUser();try{const result=await serverCall(route,{method:'POST',body});setMessage(result.message,'success');form.reset();form.hidden=true;if(route==='reset')setAccountFormMode('login');const url=new URL(location.href);url.searchParams.delete('account_token');url.searchParams.delete('account_action');history.replaceState({},'',url.pathname+url.search+url.hash)}catch(error){setMessage(error.message,'error')}finally{busy=false;renderUser()}}
   async function logout(route){if(!user)return;busy=true;renderUser();try{await serverCall(route,{method:'POST',body:{}});user=null;localStorage.removeItem(USER_KEY);if(el('accountOnboarding'))el('accountOnboarding').hidden=true;if(el('accountNewUserOnboarding'))el('accountNewUserOnboarding').hidden=true;setMessage('Keluar berhasil. Data yang sudah tersimpan di HP tetap tersedia di perangkat ini.','success')}catch(error){setMessage(error.message,'error')}finally{busy=false;renderUser()}}
+  const FAMILY_CACHE_KEY='aruskas_family_ledger_cache_v1';
+  const FAMILY_PREFS_KEY='aruskas_family_prefs_v1';
+  function getFamilyLedgerCache(){return readJson(FAMILY_CACHE_KEY,null)}
+  function saveFamilyLedgerCache(ledger){try{localStorage.setItem(FAMILY_CACHE_KEY,JSON.stringify(ledger||null))}catch{}}
+  function applyFamilyResponse(res){
+    if(!res||!res.ledger){saveFamilyLedgerCache(null);return null}
+    saveFamilyLedgerCache(res.ledger);
+    setApply(true);
+    try{
+      const local=localTransactions();
+      const byId=new Map(local.map(item=>[String(item.id),item]));
+      const deleted=new Set(res.deletedIds||[]);
+      for(const row of (res.transactions||[])){
+        const item=row?.transaction;
+        if(!item||!item.id||deleted.has(String(item.id)))continue;
+        const prior=byId.get(String(item.id));
+        if(!prior||(item.updatedAt&&(!prior.updatedAt||item.updatedAt>=prior.updatedAt))){
+          byId.set(String(item.id),item);
+        }
+      }
+      const next=[...byId.values()].filter(item=>!(item.familyLedgerId===res.ledger.id&&deleted.has(String(item.id))));
+      root.saveAruskasTransactions?.(next);
+    }finally{setApply(false)}
+    root.refreshAruskas?.();
+    return res.ledger;
+  }
+  async function syncFamilyLedger(){
+    if(!user||!navigator.onLine)return getFamilyLedgerCache();
+    const cached=getFamilyLedgerCache();
+    if(!cached){
+      const res=await serverCall('family');
+      return applyFamilyResponse(res);
+    }
+    const localFamilyTx=localTransactions().filter(t=>t.familyLedgerId===cached.id);
+    const deleted=readJson(PENDING_DELETED,[]);
+    const res=await serverCall('family',{method:'POST',body:{action:'sync',transactions:localFamilyTx,deletedIds:deleted}});
+    return applyFamilyResponse(res);
+  }
+  async function getFamilyInfo(){
+    if(!user)return null;
+    const res=await serverCall('family');
+    return applyFamilyResponse(res);
+  }
+  async function createFamilyLedger(name){
+    if(!user)throw new Error('Silakan masuk akun terlebih dahulu.');
+    const res=await serverCall('family',{method:'POST',body:{action:'create',name}});
+    saveFamilyLedgerCache(res.ledger||null);
+    root.refreshAruskas?.();
+    return res.ledger;
+  }
+  async function joinFamilyLedger(inviteCode){
+    if(!user)throw new Error('Silakan masuk akun terlebih dahulu.');
+    const res=await serverCall('family',{method:'POST',body:{action:'join',inviteCode}});
+    return applyFamilyResponse(res);
+  }
+  async function leaveFamilyLedger(){
+    if(!user)throw new Error('Silakan masuk akun terlebih dahulu.');
+    const cached=getFamilyLedgerCache();
+    await serverCall('family',{method:'POST',body:{action:'leave'}});
+    saveFamilyLedgerCache(null);
+    if(cached?.id){
+      setApply(true);
+      try{
+        const kept=localTransactions().filter(t=>!(t.familyLedgerId===cached.id&&t.familyAuthorEmail&&t.familyAuthorEmail!==user.email));
+        kept.forEach(t=>{if(t.familyLedgerId===cached.id)delete t.familyLedgerId});
+        root.saveAruskasTransactions?.(kept);
+      }finally{setApply(false)}
+    }
+    root.refreshAruskas?.();
+    return null;
+  }
+  async function getIngestTokenStatus(){
+    if(!user)return {active:false};
+    return serverCall('ingest-token');
+  }
+  async function createIngestToken(){
+    if(!user)throw new Error('Silakan masuk akun terlebih dahulu.');
+    return serverCall('ingest-token',{method:'POST',body:{}});
+  }
+  async function revokeIngestToken(){
+    if(!user)throw new Error('Silakan masuk akun terlebih dahulu.');
+    return serverCall('ingest-token',{method:'DELETE'});
+  }
   function storageDataChanged(){if(user){queueSync();saveCacheSoon()}}
-  root.AccountSync={start,transactionsChanged:noteTransactionChanges,storageDataChanged,syncNow,uploadReceipt:queueReceiptUpload,deleteReceipt:queueReceiptDelete,callAi,runAiScreen,refreshAiStatus,getAiUsage,isSignedIn:()=>!!user,currentUser:()=>user};
+  root.AccountSync={start,transactionsChanged:noteTransactionChanges,storageDataChanged,syncNow,uploadReceipt:queueReceiptUpload,deleteReceipt:queueReceiptDelete,callAi,runAiScreen,refreshAiStatus,getAiUsage,syncFamilyLedger,getFamilyInfo,getCachedFamily:getFamilyLedgerCache,createFamilyLedger,joinFamilyLedger,leaveFamilyLedger,getIngestTokenStatus,createIngestToken,revokeIngestToken,isSignedIn:()=>!!user,currentUser:()=>user};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>start().catch(error=>setMessage(error.message,'error')),{once:true});else start().catch(error=>setMessage(error.message,'error'));
 })(window);

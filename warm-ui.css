@@ -1471,6 +1471,20 @@ html[data-theme="dark"] .savings-date-icon img { filter: brightness(0) invert(94
 .amount.debt { color: #b45309 !important; }
 .toast { z-index: 320 !important; bottom: calc(86px + env(safe-area-inset-bottom, 0px)) !important; }
 
+.home-due-reminder { margin: 0 0 10px !important; padding: 11px 13px !important; border: 1px solid #f2b76b !important; background: #fff7eb !important; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.home-due-reminder[hidden] { display: none !important; }
+html[data-theme="dark"] .home-due-reminder { background: #3b2d1b !important; border-color: #8c6230 !important; }
+.home-due-copy { min-width: 0; display: grid; gap: 2px; }
+.home-due-copy strong { font-size: 13px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.home-due-copy small { font-size: 11px; color: var(--muted); }
+.home-bills-debts-card.is-compact { padding: 8px 10px !important; }
+.home-bills-debts-card.is-compact .home-bd-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+.home-bills-debts-card.is-compact .home-bd-block + .home-bd-block { border-top: 0; padding-top: 0; }
+.home-bills-debts-card.is-compact .home-bd-head { display: none; }
+.family-quick-toggle { display: inline-flex; align-items: center; gap: 7px; margin-top: 8px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface2); font-size: 11.5px; font-weight: 750; color: var(--ink); cursor: pointer; }
+.family-quick-toggle[hidden] { display: none !important; }
+.family-quick-toggle input { width: 15px !important; height: 15px !important; min-width: 15px !important; accent-color: var(--green); margin: 0 !important; }
+
 /* Desktop & Laptop Operational Dashboard Layout (>= 1024px) */
 @media (min-width: 1024px) {
   .panel { display: none !important; }
@@ -1490,7 +1504,8 @@ html[data-theme="dark"] .savings-date-icon img { filter: brightness(0) invert(94
   .topbar:not(.home-topbar) { max-width: 1160px; margin: 0 auto 14px !important; }
   .page { max-width: 1160px; margin: 0 auto; padding-bottom: 40px !important; }
   .page[data-page="home"].active { display: grid !important; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 16px; align-items: start; }
-  .page[data-page="home"] .home-onboarding-card { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; }
+  .page[data-page="home"] .home-onboarding-card,
+  .page[data-page="home"] .home-due-reminder { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; }
   .page[data-page="home"] .balance,
   .page[data-page="home"] .home-wallets-card,
   .page[data-page="home"] .home-quick,
@@ -1503,10 +1518,15 @@ html[data-theme="dark"] .savings-date-icon img { filter: brightness(0) invert(94
   .page[data-page="home"] .home-bills-debts-card { grid-row: 2; }
   .page[data-page="home"] .home-savings { grid-row: 3; }
   .page[data-page="home"] .home-recent-transactions { grid-row: 4; }
-  .page[data-page="home"]:has(.home-onboarding-card:not([hidden])) #budgetContainer { grid-row: 2; }
-  .page[data-page="home"]:has(.home-onboarding-card:not([hidden])) .home-bills-debts-card { grid-row: 3; }
-  .page[data-page="home"]:has(.home-onboarding-card:not([hidden])) .home-savings { grid-row: 4; }
-  .page[data-page="home"]:has(.home-onboarding-card:not([hidden])) .home-recent-transactions { grid-row: 5; }
+  .page[data-page="home"]:has(.home-onboarding-card:not([hidden])) #budgetContainer,
+  .page[data-page="home"]:has(.home-due-reminder:not([hidden])) #budgetContainer { grid-row: 2; }
+  .page[data-page="home"]:has(.home-onboarding-card:not([hidden])) .home-bills-debts-card,
+  .page[data-page="home"]:has(.home-due-reminder:not([hidden])) .home-bills-debts-card { grid-row: 3; }
+  .page[data-page="home"]:has(.home-onboarding-card:not([hidden])) .home-savings,
+  .page[data-page="home"]:has(.home-due-reminder:not([hidden])) .home-savings { grid-row: 4; }
+  .page[data-page="home"]:has(.home-onboarding-card:not([hidden])) .home-recent-transactions,
+  .page[data-page="home"]:has(.home-due-reminder:not([hidden])) .home-recent-transactions { grid-row: 5; }
+  .page[data-page="home"]:has(.home-onboarding-card:not([hidden]):has(~ .home-due-reminder:not([hidden]))) #budgetContainer { grid-row: 3; }
   .page[data-page="report"].active { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
   .page[data-page="report"] .report-period-card,
   .page[data-page="report"] .report-summary { grid-column: 1 / -1; }

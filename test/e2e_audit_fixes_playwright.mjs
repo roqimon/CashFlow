@@ -131,7 +131,7 @@ async function main() {
     console.log('✔ Wallet transfer keeps expenses clean:', expenseAfterTransfer);
 
     // Debt / Receivable (Talangi Budi Rp 100.000 from Tunai) -> should NOT inflate expenses, then Settle
-    await page.click('[data-action="open-debt-entry"]');
+    await page.click('#homeDebtSummary [data-action="open-debt-entry"]');
     await page.fill('#debtFormPerson', 'Budi');
     await page.fill('#debtFormAmount', '100000');
     await page.selectOption('#debtFormWallet', 'wallet-cash');
@@ -142,21 +142,40 @@ async function main() {
     await page.click('[data-action="close-debt-modal"]');
     console.log('✔ Hutang/Piutang record & settle verified');
 
-    // Recurring Bill -> reduces daily safe spend, then pay
+    // Check Adaptive Home (compact when 0 bills & 0 debts)
+    const isCompactInitially = await page.evaluate(() => document.getElementById('homeBillsDebtsCard')?.classList.contains('is-compact'));
+    assert.equal(isCompactInitially, true, 'Empty bills & debts card must start in compact mode');
+
+    // Recurring Bill with due date today -> shows proactive Due Reminder banner, then 1-tap Pay hides it
     const safeBeforeBill = await page.evaluate(() => document.getElementById('dailySafeAmount')?.getAttribute('title'));
-    await page.click('[data-action="manage-recurring"]');
+    await page.click('#homeRecurringSummary [data-action="manage-recurring"]');
     await page.fill('#recTitle', 'WiFi Rumah');
     await page.fill('#recAmount', '300000');
+    await page.fill('#recDueDay', String(new Date().getDate()));
     await page.click('#recurringForm button[type="submit"]');
     await page.click('[data-action="close-recurring-modal"]');
     const safeAfterBill = await page.evaluate(() => ({
       title: document.getElementById('dailySafeAmount')?.getAttribute('title'),
-      note: document.getElementById('dailySafeGuidance')?.textContent
+      note: document.getElementById('dailySafeGuidance')?.textContent,
+      dueVisible: !document.getElementById('homeDueReminder')?.hidden,
+      dueText: document.getElementById('homeDueReminder')?.textContent
     }));
     assert.notEqual(safeAfterBill.title, safeBeforeBill, 'Unpaid recurring bill must adjust daily safe spend');
     assert.ok(safeAfterBill.note.includes('tagihan rutin'), 'Daily safe guidance must explain reserved recurring bills');
-    await page.click('[data-action="pay-recurring-bill"]');
-    console.log('✔ Recurring bill reservation & 1-tap pay verified');
+    assert.equal(safeAfterBill.dueVisible, true, 'Proactive due reminder banner must appear for bill due today');
+    assert.ok(safeAfterBill.dueText.includes('WiFi Rumah'), 'Due reminder must show bill title');
+    await page.click('#homeDueReminder [data-action="pay-recurring-bill"]');
+    const dueHiddenAfterPay = await page.evaluate(() => document.getElementById('homeDueReminder')?.hidden);
+    assert.equal(dueHiddenAfterPay, true, 'Due reminder must hide after 1-tap Pay');
+    console.log('✔ Adaptive Home, Due Date Reminder & 1-tap pay verified');
+
+    // Share Target text query param flow
+    await page.goto(`${baseUrl}?text=${encodeURIComponent('Pembayaran QRIS Rp 35.000 di Bakso Mas Roy via BCA berhasil')}`, { waitUntil: 'load' });
+    await page.waitForSelector('#pasteMutasiModal.active');
+    const sharedPreview = await page.evaluate(() => document.getElementById('pasteMutasiPreview')?.textContent || '');
+    assert.ok(sharedPreview.includes('Bakso Mas Roy') && sharedPreview.includes('35.000'), `Expected shared QRIS preview, got: ${sharedPreview}`);
+    await page.click('#pasteMutasiSaveBtn');
+    console.log('✔ Share Target text flow verified');
 
     // Add page & Manual Modal with Date + Payday Change
     await page.click('.nav [data-nav="add"]');

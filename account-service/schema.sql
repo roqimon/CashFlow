@@ -100,3 +100,44 @@ CREATE TABLE IF NOT EXISTS cashflow_ai_usage (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS cashflow_ai_usage_account_time_idx ON cashflow_ai_usage (account_id, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS cashflow_family_ledgers (
+  id uuid PRIMARY KEY,
+  name text NOT NULL,
+  invite_code text NOT NULL UNIQUE,
+  owner_account_id uuid NOT NULL REFERENCES cashflow_accounts(id) ON DELETE CASCADE,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS cashflow_family_members (
+  ledger_id uuid NOT NULL REFERENCES cashflow_family_ledgers(id) ON DELETE CASCADE,
+  account_id uuid NOT NULL REFERENCES cashflow_accounts(id) ON DELETE CASCADE,
+  role text NOT NULL CHECK (role IN ('owner', 'member')),
+  joined_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (ledger_id, account_id)
+);
+CREATE INDEX IF NOT EXISTS cashflow_family_members_account_idx ON cashflow_family_members (account_id);
+
+CREATE TABLE IF NOT EXISTS cashflow_family_transactions (
+  ledger_id uuid NOT NULL REFERENCES cashflow_family_ledgers(id) ON DELETE CASCADE,
+  transaction_id text NOT NULL,
+  author_account_id uuid NOT NULL REFERENCES cashflow_accounts(id) ON DELETE CASCADE,
+  author_email text NOT NULL,
+  payload jsonb,
+  is_deleted boolean NOT NULL DEFAULT false,
+  client_updated_at timestamptz,
+  server_updated_at timestamptz NOT NULL DEFAULT now(),
+  revision bigint NOT NULL DEFAULT 1,
+  PRIMARY KEY (ledger_id, transaction_id)
+);
+CREATE INDEX IF NOT EXISTS cashflow_family_transactions_updated_idx ON cashflow_family_transactions (ledger_id, server_updated_at);
+
+CREATE TABLE IF NOT EXISTS cashflow_ingest_tokens (
+  id uuid PRIMARY KEY,
+  account_id uuid NOT NULL REFERENCES cashflow_accounts(id) ON DELETE CASCADE,
+  token_hash char(64) NOT NULL UNIQUE,
+  label text NOT NULL DEFAULT 'Bot / Webhook',
+  created_at timestamptz NOT NULL DEFAULT now(),
+  revoked_at timestamptz
+);
+CREATE INDEX IF NOT EXISTS cashflow_ingest_tokens_account_idx ON cashflow_ingest_tokens (account_id, revoked_at);

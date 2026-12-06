@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-title" content="ArusKas" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="format-detection" content="telephone=no" />
-  <link rel="manifest" href="./manifest.json?v=20261024-icon3" />
+  <link rel="manifest" href="./manifest.json?v=20261207-share1" />
   <link rel="icon" type="image/png" sizes="16x16" href="./icons/favicon-16-v2.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32-v2.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192-v3.png" />
@@ -821,7 +821,7 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
       color: var(--green, #1f8a5b);
     }
   </style>
-  <link rel="stylesheet" href="./warm-ui.css?v=20261207.1" />
+  <link rel="stylesheet" href="./warm-ui.css?v=20261207.2" />
 </head>
 <body>
 <div class="shell">
@@ -841,6 +841,7 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
             <button class="ghost" type="button" data-action="dismiss-onboarding" aria-label="Tutup panduan awal">Nanti</button>
           </div>
         </section>
+        <section class="card home-due-reminder" id="homeDueReminder" hidden></section>
         <section class="card balance">
           <div class="home-free-balance">
             <small>Sisa Uang Bebas</small>
@@ -885,6 +886,7 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
             <button class="primary" data-action="save-quick" type="button"><span aria-hidden="true">＋</span> Simpan</button>
           </div>
           <div class="quick-template-strip" id="homeQuickTemplates"></div>
+          <label class="family-quick-toggle" id="homeFamilyToggleWrap" hidden><input type="checkbox" id="homeFamilyToggle"><span>🏠 Catat ke Kas Bersama</span></label>
           <div class="destination-chips-wrap" id="homeDestinationChips"></div>
           <div id="quickPreview" class="pratinjau" style="display:none"></div>
         </section>
@@ -1026,6 +1028,20 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
             <button class="ghost" type="button" data-action="open-onboarding" style="min-height:40px;font-size:11.5px;font-weight:750">Saldo Awal</button>
             <button class="ghost" type="button" data-action="manage-wallets" style="min-height:40px;font-size:11.5px;font-weight:750">Dompet</button>
             <button class="ghost" type="button" data-action="manage-recurring" style="min-height:40px;font-size:11.5px;font-weight:750">Tagihan Rutin</button>
+          </div>
+        </section>
+        <!-- Kas Bersama Keluarga & Bot Webhook -->
+        <section class="card settings-card">
+          <div class="settings-card-head">
+            <span class="settings-card-icon" style="background:#fef3eb;color:var(--green2)">🏠</span>
+            <div style="flex:1;min-width:0">
+              <strong style="font-size:14px;color:var(--ink);display:block">Kas Bersama &amp; Otomatisasi Bot</strong>
+              <small id="settingsFamilyStatus" class="muted" style="font-size:11.5px">Catat bareng pasangan &amp; terima input dari WA/Telegram/MacroDroid</small>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px">
+            <button class="ghost" type="button" data-action="open-family-modal" style="min-height:40px;font-size:11.5px;font-weight:750">🏠 Kas Bersama</button>
+            <button class="ghost" type="button" data-action="open-webhook-modal" style="min-height:40px;font-size:11.5px;font-weight:750">🤖 Bot / Webhook</button>
           </div>
         </section>
         <!-- 1. Tema Tampilan -->
@@ -1895,6 +1911,10 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
       <button class="icon-btn" data-action="close-recurring-modal" type="button" aria-label="Tutup">×</button>
     </div>
     <div id="recurringBillList" style="margin-top:12px;display:grid;gap:8px;max-height:36vh;overflow:auto"></div>
+    <label class="check-row" style="margin-top:10px;padding:6px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface2)">
+      <input type="checkbox" id="recurringNotifToggle">
+      <span style="font-size:12px">🔔 Aktifkan pengingat browser saat mendekati jatuh tempo</span>
+    </label>
     <div id="recurringPresets" style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px"></div>
     <form id="recurringForm" style="margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--surface2);display:grid;gap:8px" autocomplete="off">
       <strong style="font-size:12.5px">Tambah Tagihan Rutin</strong>
@@ -1933,25 +1953,54 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
   </div>
 </div>
 
+<div class="modal" id="familyModal" aria-hidden="true">
+  <div class="sheet sweep-sheet" role="dialog" aria-modal="true" aria-labelledby="familyModalTitle" style="max-width:450px">
+    <div class="row">
+      <div>
+        <h3 id="familyModalTitle" style="margin:0">Kas Bersama Keluarga</h3>
+        <p class="muted" style="margin:3px 0 0;font-size:12px">Catat bersama pasangan dalam satu buku kas secara real-time.</p>
+      </div>
+      <button class="icon-btn" data-action="close-family-modal" type="button" aria-label="Tutup">×</button>
+    </div>
+    <div id="familyModalBody" style="margin-top:12px;display:grid;gap:12px"></div>
+  </div>
+</div>
+
+<div class="modal" id="webhookModal" aria-hidden="true">
+  <div class="sheet sweep-sheet" role="dialog" aria-modal="true" aria-labelledby="webhookModalTitle" style="max-width:460px">
+    <div class="row">
+      <div>
+        <h3 id="webhookModalTitle" style="margin:0">Bot &amp; Webhook Catat Cepat</h3>
+        <p class="muted" style="margin:3px 0 0;font-size:12px">Hubungkan Bot WhatsApp, Telegram, MacroDroid, atau iOS Shortcuts langsung ke akunmu.</p>
+      </div>
+      <button class="icon-btn" data-action="close-webhook-modal" type="button" aria-label="Tutup">×</button>
+    </div>
+    <div id="webhookModalBody" style="margin-top:12px;display:grid;gap:10px"></div>
+    <div class="dialog-actions">
+      <button class="primary" type="button" data-action="close-webhook-modal" style="width:100%">Tutup</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <datalist id="catOptions"></datalist>
 <script src="./ui-icons.js?v=20261023.1"></script>
 <script src="./savings-core.js?v=20261024.3"></script>
-<script src="./id-finance.js?v=20261207.1"></script>
+<script src="./id-finance.js?v=20261207.2"></script>
 <script src="./receipt-store.js?v=20261021.1"></script>
 <script src="./receipt-pdf.js?v=20261021.1"></script>
 <script src="./receipt-gallery.js?v=20261021.5"></script>
 <script src="./receipt-backup.js?v=20261021.1"></script>
 <script src="./receipt-analysis.js?v=20261021.1"></script>
 <script src="./shortcut-date.js?v=20261023.2"></script>
-<script src="./account-client.js?v=20261207.1"></script>
+<script src="./account-client.js?v=20261207.2"></script>
 <script>
 (function(){
 'use strict';
 let deferredInstallPrompt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e;const b=document.getElementById('installBtn');if(b)b.style.display='block'});window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;const b=document.getElementById('installBtn');if(b)b.style.display='none';toast('ArusKas sudah dipasang di HP.')});
 if('serviceWorker' in navigator){
   navigator.serviceWorker.addEventListener('controllerchange',()=>{/* do not auto reload on background controller change */});
-  window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js?v=20261207.1').then(reg=>{reg.update()}).catch(()=>{})});
+  window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js?v=20261207.2').then(reg=>{reg.update()}).catch(()=>{})});
 }
 if(window.visualViewport){
   const onVPChange=()=>{
@@ -2489,7 +2538,7 @@ const defaultShortcuts=[sc({code:'kopi',title:'Kopi Kenangan',category:'Makan',t
 function id(){return (crypto.randomUUID&&crypto.randomUUID())||Date.now()+'-'+Math.random().toString(16).slice(2)}
 function at(days,h,m){const d=new Date();d.setDate(d.getDate()+days);d.setHours(h,m,0,0);return d.toISOString()}
 function sc(o={}){const amt=parseAmount(o.amount)||Number(o.amount)||0;return {id:o.id||id(),code:norm(o.code),title:o.title||'Transaksi',category:o.category||'Lainnya',type:o.type||'expense',icon:o.icon||icon(o.category,o.type),amount:amt,note:o.note||o.comment||'',targetPocketId:Object.hasOwn(o,'targetPocketId')?o.targetPocketId:'auto',showHome:o.showHome!==false}}
-function tx(o){const type=o.type||'expense', category=o.category||(type==='income'?'Pemasukan':'Lainnya'), source='personal';const pocketId=type==='income'?'bebas':(o.pocketId!==undefined?o.pocketId:null);return {id:o.id||id(),title:o.title||'Transaksi',amount:Number(o.amount)||0,type,category,icon:o.icon||icon(category,type),note:o.note||'',rawInput:o.rawInput||'',shortcutCode:o.shortcutCode||'',source,pocketId,txKind:o.txKind||'normal',walletId:o.walletId||'',toWalletId:o.toWalletId||'',debtPerson:o.debtPerson||'',debtStatus:o.debtStatus||'',settledWalletId:o.settledWalletId||'',settledAt:o.settledAt||null,receiptId:o.receiptId||null,aiScreenedAt:o.aiScreenedAt||null,aiPreviousTitle:o.aiPreviousTitle||null,aiPreviousCategory:o.aiPreviousCategory||null,manualEdited:!!o.manualEdited,createdAt:o.createdAt||new Date().toISOString(),updatedAt:o.updatedAt||null}}
+function tx(o){const type=o.type||'expense', category=o.category||(type==='income'?'Pemasukan':'Lainnya'), source='personal';const pocketId=type==='income'?'bebas':(o.pocketId!==undefined?o.pocketId:null);return {id:o.id||id(),title:o.title||'Transaksi',amount:Number(o.amount)||0,type,category,icon:o.icon||icon(category,type),note:o.note||'',rawInput:o.rawInput||'',shortcutCode:o.shortcutCode||'',source,pocketId,txKind:o.txKind||'normal',walletId:o.walletId||'',toWalletId:o.toWalletId||'',debtPerson:o.debtPerson||'',debtStatus:o.debtStatus||'',settledWalletId:o.settledWalletId||'',settledAt:o.settledAt||null,familyLedgerId:o.familyLedgerId||'',familyAuthorEmail:o.familyAuthorEmail||'',receiptId:o.receiptId||null,aiScreenedAt:o.aiScreenedAt||null,aiPreviousTitle:o.aiPreviousTitle||null,aiPreviousCategory:o.aiPreviousCategory||null,manualEdited:!!o.manualEdited,createdAt:o.createdAt||new Date().toISOString(),updatedAt:o.updatedAt||null}}
 const sample=[tx({title:'Kopi Kenangan',amount:25000,type:'expense',category:'Makan',icon:'☕',rawInput:'kopi 25',shortcutCode:'kopi',createdAt:at(0,9,15)}),tx({title:'Nasi Padang',amount:25000,type:'expense',category:'Makan',icon:'🍽️',rawInput:'nasi padang 25',createdAt:at(0,12,30)}),tx({title:'Gaji Bulanan',amount:5000000,type:'income',category:'Pemasukan',icon:'💰',rawInput:'gaji 5jt',shortcutCode:'gaji',createdAt:at(-1,8,0)}),tx({title:'GoFood',amount:23000,type:'expense',category:'Makan',icon:'🍽️',rawInput:'gofood 23',createdAt:at(-1,13,45)}),tx({title:'Gojek',amount:18000,type:'expense',category:'Transport',icon:'🚙',rawInput:'gojek 18',createdAt:at(-1,17,12)}),tx({title:'Beli Bensin',amount:50000,type:'expense',category:'Transport',icon:'⛽',rawInput:'bensin 50',shortcutCode:'bensin',createdAt:at(-5,10,20)}),tx({title:'Belanja Bulanan',amount:320000,type:'expense',category:'Belanja',icon:'🛍️',rawInput:'belanja bulanan 320',createdAt:at(-8,15,20)})];
 function boot(){const curSc=getSC();const legacyCodes=['api','server','jurnal','honor'];const hasLegacySc=curSc.some(s=>legacyCodes.includes(norm(s.code))||/honor/i.test(s.title));if(localStorage.getItem(KEY_SC)===null&&!localStorage.getItem('aruskas_cleared'))saveSC(defaultShortcuts);else if(hasLegacySc){const cleaned=curSc.filter(s=>!legacyCodes.includes(norm(s.code))&&!/honor/i.test(s.title));saveSC(cleaned);}try{localStorage.removeItem('aruskas_st_sessions_v1');localStorage.removeItem('aruskas_st_mode');localStorage.removeItem('aruskas_receipt_destination');const rawTx=JSON.parse(localStorage.getItem(KEY_TX)||'[]');if(Array.isArray(rawTx)&&rawTx.some(t=>t&&(t.source==='st'||t.stSessionId||t.updFlag))){localStorage.setItem(KEY_TX,JSON.stringify(rawTx.filter(t=>t&&t.source!=='st'&&!t.stSessionId&&!t.updFlag)));}}catch(e){}const curTx=getTX();const isUserLoggedIn=!!(localStorage.getItem('aruskas_account_cache_v1'));if(!curTx.length&&!localStorage.getItem('aruskas_cleared')&&!isUserLoggedIn)saveTX(sample);else if(curTx.some(t=>['honor','api','server','jurnal'].includes(t.shortcutCode)||/honor 3jt|api 50|server 120|jurnal 250/i.test(t.rawInput)||/honor proyek/i.test(t.title))){const cleanedTx=curTx.filter(t=>!['honor','api','server','jurnal'].includes(t.shortcutCode)&&!/honor 3jt|api 50|server 120|jurnal 250/i.test(t.rawInput)&&!/honor proyek/i.test(t.title));saveTX(cleanedTx.length?cleanedTx:sample);}const memT=getTitleMem();if(memT&&memT['siang']&&/udang/i.test(memT['siang'])){delete memT['siang'];localStorage.setItem(KEY_TITLEMEM,JSON.stringify(memT))}const curTxns=getTX();let txDirty=false;curTxns.forEach(t=>{if(/siang/i.test(t.rawInput)&&/udang/i.test(t.title)){t.title='Siang';t.category='Makan';t.icon='🍽️';txDirty=true}});if(txDirty)saveTX(curTxns);if($('rangeStart'))$('rangeStart').value=dateInput(startMonth(new Date()));if($('rangeEnd'))$('rangeEnd').value=dateInput(new Date());if($('txRangeStart'))$('txRangeStart').value=dateInput(startMonth(new Date()));if($('txRangeEnd'))$('txRangeEnd').value=dateInput(new Date());try{const cm=getCatMem();let d=false;Object.keys(cm).forEach(k=>{if(cm[k]==="Lainnya"||INDONESIAN_STOPWORDS.has(k)){delete cm[k];d=true}});if(d)localStorage.setItem(KEY_CATMEM,JSON.stringify(cm));}catch(e){};buildFuzzyCache();bootFixCatMem();try{const cm2=getCatMem();let d2=false;Object.keys(cm2).forEach(k=>{if(cm2[k]==="Lainnya"||INDONESIAN_STOPWORDS.has(k)){delete cm2[k];d2=true}});if(d2)localStorage.setItem(KEY_CATMEM,JSON.stringify(cm2));}catch(e){};buildCatOptions();populateCatSelect($('manCategory'));populateCatSelect($('scCategory'));initCatSelect($('manCategory'),'manCategoryNew','manType','manIcon');initCatSelect($('scCategory'),'scCategoryNew','scType','scIcon');}
 function getDeletedCats(){try{return new Set(JSON.parse(localStorage.getItem(KEY_CATDEL)||'[]'))}catch{return new Set}}
@@ -3446,7 +3495,7 @@ function renderBudgetPockets(){
 }
 
 function syncAppVersionInfo(){const badge=$('appVersionBadge');if(badge)badge.textContent='v'+APP_VERSION;const updateButton=$('settingsUpdateButton');if(updateButton)updateButton.setAttribute('aria-label','Perbarui aplikasi versi '+APP_VERSION);const note=$('appReleaseNote');if(note)note.textContent='v'+APP_VERSION+' · '+APP_RELEASE_NOTE}
-function render(){ensureCurrentBudgetAllocations(new Date());syncAppVersionInfo();const arr=sorted(getTX());renderHome(arr);renderWalletsHome(arr);renderQuickTemplates();renderHomeBillsAndDebts(arr);renderOnboardingBanner(arr);renderSavings();renderSavingsSettingsManager();renderBudgetPockets();renderDestinationChips();renderTX(arr);renderWarmTxSummary(arr);renderReport(arr);renderSC();renderExamples();renderCatManager();renderPocketManager();buildCatOptions();refreshFancySelects();renderWarmPageCopy();}
+function render(){ensureCurrentBudgetAllocations(new Date());syncAppVersionInfo();const arr=sorted(getTX());renderHome(arr);renderWalletsHome(arr);renderQuickTemplates();renderHomeBillsAndDebts(arr);renderDueReminder();renderFamilyControls();renderOnboardingBanner(arr);renderSavings();renderSavingsSettingsManager();renderBudgetPockets();renderDestinationChips();renderTX(arr);renderWarmTxSummary(arr);renderReport(arr);renderSC();renderExamples();renderCatManager();renderPocketManager();buildCatOptions();refreshFancySelects();renderWarmPageCopy();}
 function renderWarmPageCopy(){const subtitles={home:new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'}),transactions:'Riwayat uang masuk, keluar, & transfer',add:'Catat biasa, pindah saldo, atau hutang/talangan',report:'Arus kas dan anggaran bulanan',shortcut:'Pengaturan akun, dompet, & pintasan',savings:'Rencana yang ingin kamu capai'};if(subtitles[page])$('pageSubtitle').textContent=subtitles[page];}
 function getPocketOrder(){
   try{
@@ -4508,8 +4557,8 @@ function getWalletDisplayName(walletId){
   const w=window.AruskasID.getWallets().find(x=>x.id===walletId);
   return w?(w.icon+' '+w.name):'';
 }
-function homeTxItem(t){const sel=selectSet.has(t.id),date=new Date(t.createdAt||Date.now()),wName=t.txKind==='transfer'?(getWalletDisplayName(t.walletId)+' → '+getWalletDisplayName(t.toWalletId)):getWalletDisplayName(t.walletId),when=`${date.toLocaleDateString('id-ID',{day:'numeric',month:'short'})} · ${date.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',hour12:false})}${wName?' · '+wName:''}`,incomeIcon='<div class="icon home-income-icon" aria-hidden="true"><span>↑</span></div>',transferIcon='<div class="icon home-transfer-icon" aria-hidden="true"><span>⇄</span></div>',categoryIcon='<div class="icon" style="background:'+color(t.category)+';margin-bottom:0">'+renderIcon(t.icon)+'</div>';const iconEl=t.txKind==='transfer'?transferIcon:(t.type==='income'&&isCashflowBudgetItem(t)?incomeIcon:categoryIcon);const amtClass=t.txKind==='transfer'?'transfer':(t.txKind==='debt'||t.txKind==='receivable'?'debt':t.type);return `<div class="tx-item${selectMode?' selectable':''}${sel?' selected':''}" data-tx-id="${esc(t.id)}" role="button" tabindex="0"><input type="checkbox" class="tx-cb" aria-label="Pilih transaksi" ${sel?'checked':''}>${selectMode?'':iconEl}<div><div class="tx-title">${esc(t.title)}</div><div class="tx-meta">${esc(when)}</div></div><div class="amount ${amtClass}">${formatTxAmountDisplay(t)}</div></div>`}
-function txItem(t){const sel=selectSet.has(t.id);const aiBadge=(t.aiPreviousCategory||t.aiPreviousTitle)?`<span class="st-badge" style="background:#eaf6ef;color:var(--green);margin-left:6px">✨ AI</span>`:'';const debtBadge=(t.txKind==='debt'||t.txKind==='receivable')?`<span class="st-badge" style="background:${t.debtStatus==='settled'?'#e8f2e8':'#fff3e0'};color:${t.debtStatus==='settled'?'#2e7d32':'#b45309'};margin-left:6px">${t.debtStatus==='settled'?'Lunas':(t.txKind==='receivable'?'Piutang':'Hutang')}</span>`:'';const wName=t.txKind==='transfer'?(getWalletDisplayName(t.walletId)+' → '+getWalletDisplayName(t.toWalletId)):getWalletDisplayName(t.walletId);const amtClass=t.txKind==='transfer'?'transfer':(t.txKind==='debt'||t.txKind==='receivable'?'debt':t.type);return `<div class="tx-item${selectMode?' selectable':''}${sel?' selected':''}" data-tx-id="${esc(t.id)}" role="button" tabindex="0"><input type="checkbox" class="tx-cb" aria-label="Pilih transaksi" ${sel?'checked':''}>${selectMode?'':'<div class="icon" style="background:'+color(t.category)+';margin-bottom:0">'+renderIcon(t.icon)+'</div>'}<div><div class="tx-title">${esc(t.title)}${aiBadge}${debtBadge}</div><div class="tx-meta">${esc(t.category)} · ${new Date(t.createdAt).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}${wName?' · '+esc(wName):''}${t.shortcutCode?' · '+esc(t.shortcutCode):''}</div></div><div class="amount ${amtClass}">${formatTxAmountDisplay(t)}</div></div>`}
+function homeTxItem(t){const sel=selectSet.has(t.id),date=new Date(t.createdAt||Date.now()),wName=t.txKind==='transfer'?(getWalletDisplayName(t.walletId)+' → '+getWalletDisplayName(t.toWalletId)):getWalletDisplayName(t.walletId),famLabel=t.familyLedgerId?' · 🏠':'',when=`${date.toLocaleDateString('id-ID',{day:'numeric',month:'short'})} · ${date.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',hour12:false})}${wName?' · '+wName:''}${famLabel}`,incomeIcon='<div class="icon home-income-icon" aria-hidden="true"><span>↑</span></div>',transferIcon='<div class="icon home-transfer-icon" aria-hidden="true"><span>⇄</span></div>',categoryIcon='<div class="icon" style="background:'+color(t.category)+';margin-bottom:0">'+renderIcon(t.icon)+'</div>';const iconEl=t.txKind==='transfer'?transferIcon:(t.type==='income'&&isCashflowBudgetItem(t)?incomeIcon:categoryIcon);const amtClass=t.txKind==='transfer'?'transfer':(t.txKind==='debt'||t.txKind==='receivable'?'debt':t.type);return `<div class="tx-item${selectMode?' selectable':''}${sel?' selected':''}" data-tx-id="${esc(t.id)}" role="button" tabindex="0"><input type="checkbox" class="tx-cb" aria-label="Pilih transaksi" ${sel?'checked':''}>${selectMode?'':iconEl}<div><div class="tx-title">${esc(t.title)}</div><div class="tx-meta">${esc(when)}</div></div><div class="amount ${amtClass}">${formatTxAmountDisplay(t)}</div></div>`}
+function txItem(t){const sel=selectSet.has(t.id);const aiBadge=(t.aiPreviousCategory||t.aiPreviousTitle)?`<span class="st-badge" style="background:#eaf6ef;color:var(--green);margin-left:6px">✨ AI</span>`:'';const famBadge=t.familyLedgerId?`<span class="st-badge" style="background:#eef5ff;color:#2d74da;margin-left:6px">🏠 ${esc((t.familyAuthorEmail||'Keluarga').split('@')[0])}</span>`:'';const debtBadge=(t.txKind==='debt'||t.txKind==='receivable')?`<span class="st-badge" style="background:${t.debtStatus==='settled'?'#e8f2e8':'#fff3e0'};color:${t.debtStatus==='settled'?'#2e7d32':'#b45309'};margin-left:6px">${t.debtStatus==='settled'?'Lunas':(t.txKind==='receivable'?'Piutang':'Hutang')}</span>`:'';const wName=t.txKind==='transfer'?(getWalletDisplayName(t.walletId)+' → '+getWalletDisplayName(t.toWalletId)):getWalletDisplayName(t.walletId);const amtClass=t.txKind==='transfer'?'transfer':(t.txKind==='debt'||t.txKind==='receivable'?'debt':t.type);return `<div class="tx-item${selectMode?' selectable':''}${sel?' selected':''}" data-tx-id="${esc(t.id)}" role="button" tabindex="0"><input type="checkbox" class="tx-cb" aria-label="Pilih transaksi" ${sel?'checked':''}>${selectMode?'':'<div class="icon" style="background:'+color(t.category)+';margin-bottom:0">'+renderIcon(t.icon)+'</div>'}<div><div class="tx-title">${esc(t.title)}${aiBadge}${famBadge}${debtBadge}</div><div class="tx-meta">${esc(t.category)} · ${new Date(t.createdAt).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}${wName?' · '+esc(wName):''}${t.shortcutCode?' · '+esc(t.shortcutCode):''}</div></div><div class="amount ${amtClass}">${formatTxAmountDisplay(t)}</div></div>`}
 function renderTX(arr){
   renderTXPeriodControls();
   const q=txFilter.search.toLowerCase().trim(), r=txRange(), pockets=getPockets();
@@ -4987,6 +5036,12 @@ async function addFrom(inputId,overrideValue,opts={}){
     if(window.AruskasID&&!r.item.walletId){
       const inferredW=window.AruskasID.inferWalletId(val);
       r.item.walletId=inferredW||window.AruskasID.getWallets()[0]?.id||'';
+    }
+    const famLedger=window.AccountSync?.getCachedFamily?.();
+    if(famLedger&&($('homeFamilyToggle')?.checked||window.AruskasID?.getFamilyPrefs?.().autoShareNewTx)){
+      r.item.familyLedgerId=famLedger.id;
+      r.item.familyAuthorEmail=window.AccountSync?.currentUser?.()?.email||'';
+      r.item.updatedAt=new Date().toISOString();
     }
     const arr=getTX();
     arr.unshift(r.item);
@@ -8265,14 +8320,22 @@ function renderQuickTemplates(){
   wrap.innerHTML=items.map(it=>`<button type="button" class="quick-template-chip" data-action="use-quick-template" data-cmd="${esc(it.cmd)}" data-instant="${it.instant?'1':'0'}"><span>${esc(it.icon)}</span><span>${esc(it.label)}</span></button>`).join('');
 }
 function renderHomeBillsAndDebts(arr=getTX()){
-  const recWrap=$('homeRecurringSummary'), debtWrap=$('homeDebtSummary');
+  const card=$('homeBillsDebtsCard'), recWrap=$('homeRecurringSummary'), debtWrap=$('homeDebtSummary');
   if(!window.AruskasID)return;
+  const cycle=getPaydayCycle(new Date(),getPaydaySetting());
+  const bills=window.AruskasID.getPendingBillsForCycle(cycle.start);
+  const allBills=window.AruskasID.getRecurringBills();
+  const summary=window.AruskasID.getOpenDebtsSummary(arr);
+  const isAllEmpty=!allBills.length&&!summary.openCount;
+  if(card)card.classList.toggle('is-compact',isAllEmpty);
+  if(isAllEmpty){
+    if(recWrap)recWrap.innerHTML=`<button type="button" class="home-bd-cta" data-action="manage-recurring">＋ Tagihan Rutin</button>`;
+    if(debtWrap)debtWrap.innerHTML=`<button type="button" class="home-bd-cta" data-action="open-debt-entry">＋ Hutang / Talangan</button>`;
+    return;
+  }
   if(recWrap){
-    const cycle=getPaydayCycle(new Date(),getPaydaySetting());
-    const bills=window.AruskasID.getPendingBillsForCycle(cycle.start);
-    const allBills=window.AruskasID.getRecurringBills();
     if(!allBills.length){
-      recWrap.innerHTML=`<p class="home-bd-empty">Belum ada tagihan rutin.</p><button type="button" class="home-bd-cta" data-action="manage-recurring">＋ Tambah Listrik/WiFi/Cicilan</button>`;
+      recWrap.innerHTML=`<p class="home-bd-empty">Belum ada tagihan rutin.</p><button type="button" class="home-bd-cta" data-action="manage-recurring">＋ Tambah Tagihan</button>`;
     }else if(!bills.length){
       recWrap.innerHTML=`<p class="home-bd-ok">✓ Semua (${allBills.length}) tagihan siklus ini lunas.</p>`;
     }else{
@@ -8281,14 +8344,191 @@ function renderHomeBillsAndDebts(arr=getTX()){
     }
   }
   if(debtWrap){
-    const summary=window.AruskasID.getOpenDebtsSummary(arr);
     if(!summary.openCount){
-      debtWrap.innerHTML=`<p class="home-bd-empty">Tidak ada hutang/talangan aktif.</p><button type="button" class="home-bd-cta" data-action="open-debt-entry">＋ Catat Talangan / Pinjaman</button>`;
+      debtWrap.innerHTML=`<p class="home-bd-empty">Tidak ada hutang/talangan aktif.</p><button type="button" class="home-bd-cta" data-action="open-debt-entry">＋ Catat Talangan</button>`;
     }else{
       const first=summary.openItems[0];
       debtWrap.innerHTML=`<div class="home-bd-stat"><strong>Piutang: ${short(summary.receivableTotal)}</strong><span>Hutang: ${short(summary.debtTotal)}</span></div><div class="home-bd-next"><span>${esc(first.debtPerson||first.title)} (${short(first.amount)})</span><button type="button" class="home-bd-mini-btn" data-action="settle-debt-tx" data-tx-id="${esc(first.id)}">Tandai Lunas</button></div>`;
     }
   }
+}
+function renderDueReminder(){
+  const box=$('homeDueReminder');
+  if(!box||!window.AruskasID)return;
+  const cycle=getPaydayCycle(new Date(),getPaydaySetting());
+  const dueSoon=window.AruskasID.getDueSoonBills(cycle.start,cycle.end,new Date(),3);
+  if(!dueSoon.length){box.hidden=true;box.innerHTML='';return}
+  const top=dueSoon[0];
+  const whenText=top.diffDays<0?`Terlambat ${Math.abs(top.diffDays)} hari`:top.diffDays===0?'Jatuh tempo hari ini':`Jatuh tempo ${top.diffDays} hari lagi`;
+  box.hidden=false;
+  box.innerHTML=`<div class="home-due-copy"><strong>⏰ ${esc(top.title)} · ${money(top.amount)}</strong><small>${esc(whenText)} (tgl ${top.dueDay})${dueSoon.length>1?` · +${dueSoon.length-1} tagihan lain`:''}</small></div><button type="button" class="primary" data-action="pay-recurring-bill" data-bill-id="${esc(top.id)}" style="min-height:40px;padding:0 12px;font-size:12px">Bayar Sekarang</button>`;
+  window.AruskasID.maybeNotifyDueBills(cycle.start,cycle.end,new Date());
+}
+function renderFamilyControls(){
+  const fam=window.AccountSync?.getCachedFamily?.();
+  const statusEl=$('settingsFamilyStatus');
+  if(statusEl){
+    statusEl.textContent=fam?`${fam.name} (${fam.members?.length||1} anggota · Kode: ${fam.inviteCode})`:'Catat bareng pasangan & terima input dari WA/Telegram/MacroDroid';
+  }
+  const wrap=$('homeFamilyToggleWrap'), cb=$('homeFamilyToggle');
+  if(wrap){
+    wrap.hidden=!fam;
+    if(cb&&fam)cb.checked=!!window.AruskasID?.getFamilyPrefs?.().autoShareNewTx;
+  }
+}
+async function openFamilyModal(){
+  openModalLayer('familyModal');
+  await renderFamilyModalBody();
+}
+async function renderFamilyModalBody(){
+  const body=$('familyModalBody');
+  if(!body)return;
+  if(!window.AccountSync?.isSignedIn?.()){
+    body.innerHTML=`<p class="muted" style="margin:0;font-size:12.5px">Masuk ke akun terlebih dahulu untuk membuat atau bergabung ke Kas Bersama Suami–Istri.</p><button type="button" class="primary" onclick="closeModalLayer('familyModal');window.openAccountModal?.()">Masuk / Daftar Akun</button>`;
+    return;
+  }
+  body.innerHTML='<div class="empty">Memuat info Kas Bersama...</div>';
+  let ledger=null;
+  try{ledger=await window.AccountSync.getFamilyInfo()}catch{ledger=window.AccountSync.getCachedFamily?.()}
+  if(!ledger){
+    body.innerHTML=`
+      <form id="familyCreateForm" style="display:grid;gap:8px;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--surface2)">
+        <strong style="font-size:13px">Buat Kas Bersama Baru</strong>
+        <label style="display:grid;gap:4px;font-size:12px">Nama Kas<input id="familyNameInput" value="Kas Rumah Tangga" maxlength="60" required></label>
+        <button class="primary" type="submit" style="min-height:42px">Buat &amp; Dapatkan Kode Undangan</button>
+      </form>
+      <form id="familyJoinForm" style="display:grid;gap:8px;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--surface)">
+        <strong style="font-size:13px">Gabung Kas Pasangan (Pakai Kode)</strong>
+        <label style="display:grid;gap:4px;font-size:12px">Kode Undangan<input id="familyJoinCodeInput" placeholder="Contoh: KAS-8F3K2B" required style="text-transform:uppercase"></label>
+        <button class="ghost" type="submit" style="min-height:42px">Gabung Sekarang</button>
+      </form>`;
+    $('familyCreateForm')?.addEventListener('submit',async e=>{
+      e.preventDefault();
+      try{await window.AccountSync.createFamilyLedger($('familyNameInput')?.value||'Kas Keluarga');await renderFamilyModalBody();toast('🏠 Kas Bersama berhasil dibuat!');}
+      catch(err){toast(err.message||'Gagal membuat Kas Bersama.');}
+    });
+    $('familyJoinForm')?.addEventListener('submit',async e=>{
+      e.preventDefault();
+      try{await window.AccountSync.joinFamilyLedger($('familyJoinCodeInput')?.value||'');await renderFamilyModalBody();toast('🏠 Berhasil bergabung ke Kas Bersama!');}
+      catch(err){toast(err.message||'Kode undangan tidak valid.');}
+    });
+    return;
+  }
+  const prefs=window.AruskasID?.getFamilyPrefs?.()||{autoShareNewTx:false};
+  const membersHtml=(ledger.members||[]).map(m=>`<div style="font-size:12px;padding:4px 0;border-top:1px dashed var(--line)">${esc(m.email)} <span class="muted">(${m.role==='owner'?'Pembuat':'Anggota'})</span></div>`).join('');
+  body.innerHTML=`
+    <div style="padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--accent-soft)">
+      <strong style="font-size:15px;display:block">🏠 ${esc(ledger.name)}</strong>
+      <small class="muted">Bagikan kode ini ke pasangan:</small>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px">
+        <code style="font-size:16px;font-weight:900;letter-spacing:.08em;color:var(--green2)">${esc(ledger.inviteCode)}</code>
+        <button type="button" class="ghost" id="copyFamilyCodeBtn" style="min-height:36px;padding:0 12px;font-size:12px">Salin Kode</button>
+      </div>
+    </div>
+    <label class="check-row" style="padding:6px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface2)">
+      <input type="checkbox" id="familyAutoShareCb"${prefs.autoShareNewTx?' checked':''}>
+      <span style="font-size:12.5px">Otomatis masukkan semua catatan baru ke Kas Bersama</span>
+    </label>
+    <div style="padding:10px 12px;border:1px solid var(--line);border-radius:14px">
+      <strong style="font-size:12px;display:block;margin-bottom:4px">Anggota (${(ledger.members||[]).length})</strong>
+      ${membersHtml}
+    </div>
+    <div style="display:flex;gap:8px">
+      <button type="button" class="primary" id="familySyncNowBtn" style="flex:1;min-height:42px">↻ Sinkronkan Sekarang</button>
+      <button type="button" class="ghost danger" id="familyLeaveBtn" style="min-height:42px">Keluar Kas</button>
+    </div>`;
+  $('copyFamilyCodeBtn')?.addEventListener('click',()=>{navigator.clipboard?.writeText(ledger.inviteCode);toast('Kode Kas Bersama disalin.');});
+  $('familyAutoShareCb')?.addEventListener('change',e=>{window.AruskasID?.saveFamilyPrefs({autoShareNewTx:e.target.checked});renderFamilyControls();});
+  $('familySyncNowBtn')?.addEventListener('click',async()=>{try{await window.AccountSync.syncFamilyLedger();toast('🏠 Kas Bersama tersinkron!');}catch(err){toast(err.message||'Gagal sinkron.');}});
+  $('familyLeaveBtn')?.addEventListener('click',async()=>{
+    const ok=await confirmBox({title:'Keluar dari Kas Bersama?',message:'Catatan pribadi Anda tetap aman. Catatan anggota lain akan dihapus dari tampilan Anda.',okText:'Keluar',tone:'danger'});
+    if(!ok)return;
+    await window.AccountSync.leaveFamilyLedger();
+    await renderFamilyModalBody();
+    toast('Anda keluar dari Kas Bersama.');
+  });
+}
+async function openWebhookModal(){
+  openModalLayer('webhookModal');
+  const body=$('webhookModalBody');
+  if(!body)return;
+  if(!window.AccountSync?.isSignedIn?.()){
+    body.innerHTML=`<p class="muted" style="margin:0;font-size:12.5px">Masuk ke akun terlebih dahulu untuk membuat token Bot WhatsApp / Telegram / MacroDroid.</p><button type="button" class="primary" onclick="closeModalLayer('webhookModal');window.openAccountModal?.()">Masuk / Daftar Akun</button>`;
+    return;
+  }
+  body.innerHTML='<div class="empty">Memeriksa token webhook...</div>';
+  let status={active:false,endpoint:`${location.origin}/api/account/ingest`};
+  try{status=await window.AccountSync.getIngestTokenStatus()}catch{}
+  const renderBody=(createdToken='')=>{
+    const endpoint=status.endpoint||`${location.origin}/api/account/ingest`;
+    body.innerHTML=`
+      <div style="padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface2);display:grid;gap:6px">
+        <strong style="font-size:12.5px">Endpoint Webhook</strong>
+        <code style="font-size:11px;word-break:break-all">${esc(endpoint)}</code>
+        <small class="muted" style="font-size:11px">Status token: <strong>${status.active?'Aktif':'Belum dibuat'}</strong></small>
+      </div>
+      ${createdToken?`<div style="padding:12px;border:1.5px solid var(--green);border-radius:14px;background:#eaf6ef;display:grid;gap:6px"><strong style="font-size:12px;color:var(--green2)">Token Baru (Salin sekarang, hanya tampil 1x):</strong><code id="webhookTokenVal" style="font-size:11.5px;word-break:break-all">${esc(createdToken)}</code><button type="button" class="primary" id="copyWebhookTokenBtn" style="min-height:38px">Salin Token</button></div>`:''}
+      <div style="font-size:11.5px;color:var(--muted);line-height:1.45;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px">
+        <strong>Contoh payload POST JSON:</strong><br>
+        <code>{"text": "nasgor 20rb"}</code><br>
+        Header: <code>Authorization: Bearer &lt;TOKEN&gt;</code><br>
+        Bisa dipakai dari MacroDroid (baca notif m-Banking Android), Bot WhatsApp, Telegram Bot, atau iOS Shortcuts.
+      </div>
+      <div style="display:flex;gap:8px">
+        <button type="button" class="primary" id="genWebhookTokenBtn" style="flex:1;min-height:42px">${status.active?'Buat Ulang Token':'Buat Token Webhook'}</button>
+        ${status.active?'<button type="button" class="ghost danger" id="revWebhookTokenBtn" style="min-height:42px">Cabut</button>':''}
+      </div>`;
+    $('copyWebhookTokenBtn')?.addEventListener('click',()=>{navigator.clipboard?.writeText(createdToken);toast('Token webhook disalin!');});
+    $('genWebhookTokenBtn')?.addEventListener('click',async()=>{
+      try{const res=await window.AccountSync.createIngestToken();status={...status,active:true};renderBody(res.token||'');toast('Token webhook siap digunakan.');}
+      catch(err){toast(err.message||'Gagal membuat token.');}
+    });
+    $('revWebhookTokenBtn')?.addEventListener('click',async()=>{
+      try{await window.AccountSync.revokeIngestToken();status={...status,active:false};renderBody('');toast('Token webhook dicabut.');}
+      catch(err){toast(err.message||'Gagal mencabut token.');}
+    });
+  };
+  renderBody();
+}
+async function checkShareTargetPayload(){
+  try{
+    const params=new URLSearchParams(location.search);
+    const sharedTextParam=params.get('text')||params.get('title')||'';
+    const hasSharedFlag=params.get('shared')==='1';
+    if(hasSharedFlag||params.has('text')||params.has('title')){
+      const clean=new URL(location.href);
+      ['shared','title','text','url'].forEach(k=>clean.searchParams.delete(k));
+      history.replaceState(history.state,'',clean.pathname+clean.search+clean.hash);
+    }
+    if('caches' in window){
+      const cache=await caches.open('aruskas-share-target-v1');
+      const metaRes=await cache.match('./__shared_meta__');
+      const fileRes=await cache.match('./__shared_file__');
+      if(metaRes||fileRes){
+        const meta=metaRes?await metaRes.json().catch(()=>({})):{};
+        await cache.delete('./__shared_meta__');
+        await cache.delete('./__shared_file__');
+        if(fileRes){
+          const blob=await fileRes.blob();
+          const file=new File([blob],meta.fileName||'bukti-transfer.jpg',{type:meta.mimeType||blob.type||'image/jpeg'});
+          handleReceiptFileSelected(file);
+          return;
+        }
+        const combinedText=[meta.title,meta.text,meta.url].filter(Boolean).join(' ').trim();
+        if(combinedText){
+          if($('pasteMutasiInput'))$('pasteMutasiInput').value=combinedText;
+          updatePasteMutasiPreview();
+          openModalLayer('pasteMutasiModal');
+          return;
+        }
+      }
+    }
+    if(sharedTextParam){
+      if($('pasteMutasiInput'))$('pasteMutasiInput').value=sharedTextParam;
+      updatePasteMutasiPreview();
+      openModalLayer('pasteMutasiModal');
+    }
+  }catch(err){console.warn('[ArusKas] Share target error:',err)}
 }
 function renderOnboardingBanner(arr=getTX()){
   const card=$('homeOnboardingCard');
@@ -8380,6 +8620,8 @@ function renderRecurringModal(){
 }
 function openRecurringModal(){
   renderRecurringModal();
+  const notifCb=$('recurringNotifToggle');
+  if(notifCb)notifCb.checked=!!window.AruskasID?.isDueNotifEnabled?.();
   populateWalletOptions($('recWallet'),window.AruskasID?.getWallets().find(w=>w.type==='bank')?.id||window.AruskasID?.getWallets()[0]?.id||'');
   populateCatSelect($('recCategory'),'Tagihan & Utilitas');
   refreshFancySelect($('recWallet'));refreshFancySelect($('recCategory'));
@@ -8605,9 +8847,23 @@ document.addEventListener('click',e=>{
   if(act==='delete-recurring-bill'){if(window.AruskasID){const next=window.AruskasID.getRecurringBills().filter(b=>b.id!==btn.dataset.billId);window.AruskasID.saveRecurringBills(next);renderRecurringModal();render();toast('Tagihan rutin dihapus.');}return}
   if(act==='open-paste-mutasi'){openPasteMutasiModal();return}
   if(act==='close-paste-mutasi'){closeModalLayer('pasteMutasiModal');return}
+  if(act==='open-family-modal'){openFamilyModal();return}
+  if(act==='close-family-modal'){closeModalLayer('familyModal');return}
+  if(act==='open-webhook-modal'){openWebhookModal();return}
+  if(act==='close-webhook-modal'){closeModalLayer('webhookModal');return}
   if(act==='use-quick-template'){const cmd=btn.dataset.cmd||'';if(btn.dataset.instant==='1'){addFrom('quickInput',cmd);}else{const qi=$('quickInput');if(qi){qi.value=cmd;qi.focus();pratinjau('quickInput','quickPreview');}}return}
 });
-boot();initQuickAddRadialGesture();const startupTransactions=getTX();if(normalizePersonalIncomeCategories(startupTransactions))saveTX(startupTransactions);const initialPage=(location.hash?parseAppHash().page:null)||localStorage.getItem('aruskas_active_page')||'home';navigate(initialPage);render();checkUpdateNotice();initHistoryGuard();updateNativeHint();pratinjau('quickInput','quickPreview');pratinjau('focusInput','focusPreview');initThousandsFormatter();
+$('homeFamilyToggle')?.addEventListener('change',e=>{window.AruskasID?.saveFamilyPrefs?.({autoShareNewTx:e.target.checked});toast(e.target.checked?'Transaksi baru otomatis masuk Kas Bersama.':'Mode catatan pribadi aktif.');});
+$('recurringNotifToggle')?.addEventListener('change',async e=>{
+  if(!window.AruskasID)return;
+  if(e.target.checked&&typeof Notification!=='undefined'&&Notification.permission==='default'){
+    const perm=await Notification.requestPermission().catch(()=>'denied');
+    if(perm!=='granted'){e.target.checked=false;window.AruskasID.setDueNotifEnabled(false);toast('Izin notifikasi ditolak peramban.');return}
+  }
+  window.AruskasID.setDueNotifEnabled(e.target.checked);
+  toast(e.target.checked?'Pengingat jatuh tempo diaktifkan.':'Pengingat notifikasi dimatikan.');
+});
+boot();initQuickAddRadialGesture();const startupTransactions=getTX();if(normalizePersonalIncomeCategories(startupTransactions))saveTX(startupTransactions);const initialPage=(location.hash?parseAppHash().page:null)||localStorage.getItem('aruskas_active_page')||'home';navigate(initialPage);render();checkUpdateNotice();initHistoryGuard();updateNativeHint();pratinjau('quickInput','quickPreview');pratinjau('focusInput','focusPreview');initThousandsFormatter();checkShareTargetPayload();
 function renderPaydayControls(){
   const curDay=getPaydaySetting();
   const gridEl=$('paydayCalendarGrid');
