@@ -55,3 +55,29 @@ CREATE TABLE IF NOT EXISTS cashflow_documents (
   revision bigint NOT NULL DEFAULT 1,
   PRIMARY KEY (account_id, document_key)
 );
+
+CREATE TABLE IF NOT EXISTS cashflow_receipts (
+  account_id uuid NOT NULL REFERENCES cashflow_accounts(id) ON DELETE CASCADE,
+  receipt_id text NOT NULL,
+  mime_type text NOT NULL DEFAULT 'image/jpeg',
+  file_path text NOT NULL,
+  metadata jsonb NOT NULL DEFAULT '{}'::jsonb,
+  is_deleted boolean NOT NULL DEFAULT false,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (account_id, receipt_id)
+);
+CREATE INDEX IF NOT EXISTS cashflow_receipts_account_idx ON cashflow_receipts (account_id, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS cashflow_ai_runs (
+  id uuid PRIMARY KEY,
+  account_id uuid NOT NULL REFERENCES cashflow_accounts(id) ON DELETE CASCADE,
+  run_date date NOT NULL,
+  trigger_type text NOT NULL CHECK (trigger_type IN ('nightly', 'manual')),
+  checked_count int NOT NULL DEFAULT 0,
+  updated_count int NOT NULL DEFAULT 0,
+  changes jsonb NOT NULL DEFAULT '[]'::jsonb,
+  token_usage jsonb NOT NULL DEFAULT '{}'::jsonb,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS cashflow_ai_runs_account_date_idx ON cashflow_ai_runs (account_id, run_date DESC, created_at DESC);

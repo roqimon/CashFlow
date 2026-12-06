@@ -1,4 +1,6 @@
 import http from 'node:http';
+import fs from 'node:fs/promises';
+import path from 'node:path';
 import { createHash, randomBytes, randomUUID, scrypt as scryptCallback, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 import pg from 'pg';
@@ -8,6 +10,7 @@ const { Pool } = pg;
 const scrypt = promisify(scryptCallback);
 const PORT = Number(process.env.PORT || 3001);
 const APP_ORIGIN = new URL(process.env.APP_ORIGIN || 'https://kas.bpservice.web.id').origin;
+const RECEIPT_STORAGE_DIR = process.env.RECEIPT_STORAGE_DIR || '/opt/cashflow-receipts';
 if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL wajib diatur untuk layanan akun CashFlow.');
 if (process.env.NODE_ENV === 'production' && new URL(APP_ORIGIN).protocol !== 'https:') throw new Error('APP_ORIGIN produksi harus memakai HTTPS.');
 const SESSION_MS = 30 * 24 * 60 * 60 * 1000;
@@ -19,9 +22,16 @@ const DOCUMENT_KEYS = new Set([
   'aruskas_budget_pockets_v1', 'aruskas_budget_transfers_v1',
   'aruskas_free_balance_adjustments_v1', 'aruskas_savings_goals_v1',
   'aruskas_share_wa_prefs_v1', 'aruskas_add_action_v1', 'aruskas_pocket_order_v1',
-  'aruskas_st_sessions_v1', 'aruskas_st_mode', 'aruskas_payday_date_v1',
-  'aruskas_receipt_destination'
+  'aruskas_payday_date_v1', 'aruskas_cleared', 'aruskas_pockets_cleared'
 ]);
+const ST_DOC_KEYS = ['aruskas_st_sessions_v1', 'aruskas_st_mode', 'aruskas_receipt_destination'];
+const SAFE_RECEIPT_ID = /^[A-Za-z0-9_-]{4,80}$/;
+const DEFAULT_EXPENSE_CATS = [
+  'Dapur & Bahan Makanan', 'Makan & Minum', 'Jajan & Nongkrong', 'Kebutuhan Rumah',
+  'Tagihan & Utilitas', 'Transportasi', 'Anak & Pendidikan', 'Kesehatan',
+  'Belanja & Pakaian', 'Sosial & Sedekah', 'Hiburan & Hobi', 'Cicilan & Finansial', 'Lainnya'
+];
+const DEFAULT_INCOME_CATS = ['Gaji', 'Usaha & Jualan', 'Bonus', 'Pemasukan'];
 const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 8, idleTimeoutMillis: 30000 });
 let mailer;
 const SECURE_COOKIE = new URL(APP_ORIGIN).protocol === 'https:';
@@ -151,6 +161,265 @@ function validateTransaction(raw) {
   return { id, payload: JSON.parse(payload), updatedAt: updatedAt?.toISOString() || null };
 }
 const DUMMY_PASSWORD_HASH = await passwordHash('cashflow-invalid-account-password');
+
+function getConfiguredAiProviders() {
+  if (process.env.AI_PROVIDERS_JSON) {
+    try {
+      const list = JSON.parse(process.env.AI_PROVIDERS_JSON);
+      if (Array.isArray(list) && list.length) return list.filter(p => p && p.endpoint && p.apiKey && p.model);
+    } catch {}
+  }
+  const providers = [];
+  if (process.env.DEEPSEEK_API_KEY) {
+    providers.push({
+      name: 'deepseek-official',
+      endpoint: 'https://api.deepseek.com/v1',
+      apiKey: process.env.DEEPSEEK_API_KEY,
+      model: 'deepseek-flash',
+      thinkingDisabled: true,
+      timeoutMs: 12000
+    });
+  }
+  if (process.env.SUMOPOD_API_KEY) {
+    providers.push(
+      {
+        name: 'sumopod-gpt-6-luna',
+        endpoint: 'https://ai.sumopod.com/v1',
+        apiKey: process.env.SUMOPOD_API_KEY,
+        model: 'gpt-6-luna',
+        reasoningEffort: 'none',
+        timeoutMs: 10000
+      },
+      {
+        name: 'sumopod-deepseek-flash',
+        endpoint: 'https://ai.sumopod.com/v1',
+        apiKey: process.env.SUMOPOD_API_KEY,
+        model: 'deepseek-flash',
+        reasoningEffort: 'none',
+        timeoutMs: 12000
+      }
+    );
+  }
+  return providers;
+}
+
+async function callUpstreamAi({ messages, max_tokens = 400, temperature = 0.1, response_format = null }) {
+  const providers = getConfiguredAiProviders();
+  if (!providers.length) throw Object.assign(new Error('Layanan AI belum dikonfigurasi di server.'), { status: 503 });
+  let lastErr = null;
+  for (const provider of providers) {
+    const endpoint = String(provider.endpoint).replace(/\/+$/, '') + '/chat/completions';
+    const body = {
+      model: provider.model,
+      max_tokens: Math.min(1024, Math.max(16, Number(max_tokens) || 400)),
+      temperature: typeof temperature === 'number' ? temperature : 0.1,
+      messages
+    };
+    if (response_format) body.response_format = response_format;
+    if (provider.reasoningEffort) body.reasoning_effort = provider.reasoningEffort;
+    if (provider.thinkingDisabled) body.thinking = { type: 'disabled' };
+
+    const timeoutMs = Number(provider.timeoutMs) || 12000;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${provider.apiKey}` },
+        body: JSON.stringify(body),
+        signal: controller.signal
+      });
+      clearTimeout(timer);
+      if (!res.ok) {
+        const errText = await res.text();
+        lastErr = new Error(`AI provider ${provider.name} error (${res.status}): ${errText.slice(0, 200)}`);
+        continue;
+      }
+      const data = await res.json();
+      const text = data?.choices?.[0]?.message?.content || '';
+      if (!String(text).trim()) {
+        lastErr = new Error(`AI provider ${provider.name} mengembalikan respon kosong.`);
+        continue;
+      }
+      return { text, model: provider.model, provider: provider.name, usage: data?.usage || {} };
+    } catch (err) {
+      clearTimeout(timer);
+      lastErr = err?.name === 'AbortError'
+        ? new Error(`Koneksi ke ${provider.name} timeout (>${Math.round(timeoutMs / 1000)}s).`)
+        : err;
+    }
+  }
+  throw Object.assign(lastErr || new Error('Semua penyedia AI gagal merespons.'), { status: 502 });
+}
+
+function getSuspectCategoryReason(txPayload) {
+  const cat = String(txPayload?.category || 'Lainnya');
+  const title = String(txPayload?.title || '').toLowerCase();
+  const type = txPayload?.type === 'income' ? 'income' : 'expense';
+  if (cat === 'Lainnya') return 'uncategorized';
+  if (type === 'expense') {
+    if (/\b(?:bensin|bbm|pertalite|pertamax|dexlite|solar|spbu|tol|parkir|ojol|gojek|grab)\b/.test(title) && !/transport/i.test(cat)) return 'mismatch_transport';
+    if (/\b(?:listrik|token|pln|pdam|wifi|indihome|pulsa|kuota)\b/.test(title) && !/tagihan|utilitas/i.test(cat)) return 'mismatch_tagihan';
+    if (/\b(?:obat|apotek|apotik|dokter|klinik|rumah sakit|vitamin)\b/.test(title) && !/kesehatan/i.test(cat)) return 'mismatch_kesehatan';
+    if (/\b(?:makan|sarapan|nasi|bakso|soto|ayam geprek|warteg|padang)\b/.test(title) && /transport|tagihan|kesehatan/i.test(cat)) return 'mismatch_makan';
+  }
+  return '';
+}
+
+async function getAccountCategories(accountId) {
+  const { rows } = await pool.query(
+    `SELECT document_key, payload FROM cashflow_documents
+     WHERE account_id = $1 AND is_deleted = false AND document_key IN ('aruskas_category_records_v1', 'aruskas_deleted_categories_v1')`,
+    [accountId]
+  );
+  const byKey = new Map(rows.map(r => [r.document_key, r.payload]));
+  const deleted = new Set((Array.isArray(byKey.get('aruskas_deleted_categories_v1')) ? byKey.get('aruskas_deleted_categories_v1') : []).map(x => String(x).toLowerCase()));
+  const custom = Array.isArray(byKey.get('aruskas_category_records_v1')) ? byKey.get('aruskas_category_records_v1') : [];
+  const names = [...DEFAULT_EXPENSE_CATS, ...DEFAULT_INCOME_CATS];
+  for (const rec of custom) {
+    if (rec?.name && !names.some(n => n.toLowerCase() === String(rec.name).toLowerCase())) names.push(String(rec.name));
+  }
+  return names.filter(n => !deleted.has(n.toLowerCase()));
+}
+
+async function runScreeningForAccount(accountId, { trigger = 'manual', scope = 'suspects' } = {}) {
+  const todayWib = new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);
+  const { rows } = await pool.query(
+    `SELECT transaction_id, payload, revision FROM cashflow_transactions
+     WHERE account_id = $1 AND is_deleted = false AND COALESCE(payload->>'source', 'personal') <> 'st'
+     ORDER BY COALESCE(payload->>'createdAt', server_updated_at::text) DESC
+     LIMIT 80`,
+    [accountId]
+  );
+  const candidates = [];
+  for (const row of rows) {
+    const p = row.payload;
+    if (!p || p.aiScreenedAt || p.manualEdited) continue;
+    const reason = getSuspectCategoryReason(p);
+    if (scope === 'recent') {
+      const createdWib = p.createdAt ? new Date(new Date(p.createdAt).getTime() + 7 * 3600 * 1000).toISOString().slice(0, 10) : '';
+      if (reason || createdWib === todayWib) candidates.push({ id: row.transaction_id, payload: p, reason: reason || 'daily_audit' });
+    } else if (reason) {
+      candidates.push({ id: row.transaction_id, payload: p, reason });
+    }
+    if (candidates.length >= 20) break;
+  }
+
+  if (!candidates.length) {
+    await pool.query(
+      `INSERT INTO cashflow_ai_runs(id, account_id, run_date, trigger_type, checked_count, updated_count, changes, token_usage)
+       VALUES ($1, $2, $3::date, $4, 0, 0, '[]'::jsonb, '{}'::jsonb)`,
+      [randomUUID(), accountId, todayWib, trigger]
+    );
+    return { checkedCount: 0, updatedCount: 0, changes: [], usage: {} };
+  }
+
+  const cats = await getAccountCategories(accountId);
+  const catIdxStr = cats.map((c, i) => `${i}:${c}`).join(',');
+  const compactItems = candidates.map((c, idx) => ({
+    i: idx,
+    t: String(c.payload.title || '').slice(0, 80),
+    k: c.payload.type === 'income' ? 'i' : 'e',
+    c: cats.findIndex(x => x.toLowerCase() === String(c.payload.category || '').toLowerCase())
+  }));
+  const sysPrompt = `Audit typo & kategori transaksi ID. Hanya kembalikan item yang perlu diperbaiki di array JSON {"u":[{"i":idx_item,"n":"judul rapi tanpa nominal","c":idx_kat}]}.\nJika sudah benar jangan masukkan.\nc:${catIdxStr}`;
+  const aiResult = await callUpstreamAi({
+    messages: [
+      { role: 'system', content: sysPrompt },
+      { role: 'user', content: JSON.stringify(compactItems) }
+    ],
+    max_tokens: 450,
+    temperature: 0.1,
+    response_format: { type: 'json_object' }
+  });
+
+  let parsed;
+  try {
+    let clean = aiResult.text.trim();
+    if (clean.startsWith('```')) clean = clean.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '').trim();
+    parsed = JSON.parse(clean);
+  } catch {
+    parsed = { u: [] };
+  }
+  const updates = Array.isArray(parsed?.u) ? parsed.u : [];
+  const updateMap = new Map();
+  for (const u of updates) {
+    const idx = Number(u?.i);
+    if (!Number.isInteger(idx) || idx < 0 || idx >= candidates.length) continue;
+    const catVal = u.c !== undefined ? cats[Number(u.c)] : null;
+    updateMap.set(idx, { title: String(u.n || '').trim(), category: catVal });
+  }
+
+  const nowIso = new Date().toISOString();
+  const changes = [];
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    for (let i = 0; i < candidates.length; i++) {
+      const item = candidates[i];
+      const next = updateMap.get(i);
+      const nextPayload = { ...item.payload, aiScreenedAt: nowIso };
+      let changed = false;
+      if (next) {
+        const nextTitle = next.title || item.payload.title;
+        const nextCat = next.category || item.payload.category;
+        if (nextTitle !== item.payload.title || nextCat !== item.payload.category) {
+          nextPayload.aiPreviousTitle = item.payload.title;
+          nextPayload.aiPreviousCategory = item.payload.category;
+          nextPayload.title = nextTitle;
+          nextPayload.category = nextCat;
+          nextPayload.updatedAt = nowIso;
+          changed = true;
+          changes.push({
+            id: item.id,
+            oldTitle: item.payload.title,
+            newTitle: nextTitle,
+            oldCategory: item.payload.category,
+            newCategory: nextCat
+          });
+        }
+      }
+      await client.query(
+        `UPDATE cashflow_transactions SET payload = $3::jsonb, client_updated_at = COALESCE(($4)::timestamptz, client_updated_at), server_updated_at = now(), revision = revision + 1
+         WHERE account_id = $1 AND transaction_id = $2 AND is_deleted = false`,
+        [accountId, item.id, JSON.stringify(nextPayload), changed ? nowIso : null]
+      );
+    }
+    await client.query(
+      `INSERT INTO cashflow_ai_runs(id, account_id, run_date, trigger_type, checked_count, updated_count, changes, token_usage)
+       VALUES ($1, $2, $3::date, $4, $5, $6, $7::jsonb, $8::jsonb)`,
+      [randomUUID(), accountId, todayWib, trigger, candidates.length, changes.length, JSON.stringify(changes), JSON.stringify(aiResult.usage || {})]
+    );
+    await client.query('COMMIT');
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => {});
+    throw err;
+  } finally {
+    client.release();
+  }
+  return { checkedCount: candidates.length, updatedCount: changes.length, changes, usage: aiResult.usage || {} };
+}
+
+async function runNightlyScreeningAllAccounts() {
+  const { rows } = await pool.query(`SELECT id, email FROM cashflow_accounts WHERE email_verified_at IS NOT NULL`);
+  const results = [];
+  for (const acc of rows) {
+    try {
+      const res = await runScreeningForAccount(acc.id, { trigger: 'nightly', scope: 'recent' });
+      results.push({ accountId: acc.id, ...res });
+    } catch (err) {
+      console.error(`[CashFlow nightly AI] account ${acc.id} failed:`, err?.message || err);
+    }
+  }
+  return results;
+}
+
+function receiptPathFor(accountId, receiptId, mimeType) {
+  if (!SAFE_RECEIPT_ID.test(receiptId)) throw Object.assign(new Error('ID nota tidak valid.'), { status: 400 });
+  const ext = mimeType === 'application/pdf' ? 'pdf' : 'jpg';
+  const dir = path.join(RECEIPT_STORAGE_DIR, String(accountId));
+  return { dir, filePath: path.join(dir, `${receiptId}.${ext}`) };
+}
 async function syncGet(accountId, res) {
   const { rows } = await pool.query(
     `SELECT transaction_id, payload, is_deleted, client_updated_at, revision
@@ -248,6 +517,127 @@ async function handle(req, res) {
       if (!account) return json(res, 401, { error: 'Silakan masuk kembali.' });
       if (req.method === 'GET') return await syncGet(account.id, res);
       if (req.method === 'POST') return await syncPost(account.id, await bodyJson(req), res);
+      return json(res, 405, { error: 'Metode tidak didukung.' });
+    }
+    if (route === 'ai') {
+      if (req.method !== 'POST') return json(res, 405, { error: 'Metode tidak didukung.' });
+      const account = await currentAccount(req);
+      if (!account) return json(res, 401, { error: 'Silakan masuk akun untuk menggunakan fitur AI.' });
+      const data = await bodyJson(req);
+      if (!Array.isArray(data.messages) || !data.messages.length) return json(res, 400, { error: 'Permintaan AI tidak valid.' });
+      const result = await callUpstreamAi({
+        messages: data.messages,
+        max_tokens: data.max_tokens,
+        temperature: data.temperature,
+        response_format: data.response_format || null
+      });
+      return json(res, 200, result);
+    }
+    if (route === 'ai-screen') {
+      if (req.method !== 'POST') return json(res, 405, { error: 'Metode tidak didukung.' });
+      const account = await currentAccount(req);
+      if (!account) return json(res, 401, { error: 'Silakan masuk akun untuk menjalankan pemeriksaan AI.' });
+      const data = await bodyJson(req);
+      const result = await runScreeningForAccount(account.id, {
+        trigger: 'manual',
+        scope: data.scope === 'recent' ? 'recent' : 'suspects'
+      });
+      return json(res, 200, result);
+    }
+    if (route === 'ai-status') {
+      if (req.method !== 'GET') return json(res, 405, { error: 'Metode tidak didukung.' });
+      const account = await currentAccount(req);
+      if (!account) return json(res, 401, { error: 'Silakan masuk kembali.' });
+      const { rows } = await pool.query(
+        `SELECT run_date, trigger_type, checked_count, updated_count, changes, created_at
+         FROM cashflow_ai_runs WHERE account_id = $1 ORDER BY created_at DESC LIMIT 5`,
+        [account.id]
+      );
+      return json(res, 200, { lastRun: rows[0] || null, recentRuns: rows });
+    }
+    if (route === 'purge-st') {
+      if (req.method !== 'POST') return json(res, 405, { error: 'Metode tidak didukung.' });
+      const account = await currentAccount(req);
+      if (!account) return json(res, 401, { error: 'Silakan masuk kembali.' });
+      const txRes = await pool.query(
+        `UPDATE cashflow_transactions SET payload = NULL, is_deleted = true, client_updated_at = NULL, server_updated_at = now(), revision = revision + 1
+         WHERE account_id = $1 AND is_deleted = false AND payload->>'source' = 'st'`,
+        [account.id]
+      );
+      await pool.query(
+        `UPDATE cashflow_documents SET payload = NULL, is_deleted = true, client_updated_at = NULL, server_updated_at = now(), revision = revision + 1
+         WHERE account_id = $1 AND document_key = ANY($2::text[]) AND is_deleted = false`,
+        [account.id, ST_DOC_KEYS]
+      );
+      return json(res, 200, { purgedTransactions: txRes.rowCount || 0 });
+    }
+    if (route === 'receipts') {
+      const account = await currentAccount(req);
+      if (!account) return json(res, 401, { error: 'Silakan masuk kembali.' });
+      if (req.method === 'GET') {
+        const { rows } = await pool.query(
+          `SELECT receipt_id, mime_type, metadata, created_at, updated_at
+           FROM cashflow_receipts WHERE account_id = $1 AND is_deleted = false ORDER BY created_at DESC LIMIT 2000`,
+          [account.id]
+        );
+        return json(res, 200, { receipts: rows.map(r => ({ id: r.receipt_id, mimeType: r.mime_type, ...r.metadata, createdAt: r.created_at, updatedAt: r.updated_at })) });
+      }
+      if (req.method === 'POST') {
+        const data = await bodyJson(req);
+        const receiptId = String(data.id || '');
+        const mimeType = data.mimeType === 'application/pdf' ? 'application/pdf' : 'image/jpeg';
+        const b64 = String(data.imageBase64 || '');
+        if (!SAFE_RECEIPT_ID.test(receiptId) || !b64 || b64.length > 8 * 1024 * 1024) {
+          return json(res, 400, { error: 'Data foto nota tidak valid atau terlalu besar.' });
+        }
+        const buf = Buffer.from(b64, 'base64');
+        if (!buf.length || buf.length > 6 * 1024 * 1024) return json(res, 400, { error: 'Ukuran berkas nota maksimal 6 MB.' });
+        const { dir, filePath } = receiptPathFor(account.id, receiptId, mimeType);
+        await fs.mkdir(dir, { recursive: true });
+        await fs.writeFile(filePath, buf);
+        const metadata = {
+          title: String(data.title || 'Nota').slice(0, 120),
+          fileName: String(data.fileName || '').slice(0, 180),
+          capturedAt: data.capturedAt || new Date().toISOString(),
+          categoryNames: Array.isArray(data.categoryNames) ? data.categoryNames.slice(0, 20) : [],
+          transactionIds: Array.isArray(data.transactionIds) ? data.transactionIds.slice(0, 50) : []
+        };
+        await pool.query(
+          `INSERT INTO cashflow_receipts(account_id, receipt_id, mime_type, file_path, metadata, is_deleted)
+           VALUES ($1, $2, $3, $4, $5::jsonb, false)
+           ON CONFLICT (account_id, receipt_id) DO UPDATE SET mime_type = EXCLUDED.mime_type, file_path = EXCLUDED.file_path, metadata = EXCLUDED.metadata, is_deleted = false, updated_at = now()`,
+          [account.id, receiptId, mimeType, filePath, JSON.stringify(metadata)]
+        );
+        return json(res, 200, { ok: true, id: receiptId });
+      }
+      return json(res, 405, { error: 'Metode tidak didukung.' });
+    }
+    if (route.startsWith('receipts/')) {
+      const account = await currentAccount(req);
+      if (!account) return json(res, 401, { error: 'Silakan masuk kembali.' });
+      const receiptId = decodeURIComponent(route.slice('receipts/'.length));
+      if (!SAFE_RECEIPT_ID.test(receiptId)) return json(res, 400, { error: 'ID nota tidak valid.' });
+      if (req.method === 'GET') {
+        const { rows } = await pool.query(
+          `SELECT mime_type, file_path FROM cashflow_receipts WHERE account_id = $1 AND receipt_id = $2 AND is_deleted = false LIMIT 1`,
+          [account.id, receiptId]
+        );
+        if (!rows[0]) return json(res, 404, { error: 'Foto nota tidak ditemukan.' });
+        const bytes = await fs.readFile(rows[0].file_path).catch(() => null);
+        if (!bytes) return json(res, 404, { error: 'Berkas foto nota tidak ditemukan di server.' });
+        res.writeHead(200, { 'Content-Type': rows[0].mime_type || 'image/jpeg', 'Cache-Control': 'private, max-age=86400', 'X-Content-Type-Options': 'nosniff' });
+        res.end(bytes);
+        return;
+      }
+      if (req.method === 'DELETE') {
+        const { rows } = await pool.query(
+          `UPDATE cashflow_receipts SET is_deleted = true, updated_at = now()
+           WHERE account_id = $1 AND receipt_id = $2 AND is_deleted = false RETURNING file_path`,
+          [account.id, receiptId]
+        );
+        if (rows[0]?.file_path) await fs.unlink(rows[0].file_path).catch(() => {});
+        return json(res, 200, { ok: true });
+      }
       return json(res, 405, { error: 'Metode tidak didukung.' });
     }
     if (req.method !== 'POST') return json(res, 405, { error: 'Metode tidak didukung.' });
@@ -350,11 +740,24 @@ async function handle(req, res) {
   } catch (error) { return sendError(res, error); }
 }
 
-const server = http.createServer((req, res) => { handle(req, res).catch(error => sendError(res, error)); });
-server.listen(PORT, '127.0.0.1', () => console.log(`[CashFlow account] listening on 127.0.0.1:${PORT}`));
-setInterval(() => {
-  pool.query("DELETE FROM cashflow_auth_tokens WHERE expires_at < now() - interval '1 day'").catch(() => {});
-  pool.query("DELETE FROM cashflow_sessions WHERE expires_at < now() - interval '90 days' OR revoked_at < now() - interval '90 days'").catch(() => {});
-  pool.query("DELETE FROM cashflow_auth_attempts WHERE attempted_at < now() - interval '1 day'").catch(() => {});
-}, 24 * 60 * 60 * 1000).unref();
-for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => server.close(() => pool.end(() => process.exit(0))));
+if (process.argv.includes('--nightly-screen')) {
+  runNightlyScreeningAllAccounts()
+    .then(summary => {
+      console.log('[CashFlow nightly AI]', JSON.stringify(summary));
+      return pool.end();
+    })
+    .then(() => process.exit(0))
+    .catch(err => {
+      console.error('[CashFlow nightly AI] fatal:', err);
+      pool.end().finally(() => process.exit(1));
+    });
+} else {
+  const server = http.createServer((req, res) => { handle(req, res).catch(error => sendError(res, error)); });
+  server.listen(PORT, '127.0.0.1', () => console.log(`[CashFlow account] listening on 127.0.0.1:${PORT}`));
+  setInterval(() => {
+    pool.query("DELETE FROM cashflow_auth_tokens WHERE expires_at < now() - interval '1 day'").catch(() => {});
+    pool.query("DELETE FROM cashflow_sessions WHERE expires_at < now() - interval '90 days' OR revoked_at < now() - interval '90 days'").catch(() => {});
+    pool.query("DELETE FROM cashflow_auth_attempts WHERE attempted_at < now() - interval '1 day'").catch(() => {});
+  }, 24 * 60 * 60 * 1000).unref();
+  for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => server.close(() => pool.end(() => process.exit(0))));
+}

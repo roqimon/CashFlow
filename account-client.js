@@ -6,8 +6,7 @@
     'aruskas_budget_pockets_v1','aruskas_budget_transfers_v1',
     'aruskas_free_balance_adjustments_v1','aruskas_savings_goals_v1',
     'aruskas_share_wa_prefs_v1','aruskas_add_action_v1','aruskas_pocket_order_v1',
-    'aruskas_st_sessions_v1','aruskas_st_mode','aruskas_payday_date_v1',
-    'aruskas_receipt_destination','aruskas_cleared','aruskas_pockets_cleared'
+    'aruskas_payday_date_v1','aruskas_cleared','aruskas_pockets_cleared'
   ];
   const TX_KEY='aruskas_transactions_v4_st';
   const OWNER_KEY='aruskas_account_owner_v1';
@@ -16,6 +15,8 @@
   const PENDING_DOCS='aruskas_sync_pending_docs_v1';
   const PENDING_TX='aruskas_sync_pending_transactions_v1';
   const PENDING_DELETED='aruskas_sync_deleted_v1';
+  const PENDING_RECEIPTS='aruskas_sync_pending_receipts_v1';
+  const PENDING_RECEIPT_DELETES='aruskas_sync_deleted_receipts_v1';
   const KNOWN_IDS='aruskas_sync_known_ids_v1';
   const DB_NAME='aruskas_account_cache_v1';
   let user=null, busy=false, applying=false, timer=null, dbPromise=null;
@@ -99,6 +100,13 @@
     if(el('accountSyncNow'))el('accountSyncNow').disabled=!signedIn||busy;
     if(el('accountLogout'))el('accountLogout').disabled=!signedIn||busy;
     if(el('accountLogoutAll'))el('accountLogoutAll').disabled=!signedIn||busy;
+    if(el('settingsAccountEmail'))el('settingsAccountEmail').textContent=signedIn?(user?.email||''):'Belum masuk akun';
+    if(el('settingsAccountBadge')){
+      el('settingsAccountBadge').textContent=signedIn?(!navigator.onLine?'Offline':busy?'Sinkron...':'Aktif'):'Lokal';
+      el('settingsAccountBadge').dataset.state=signedIn?(!navigator.onLine?'offline':'active'):'guest';
+    }
+    if(el('settingsAccountSyncBtn'))el('settingsAccountSyncBtn').disabled=!signedIn||busy;
+    if(el('settingsAiScreenBtn'))el('settingsAiScreenBtn').disabled=!signedIn||busy;
     const trigger=el('accountOpenBtn');
     if(trigger){const state=!signedIn?'signed-out':!navigator.onLine?'offline':busy?'syncing':'signed-in';trigger.dataset.state=state;trigger.title=state==='offline'?'Offline · perubahan menunggu koneksi':signedIn?'Akun tersambung':'Akun dan sinkronisasi';trigger.setAttribute('aria-label',trigger.title)}
   }
@@ -198,8 +206,112 @@
       applyRemote(remote,{merge:true,preserveDocs});
       retry=!!(readJson(PENDING_TX,false)||readJson(PENDING_DELETED,[]).length||Object.keys(readJson(PENDING_DOCS,{})).length);
       const count=(remote.transactions||[]).length;
+      if(root.ReceiptStore)await syncReceipts().catch(()=>{});
+      await refreshAiStatus().catch(()=>{});
       setMessage(`Tersinkron · ${count.toLocaleString('id-ID')} transaksi · ${new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}`,'success');
     }finally{busy=false;renderUser();if(retry)queueSync()}
+  }
+  function blobToBase64(blob){
+    return new Promise((resolve,reject)=>{
+      const r=new FileReader();
+      r.onload=()=>resolve(String(r.result||'').split(',')[1]||'');
+      r.onerror=()=>reject(r.error||new Error('Gagal membaca berkas.'));
+      r.readAsDataURL(blob);
+    });
+  }
+  async function uploadReceiptToServer(record){
+    if(!user||!navigator.onLine||!record?.blob)return false;
+    const imageBase64=await blobToBase64(record.blob);
+    await serverCall('receipts',{method:'POST',body:{id:record.id,title:record.title||'Nota',fileName:record.fileName||'',mimeType:record.blob.type||record.mimeType||'image/jpeg',capturedAt:record.capturedAt||new Date().toISOString(),categoryNames:record.categoryNames||[],transactionIds:record.transactionIds||[],imageBase64}});
+    return true;
+  }
+  async function queueReceiptUpload(record){
+    if(!record?.id)return;
+    try{
+      if(await uploadReceiptToServer(record))return;
+    }catch{}
+    const pending=new Set(readJson(PENDING_RECEIPTS,[]));
+    pending.add(String(record.id));
+    writeJson(PENDING_RECEIPTS,[...pending]);
+  }
+  async function queueReceiptDelete(receiptId){
+    if(!receiptId)return;
+    const pendingUp=new Set(readJson(PENDING_RECEIPTS,[]));
+    if(pendingUp.delete(String(receiptId)))writeJson(PENDING_RECEIPTS,[...pendingUp]);
+    if(user&&navigator.onLine){
+      try{await serverCall(`receipts/${encodeURIComponent(receiptId)}`,{method:'DELETE'});return}catch{}
+    }
+    const pendingDel=new Set(readJson(PENDING_RECEIPT_DELETES,[]));
+    pendingDel.add(String(receiptId));
+    writeJson(PENDING_RECEIPT_DELETES,[...pendingDel]);
+  }
+  async function syncReceipts(){
+    if(!user||!navigator.onLine||!root.ReceiptStore)return;
+    const delIds=readJson(PENDING_RECEIPT_DELETES,[]);
+    if(delIds.length){
+      const nextDel=[];
+      for(const rid of delIds){
+        try{await serverCall(`receipts/${encodeURIComponent(rid)}`,{method:'DELETE'})}
+        catch{nextDel.push(rid)}
+      }
+      writeJson(PENDING_RECEIPT_DELETES,nextDel);
+    }
+    const upIds=readJson(PENDING_RECEIPTS,[]);
+    if(upIds.length){
+      const nextUp=[];
+      for(const rid of upIds){
+        try{
+          const rec=await root.ReceiptStore.get(rid);
+          if(rec?.blob)await uploadReceiptToServer(rec);
+        }catch{nextUp.push(rid)}
+      }
+      writeJson(PENDING_RECEIPTS,nextUp);
+    }
+    const remote=await serverCall('receipts');
+    const remoteList=Array.isArray(remote?.receipts)?remote.receipts:[];
+    const localList=await root.ReceiptStore.list();
+    const localById=new Map(localList.map(r=>[String(r.id),r]));
+    // Upload local receipts that don't exist on server yet
+    for(const loc of localList){
+      if(!remoteList.some(r=>String(r.id)===String(loc.id))){
+        try{await uploadReceiptToServer(loc)}catch{}
+      }
+    }
+    // Download server receipts missing locally
+    for(const r of remoteList){
+      if(localById.has(String(r.id)))continue;
+      try{
+        const res=await fetch(`/api/account/receipts/${encodeURIComponent(r.id)}`,{credentials:'same-origin',cache:'no-store'});
+        if(!res.ok)continue;
+        const blob=await res.blob();
+        await root.ReceiptStore.put({id:r.id,blob,mimeType:r.mimeType||blob.type||'image/jpeg',fileName:r.fileName||'',title:r.title||'Nota',capturedAt:r.capturedAt||r.createdAt||new Date().toISOString(),categoryNames:r.categoryNames||[],transactionIds:r.transactionIds||[]});
+      }catch{}
+    }
+  }
+  async function refreshAiStatus(){
+    if(!user||!navigator.onLine)return null;
+    const data=await serverCall('ai-status');
+    const elInfo=el('settingsAiLastRun');
+    if(elInfo){
+      if(data?.lastRun){
+        const r=data.lastRun;
+        const when=new Date(r.created_at).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+        elInfo.textContent=`Terakhir (${r.trigger_type==='nightly'?'Tengah Malam':'Manual'}): ${when} · ${r.checked_count} dicek, ${r.updated_count} dirapikan`;
+      }else{
+        elInfo.textContent='Jadwal otomatis tiap 00:30 WIB (jam hemat Non-Peak)';
+      }
+    }
+    return data;
+  }
+  async function callAi(body){
+    if(!user)throw new Error('Silakan masuk akun untuk menggunakan fitur AI.');
+    return serverCall('ai',{method:'POST',body});
+  }
+  async function runAiScreen(scope='suspects'){
+    if(!user)throw new Error('Silakan masuk akun untuk memeriksa transaksi dengan AI.');
+    const res=await serverCall('ai-screen',{method:'POST',body:{scope}});
+    await syncNow();
+    return res;
   }
   async function initialSync(){
     const remote=await serverCall('sync');
@@ -311,6 +423,6 @@
   async function submitFormWithToken(form,route,extra){const body={...Object.fromEntries(new FormData(form).entries()),...extra};busy=true;renderUser();try{const result=await serverCall(route,{method:'POST',body});setMessage(result.message,'success');form.reset();form.hidden=true;if(route==='reset')setAccountFormMode('login');const url=new URL(location.href);url.searchParams.delete('account_token');url.searchParams.delete('account_action');history.replaceState({},'',url.pathname+url.search+url.hash)}catch(error){setMessage(error.message,'error')}finally{busy=false;renderUser()}}
   async function logout(route){if(!user)return;busy=true;renderUser();try{await serverCall(route,{method:'POST',body:{}});user=null;localStorage.removeItem(USER_KEY);if(el('accountOnboarding'))el('accountOnboarding').hidden=true;if(el('accountNewUserOnboarding'))el('accountNewUserOnboarding').hidden=true;setMessage('Keluar berhasil. Data yang sudah tersimpan di HP tetap tersedia di perangkat ini.','success')}catch(error){setMessage(error.message,'error')}finally{busy=false;renderUser()}}
   function storageDataChanged(){if(user){queueSync();saveCacheSoon()}}
-  root.AccountSync={start,transactionsChanged:noteTransactionChanges,storageDataChanged,syncNow};
+  root.AccountSync={start,transactionsChanged:noteTransactionChanges,storageDataChanged,syncNow,uploadReceipt:queueReceiptUpload,deleteReceipt:queueReceiptDelete,callAi,runAiScreen,refreshAiStatus,isSignedIn:()=>!!user,currentUser:()=>user};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>start().catch(error=>setMessage(error.message,'error')),{once:true});else start().catch(error=>setMessage(error.message,'error'));
 })(window);
