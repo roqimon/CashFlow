@@ -7,8 +7,8 @@
 
   const DEFAULT_WALLETS = [
     { id: 'wallet-cash', name: 'Tunai', type: 'cash', icon: '💵', openingBalance: 0, color: '#3f704b' },
-    { id: 'wallet-bank', name: 'Rekening Bank', type: 'bank', icon: '🏦', openingBalance: 0, color: '#2d74da' },
-    { id: 'wallet-ewallet', name: 'E-Wallet / QRIS', type: 'ewallet', icon: '📱', openingBalance: 0, color: '#b65337' }
+    { id: 'wallet-bank', name: 'Bank', type: 'bank', icon: '🏦', openingBalance: 0, color: '#2d74da' },
+    { id: 'wallet-ewallet', name: 'E-Wallet', type: 'ewallet', icon: '📱', openingBalance: 0, color: '#b65337' }
   ];
 
   const BILL_PRESETS = [

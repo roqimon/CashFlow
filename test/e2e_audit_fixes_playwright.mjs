@@ -74,19 +74,57 @@ async function main() {
       const navSet = document.querySelector('.nav [data-nav="settings"] .nav-label')?.textContent?.trim();
       const accRect = accBtn?.getBoundingClientRect();
       const setRect = setBtn?.getBoundingClientRect();
+      const walletSumText = document.getElementById('homeWalletsTotalLabel')?.textContent || '';
+      const walletAmounts = Array.from(document.querySelectorAll('#homeWalletStrip .home-wallet-pill strong')).map(el => el.textContent.trim());
       return {
         accVisible: !!accRect && accRect.width > 0 && accRect.height > 0,
         setWidth: setRect?.width || 0,
         setHeight: setRect?.height || 0,
         navSettingLabel: navSet,
-        overflow: document.documentElement.scrollWidth > window.innerWidth
+        overflow: document.documentElement.scrollWidth > window.innerWidth,
+        walletSumText,
+        walletAmounts
       };
     });
     assert.equal(headerCheck.accVisible, true, 'Account sync button must be visible on Home');
     assert.ok(headerCheck.setWidth >= 44 && headerCheck.setHeight >= 44, `Settings button must be >=44x44, got ${headerCheck.setWidth}x${headerCheck.setHeight}`);
     assert.equal(headerCheck.navSettingLabel, 'Setting', 'Bottom nav Setting label must not morph to Pintasan');
     assert.equal(headerCheck.overflow, false, 'Mobile Home must have no horizontal overflow');
-    console.log('✔ Mobile header, touch targets, and no-overflow verified');
+    assert.equal(headerCheck.walletAmounts.some(a => a.startsWith('-')), false, `Initial sample wallet balances must be non-negative: ${JSON.stringify(headerCheck.walletAmounts)}`);
+    console.log('✔ Mobile header, sample wallet consistency, touch targets, and no-overflow verified');
+
+    // Verify quantity/unit exclusion ("beras 5kg 68rb" != 5rb) and nav focus stability + dark mode contrast
+    await page.fill('#quickInput', 'beras 5kg 68rb');
+    await page.dispatchEvent('#quickInput', 'input');
+    const berasPreview = await page.textContent('#quickPreview');
+    assert.ok(berasPreview.includes('68.000'), `"beras 5kg 68rb" must parse Rp 68.000, got: ${berasPreview}`);
+    await page.fill('#quickInput', 'ayam 2 ekor 60rb');
+    await page.dispatchEvent('#quickInput', 'input');
+    const ayamPreview = await page.textContent('#quickPreview');
+    assert.ok(ayamPreview.includes('60.000'), `"ayam 2 ekor 60rb" must parse Rp 60.000, got: ${ayamPreview}`);
+    const navFocusCheck = await page.evaluate(() => ({
+      kbClass: document.body.classList.contains('keyboard-open'),
+      navBottom: Math.round(document.getElementById('nav').getBoundingClientRect().bottom)
+    }));
+    assert.equal(navFocusCheck.kbClass, false, 'Focusing #quickInput without virtual keyboard must NOT hide nav');
+    assert.ok(navFocusCheck.navBottom <= 845, `Bottom nav must stay inside viewport after input focus, got bottom=${navFocusCheck.navBottom}`);
+    await page.fill('#quickInput', '');
+    await page.dispatchEvent('#quickInput', 'input');
+
+    // Verify Dark Mode contrast on Home headings (#pageTitle & Catat cepat)
+    await page.click('.nav [data-nav="settings"]');
+    await page.waitForSelector('.page[data-page="settings"].active');
+    await page.click('[data-theme-mode="dark"]');
+    await page.click('.nav [data-nav="home"]');
+    await page.waitForSelector('.page[data-page="home"].active');
+    const darkInk = await page.evaluate(() => getComputedStyle(document.getElementById('pageTitle')).color);
+    assert.notEqual(darkInk, 'rgb(50, 27, 22)', 'Dark mode #pageTitle must use light readable ink color');
+    await page.click('.nav [data-nav="settings"]');
+    await page.waitForSelector('.page[data-page="settings"].active');
+    await page.click('[data-theme-mode="light"]');
+    await page.click('.nav [data-nav="home"]');
+    await page.waitForSelector('.page[data-page="home"].active');
+    console.log('✔ Indonesian unit-aware parsing, fixed bottom nav lock, and Dark Mode contrast verified');
 
     // Verify clear local data + onboarding banner + 20s setup
     await page.evaluate(() => {
