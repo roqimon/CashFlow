@@ -4934,10 +4934,14 @@ async function callGeminiWithRollingKeys(payload){
     const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
     const timeoutId = controller ? setTimeout(() => controller.abort(), 15000) : null;
     try {
+      const customBody = { model: appCfg.CUSTOM_AI_MODEL, max_tokens: 800, temperature: 0, messages: [{ role: 'user', content: openAiContent }] };
+      if(payload?.generationConfig?.responseMimeType === 'application/json'){
+        customBody.response_format = { type: 'json_object' };
+      }
       const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + appCfg.CUSTOM_AI_KEY },
-        body: JSON.stringify({ model: appCfg.CUSTOM_AI_MODEL, max_tokens: 2048, temperature: 0.1, messages: [{ role: 'user', content: openAiContent }] }),
+        body: JSON.stringify(customBody),
         signal: controller ? controller.signal : undefined
       });
       if(timeoutId) clearTimeout(timeoutId);
