@@ -22,7 +22,8 @@ const DOCUMENT_KEYS = new Set([
   'aruskas_budget_pockets_v1', 'aruskas_budget_transfers_v1',
   'aruskas_free_balance_adjustments_v1', 'aruskas_savings_goals_v1',
   'aruskas_share_wa_prefs_v1', 'aruskas_add_action_v1', 'aruskas_pocket_order_v1',
-  'aruskas_payday_date_v1', 'aruskas_cleared', 'aruskas_pockets_cleared'
+  'aruskas_payday_date_v1', 'aruskas_cleared', 'aruskas_pockets_cleared',
+  'aruskas_wallets_v1', 'aruskas_recurring_v1', 'aruskas_onboarding_v1'
 ]);
 const ST_DOC_KEYS = ['aruskas_st_sessions_v1', 'aruskas_st_mode', 'aruskas_receipt_destination'];
 const SAFE_RECEIPT_ID = /^[A-Za-z0-9_-]{4,80}$/;
@@ -343,7 +344,7 @@ async function runScreeningForAccount(accountId, { trigger = 'manual', scope = '
   const candidates = [];
   for (const row of rows) {
     const p = row.payload;
-    if (!p || p.aiScreenedAt || p.manualEdited) continue;
+    if (!p || p.aiScreenedAt || p.manualEdited || (p.txKind && p.txKind !== 'normal')) continue;
     const reason = getSuspectCategoryReason(p);
     if (scope === 'recent') {
       const createdWib = p.createdAt ? new Date(new Date(p.createdAt).getTime() + 7 * 3600 * 1000).toISOString().slice(0, 10) : '';

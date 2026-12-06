@@ -1,12 +1,16 @@
 (function(root){
   'use strict';
-  const KEYS = [
+  const CORE_KEYS = [
     'aruskas_shortcuts_v3_fixed','aruskas_catmem_v1','aruskas_titlemem_v1',
     'aruskas_deleted_categories_v1','aruskas_category_records_v1',
     'aruskas_budget_pockets_v1','aruskas_budget_transfers_v1',
     'aruskas_free_balance_adjustments_v1','aruskas_savings_goals_v1',
     'aruskas_share_wa_prefs_v1','aruskas_add_action_v1','aruskas_pocket_order_v1',
     'aruskas_payday_date_v1','aruskas_cleared','aruskas_pockets_cleared'
+  ];
+  const KEYS = [
+    ...CORE_KEYS,
+    'aruskas_wallets_v1','aruskas_recurring_v1','aruskas_onboarding_v1'
   ];
   const TX_KEY='aruskas_transactions_v4_st';
   const OWNER_KEY='aruskas_account_owner_v1';
@@ -183,9 +187,19 @@
     saveCacheSoon();
   }
   async function pushLocal(){
-    const documents=[];const pending=readJson(PENDING_DOCS,{});
-    for(const [key,updatedAt] of Object.entries(pending)){if(!KEYS.includes(key)||updatedAt===null)continue;const raw=localStorage.getItem(key);if(raw===null)continue;try{documents.push({key,value:JSON.parse(raw),updatedAt})}catch{}}
-    return serverCall('sync',{method:'POST',body:{transactions:readJson(PENDING_TX,false)?localTransactions():[],deletedIds:readJson(PENDING_DELETED,[]),documents,deletedDocumentKeys:Object.entries(pending).filter(([,value])=>value===null).map(([key])=>key)}});
+    const buildPayload=(allowedKeys)=>{
+      const documents=[];const pending=readJson(PENDING_DOCS,{});
+      for(const [key,updatedAt] of Object.entries(pending)){if(!allowedKeys.includes(key)||updatedAt===null)continue;const raw=localStorage.getItem(key);if(raw===null)continue;try{documents.push({key,value:JSON.parse(raw),updatedAt})}catch{}}
+      return {transactions:readJson(PENDING_TX,false)?localTransactions():[],deletedIds:readJson(PENDING_DELETED,[]),documents,deletedDocumentKeys:Object.entries(pending).filter(([key,value])=>value===null&&allowedKeys.includes(key)).map(([key])=>key)};
+    };
+    try{
+      return await serverCall('sync',{method:'POST',body:buildPayload(KEYS)});
+    }catch(err){
+      if(/tidak valid|jumlah data/i.test(String(err?.message||''))){
+        return serverCall('sync',{method:'POST',body:buildPayload(CORE_KEYS)});
+      }
+      throw err;
+    }
   }
   async function syncNow(){
     if(!user||busy||!navigator.onLine)return;

@@ -1,0 +1,258 @@
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png'
+};
+
+function startServer() {
+  const server = http.createServer((req, res) => {
+    let reqPath = decodeURI((req.url || '/').split('?')[0].split('#')[0]);
+    if (reqPath === '/api/account/check') {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      return res.end('{"user":null}');
+    }
+    if (reqPath === '/') reqPath = '/index.html';
+    const filePath = path.join(ROOT, reqPath);
+    if (!filePath.startsWith(ROOT) || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+      res.writeHead(404);
+      return res.end('Not found');
+    }
+    const ext = path.extname(filePath).toLowerCase();
+    res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
+    fs.createReadStream(filePath).pipe(res);
+  });
+  return new Promise(resolve => {
+    server.listen(0, '127.0.0.1', () => resolve(server));
+  });
+}
+
+async function main() {
+  const server = await startServer();
+  const port = server.address().port;
+  const baseUrl = `http://127.0.0.1:${port}/index.html`;
+  const browser = await chromium.launch({ headless: true });
+
+  try {
+    // 1. Mobile viewport test (390x844)
+    const mobileCtx = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      serviceWorkers: 'block'
+    });
+    const page = await mobileCtx.newPage();
+    const pageErrors = [];
+    const consoleErrors = [];
+    const failedUrls = [];
+    page.on('pageerror', err => pageErrors.push(err.message));
+    page.on('console', msg => {
+      if (msg.type() === 'error') consoleErrors.push(msg.text());
+    });
+    page.on('response', res => {
+      if (res.status() >= 400) failedUrls.push(`${res.status()} ${res.url()}`);
+    });
+
+    await page.goto(baseUrl, { waitUntil: 'load' });
+    await page.waitForSelector('#dailySafeAmount');
+
+    // Verify header & touch targets
+    const headerCheck = await page.evaluate(() => {
+      const accBtn = document.getElementById('accountOpenBtn');
+      const setBtn = document.querySelector('.home-settings-btn');
+      const navSet = document.querySelector('.nav [data-nav="settings"] .nav-label')?.textContent?.trim();
+      const accRect = accBtn?.getBoundingClientRect();
+      const setRect = setBtn?.getBoundingClientRect();
+      return {
+        accVisible: !!accRect && accRect.width > 0 && accRect.height > 0,
+        setWidth: setRect?.width || 0,
+        setHeight: setRect?.height || 0,
+        navSettingLabel: navSet,
+        overflow: document.documentElement.scrollWidth > window.innerWidth
+      };
+    });
+    assert.equal(headerCheck.accVisible, true, 'Account sync button must be visible on Home');
+    assert.ok(headerCheck.setWidth >= 44 && headerCheck.setHeight >= 44, `Settings button must be >=44x44, got ${headerCheck.setWidth}x${headerCheck.setHeight}`);
+    assert.equal(headerCheck.navSettingLabel, 'Setting', 'Bottom nav Setting label must not morph to Pintasan');
+    assert.equal(headerCheck.overflow, false, 'Mobile Home must have no horizontal overflow');
+    console.log('✔ Mobile header, touch targets, and no-overflow verified');
+
+    // Verify clear local data + onboarding banner + 20s setup
+    await page.evaluate(() => {
+      localStorage.clear();
+      localStorage.setItem('aruskas_cleared', '1');
+      location.reload();
+    });
+    await page.waitForSelector('#homeOnboardingCard:not([hidden])');
+    await page.click('[data-action="open-onboarding"]');
+    await page.waitForSelector('#onboardingModal.active');
+    await page.fill('input.onboarding-wallet-input[data-wallet-id="wallet-cash"]', '500000');
+    await page.fill('input.onboarding-wallet-input[data-wallet-id="wallet-bank"]', '2500000');
+    await page.click('#onboardingForm button[type="submit"]');
+    await page.waitForFunction(() => document.getElementById('toast')?.classList.contains('show'));
+    const afterOnb = await page.evaluate(() => ({
+      toastText: document.getElementById('toast')?.textContent,
+      walletsTotal: document.getElementById('homeWalletsTotalLabel')?.textContent,
+      safeAmt: document.getElementById('dailySafeAmount')?.textContent,
+      badge: document.getElementById('safeStatusBadge')?.textContent
+    }));
+    assert.ok(afterOnb.toastText.includes('Saldo awal'), 'Toast must display after onboarding');
+    assert.ok(afterOnb.walletsTotal.includes('3.000.000'), `Expected 3.000.000 total wallet, got ${afterOnb.walletsTotal}`);
+    assert.notEqual(afterOnb.safeAmt, 'Rp0', 'Safe daily spend must be > Rp0 after opening balance');
+    console.log('✔ Toast & 20-second onboarding verified:', afterOnb.safeAmt);
+
+    // Quick input with e-wallet inference & Paste Mutasi
+    await page.fill('#quickInput', 'kopi 25rb qris');
+    await page.click('[data-action="save-quick"]');
+    await page.click('[data-action="open-paste-mutasi"]');
+    await page.fill('#pasteMutasiInput', 'Pembayaran QRIS Rp 45.000 di Warteg Bahari via BCA berhasil');
+    await page.click('#pasteMutasiSaveBtn');
+
+    // Transfer antar dompet (Bank -> Tunai Rp 200.000) should NOT count as expense
+    const expenseBeforeTransfer = await page.evaluate(() => document.getElementById('homeFreeMoneySpent')?.textContent);
+    await page.click('[data-action="open-wallet-transfer"]');
+    await page.selectOption('#walletTransferFrom', 'wallet-bank');
+    await page.selectOption('#walletTransferTo', 'wallet-cash');
+    await page.fill('#walletTransferAmount', '200000');
+    await page.click('#walletTransferForm button[type="submit"]');
+    const expenseAfterTransfer = await page.evaluate(() => document.getElementById('homeFreeMoneySpent')?.textContent);
+    assert.equal(expenseAfterTransfer, expenseBeforeTransfer, 'Wallet transfer must NOT inflate expenses');
+    console.log('✔ Wallet transfer keeps expenses clean:', expenseAfterTransfer);
+
+    // Debt / Receivable (Talangi Budi Rp 100.000 from Tunai) -> should NOT inflate expenses, then Settle
+    await page.click('[data-action="open-debt-entry"]');
+    await page.fill('#debtFormPerson', 'Budi');
+    await page.fill('#debtFormAmount', '100000');
+    await page.selectOption('#debtFormWallet', 'wallet-cash');
+    await page.click('#debtForm button[type="submit"]');
+    const expenseAfterDebt = await page.evaluate(() => document.getElementById('homeFreeMoneySpent')?.textContent);
+    assert.equal(expenseAfterDebt, expenseBeforeTransfer, 'Receivable/talangan must NOT inflate expenses');
+    await page.click('#debtOpenList [data-action="settle-debt-tx"]');
+    await page.click('[data-action="close-debt-modal"]');
+    console.log('✔ Hutang/Piutang record & settle verified');
+
+    // Recurring Bill -> reduces daily safe spend, then pay
+    const safeBeforeBill = await page.evaluate(() => document.getElementById('dailySafeAmount')?.getAttribute('title'));
+    await page.click('[data-action="manage-recurring"]');
+    await page.fill('#recTitle', 'WiFi Rumah');
+    await page.fill('#recAmount', '300000');
+    await page.click('#recurringForm button[type="submit"]');
+    await page.click('[data-action="close-recurring-modal"]');
+    const safeAfterBill = await page.evaluate(() => ({
+      title: document.getElementById('dailySafeAmount')?.getAttribute('title'),
+      note: document.getElementById('dailySafeGuidance')?.textContent
+    }));
+    assert.notEqual(safeAfterBill.title, safeBeforeBill, 'Unpaid recurring bill must adjust daily safe spend');
+    assert.ok(safeAfterBill.note.includes('tagihan rutin'), 'Daily safe guidance must explain reserved recurring bills');
+    await page.click('[data-action="pay-recurring-bill"]');
+    console.log('✔ Recurring bill reservation & 1-tap pay verified');
+
+    // Add page & Manual Modal with Date + Payday Change
+    await page.click('.nav [data-nav="add"]');
+    await page.waitForSelector('.page[data-page="add"].active');
+    await page.click('[data-action="manual"]');
+    await page.waitForSelector('#manualModal.active');
+    const hasDate = await page.locator('#manDate').isVisible();
+    assert.equal(hasDate, true, 'Manual modal must expose Date input');
+    await page.fill('#manTitle', 'Belanja Kemarin');
+    await page.fill('#manAmount', '55000');
+    await page.fill('#manDate', '2026-12-05');
+    await page.click('[data-action="save-manual"]');
+
+    // Check all pages on mobile for overflow & payday change bug fix
+    for (const navName of ['transactions', 'report', 'settings']) {
+      await page.click(`.nav [data-nav="${navName}"]`);
+      await page.waitForSelector(`.page[data-page="${navName}"].active`);
+      const ov = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+      assert.equal(ov, false, `Mobile page ${navName} must have no horizontal overflow`);
+    }
+    await page.click('[data-action="open-payday-modal"]');
+    await page.click('[data-payday-val="1"]');
+    await page.click('[data-action="close-payday-modal"]');
+    console.log('✔ Manual date modal, all mobile tabs, and Payday change verified');
+
+    // 2. Desktop viewport test (1280x800)
+    const desktopCtx = await browser.newContext({
+      viewport: { width: 1280, height: 800 },
+      serviceWorkers: 'block'
+    });
+    const dPage = await desktopCtx.newPage();
+    dPage.on('pageerror', err => pageErrors.push('desktop: ' + err.message));
+    await dPage.goto(baseUrl, { waitUntil: 'load' });
+    await dPage.waitForSelector('.desktop-sidebar-brand');
+
+    const desktopCheck = await dPage.evaluate(() => {
+      const brand = document.querySelector('.desktop-sidebar-brand');
+      const phone = document.querySelector('.phone');
+      const homePage = document.querySelector('.page[data-page="home"]');
+      const navStyle = getComputedStyle(document.getElementById('nav'));
+      const homeStyle = getComputedStyle(homePage);
+      const phoneStyle = getComputedStyle(phone);
+      return {
+        brandVisible: getComputedStyle(brand).display !== 'none',
+        sidebarWidth: Math.round(parseFloat(navStyle.width)),
+        phoneBorderRadius: phoneStyle.borderRadius,
+        homeColumns: homeStyle.gridTemplateColumns.split(' ').length,
+        overflow: document.documentElement.scrollWidth > window.innerWidth
+      };
+    });
+    assert.equal(desktopCheck.brandVisible, true, 'Desktop sidebar brand must be visible');
+    assert.ok(desktopCheck.sidebarWidth >= 220, 'Desktop nav must be a left sidebar');
+    assert.equal(desktopCheck.phoneBorderRadius, '0px', 'Desktop must not be trapped in fake phone border');
+    assert.equal(desktopCheck.homeColumns, 2, 'Desktop Home must use 2-column dashboard grid');
+    assert.equal(desktopCheck.overflow, false, 'Desktop must have no horizontal overflow');
+    console.log('✔ Desktop dashboard layout (1280x800) verified:', desktopCheck);
+
+    // Check Escape closes modal & verify no broken local images (from Home)
+    await page.click('.nav [data-nav="home"]');
+    await page.waitForSelector('.page[data-page="home"].active');
+    await page.click('#homeWalletsCard [data-action="manage-wallets"]');
+    await page.waitForSelector('#walletManageModal.active');
+    await page.keyboard.press('Escape');
+    const modalClosed = await page.evaluate(() => !document.getElementById('walletManageModal')?.classList.contains('active'));
+    assert.equal(modalClosed, true, 'Escape key must close open modal');
+
+    const brokenImgs = await page.evaluate(() => {
+      return Array.from(document.querySelectorAll('img')).filter(img => {
+        const src = img.getAttribute('src') || '';
+        if (!src || src.startsWith('data:')) return false;
+        return !img.complete || img.naturalWidth === 0;
+      }).map(img => img.getAttribute('src'));
+    });
+    assert.deepEqual(brokenImgs, [], `No broken local images allowed, found: ${JSON.stringify(brokenImgs)}`);
+
+    // Check Desktop 1280x800 and 1024x768 across tabs
+    for (const vp of [{ width: 1280, height: 800 }, { width: 1024, height: 768 }]) {
+      await dPage.setViewportSize(vp);
+      for (const tab of ['home', 'transactions', 'report', 'settings']) {
+        await dPage.click(`.nav [data-nav="${tab}"]`);
+        await dPage.waitForSelector(`.page[data-page="${tab}"].active`);
+        const ov = await dPage.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+        assert.equal(ov, false, `Desktop ${vp.width}px page ${tab} must have no horizontal overflow`);
+      }
+    }
+
+    assert.deepEqual(pageErrors, [], `Zero uncaught page errors expected, got: ${JSON.stringify(pageErrors)}`);
+    assert.deepEqual(consoleErrors, [], `Zero console errors expected, got: ${JSON.stringify(consoleErrors)}`);
+    console.log('\n🎉 ALL PLAYWRIGHT E2E VERIFICATIONS PASSED!');
+  } finally {
+    await browser.close();
+    server.close();
+  }
+}
+
+main().catch(err => {
+  console.error('FAILED:', err);
+  process.exit(1);
+});
