@@ -394,20 +394,21 @@ async function runScreeningForAccount(accountId, { trigger = 'manual', scope = '
   const compactItems = candidates.map((c, idx) => {
     const cleanRaw = String(c.payload.rawInput || '').replace(/^(?:suara|foto):\s*/i, '').trim();
     const detail = [cleanRaw, c.payload.note].filter(s => s && s.toLowerCase() !== String(c.payload.title || '').toLowerCase()).join(' · ').slice(0, 100);
+    const isExpLainnya = c.payload.type !== 'income' && String(c.payload.category || 'Lainnya') === 'Lainnya';
     const obj = {
       i: idx,
       t: String(c.payload.title || '').slice(0, 80),
       a: Number(c.payload.amount) || 0,
       k: c.payload.type === 'income' ? 'i' : 'e',
-      c: cats.findIndex(x => x.toLowerCase() === String(c.payload.category || '').toLowerCase()),
+      c: isExpLainnya ? -1 : cats.findIndex(x => x.toLowerCase() === String(c.payload.category || '').toLowerCase()),
       p: c.payload.pocketId === 'bebas' ? -1 : pockets.findIndex(p => p.id === c.payload.pocketId)
     };
     if (detail) obj.d = detail;
     return obj;
   });
   const sysPrompt = pocketIdxStr
-    ? `Audit typo, kategori, & pos transaksi ID. Lihat isi aktual dari judul(t), detail(d), dan nominal(a). Utamakan isi barang jika minimarket(beras/gula/minyak->Dapur;kopi/permen/snack->Jajan;sabun/tisu->Rumah). JANGAN pernah pakai kategori 'Lainnya' untuk pengeluaran; pilih kategori aktual terdekat. Hanya kembalikan item yg perlu diperbaiki di JSON {"u":[{"i":idx_item,"n":"judul rapi tanpa nominal","c":idx_kat,"p":idx_pos}]}.\nJika p=-1 artinya Uang Bebas. Jika sudah benar jangan masukkan.\nc:${catIdxStr}\np:${pocketIdxStr}`
-    : `Audit typo & kategori transaksi ID. Lihat isi aktual dari judul(t), detail(d), dan nominal(a). JANGAN pernah pakai kategori 'Lainnya' untuk pengeluaran. Hanya kembalikan item yang perlu diperbaiki di array JSON {"u":[{"i":idx_item,"n":"judul rapi tanpa nominal","c":idx_kat}]}.\nJika sudah benar jangan masukkan.\nc:${catIdxStr}`;
+    ? `Audit typo, kategori, & pos transaksi ID. Lihat isi aktual dari judul(t), detail(d), dan nominal(a). Utamakan isi barang jika minimarket(beras/gula/minyak->Dapur;kopi/permen/snack->Jajan;sabun/tisu->Rumah). Semua pengeluaran dg c:-1 (Lainnya) WAJIB dikategorikan ulang; JANGAN pernah pakai 'Lainnya' untuk pengeluaran. Hanya kembalikan item yg perlu diperbaiki di JSON {"u":[{"i":idx_item,"n":"judul rapi tanpa nominal","c":idx_kat,"p":idx_pos}]}.\nJika p=-1 artinya Uang Bebas.\nc:${catIdxStr}\np:${pocketIdxStr}`
+    : `Audit typo & kategori transaksi ID. Lihat isi aktual dari judul(t), detail(d), dan nominal(a). Semua pengeluaran dg c:-1 (Lainnya) WAJIB dikategorikan ulang; JANGAN pernah pakai 'Lainnya' untuk pengeluaran. Hanya kembalikan item yang perlu diperbaiki di array JSON {"u":[{"i":idx_item,"n":"judul rapi tanpa nominal","c":idx_kat}]}.\nc:${catIdxStr}`;
   const aiResult = await callUpstreamAi({
     messages: [
       { role: 'system', content: sysPrompt },
@@ -463,6 +464,7 @@ async function runScreeningForAccount(accountId, { trigger = 'manual', scope = '
           nextPayload.aiPreviousCategory = item.payload.category;
           nextPayload.title = nextTitle;
           nextPayload.category = nextCat;
+          if (nextCat !== item.payload.category) nextPayload.icon = pickCategoryIcon(nextCat, item.payload.type);
           if (next.pocketId !== undefined && item.payload.type !== 'income') nextPayload.pocketId = nextPocketId;
           nextPayload.updatedAt = nowIso;
           changed = true;

@@ -175,6 +175,18 @@ vm.runInContext(`
   assert.strictEqual(txStore[1].category, 'Belanja & Pakaian');
   assert.strictEqual(txStore[2].category, 'Lainnya', 'manualEdited transaction must never be overwritten by batch AI');
 
+  // 5b. Deleted legacy short categories map to canonical active Indonesian categories instead of Lainnya
+  const deletedLegacy = new Set(['Makan', 'Jajan', 'Transport', 'Belanja', 'Rumah', 'Tagihan', 'Akademik', 'Digital', 'Investasi']);
+  const origIsCatDeleted = sandbox.isCatDeleted;
+  sandbox.isCatDeleted = c => deletedLegacy.has(c);
+  assert.strictEqual(sandbox.activeCategory('Jajan', 'expense'), 'Jajan & Nongkrong');
+  assert.strictEqual(sandbox.activeCategory('Transport', 'expense'), 'Transportasi');
+  const activeOnlyCats = cats.filter(c => !deletedLegacy.has(c));
+  assert.strictEqual(sandbox.smartInferCat('resto keluarga 120rb', 'expense', activeOnlyCats, []), 'Makan & Minum');
+  assert.strictEqual(sandbox.smartInferCat('langganan chatgpt 300rb', 'expense', activeOnlyCats, []), 'Tagihan & Utilitas');
+  assert.strictEqual(sandbox.smartInferCat('bayar kuliah 2jt', 'expense', activeOnlyCats, []), 'Anak & Pendidikan');
+  sandbox.isCatDeleted = origIsCatDeleted;
+
   // 6. Server webhook ingest AI revision
   let serverAiCalls = 0;
   const serverSandbox = {
