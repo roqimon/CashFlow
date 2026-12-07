@@ -69,9 +69,9 @@ console.log('✔ Gemini prompt structure verified for Pockets and ST classificat
 
 console.log('\nAll Task 1 & 2 tests passed successfully!');
 
-// Test 5: Destination Chips in Beranda & Focus Mode
-console.log('--- Test 5: Destination Chips in Beranda & Focus Mode ---');
-assert.ok(html.includes('id="homeDestinationChips"'), 'homeDestinationChips container must exist in home page');
+// Test 5: Destination Chips removed from Home & kept in Focus Mode
+console.log('--- Test 5: Destination Chips removed from Beranda & kept in Focus Mode ---');
+assert.ok(!html.includes('id="homeDestinationChips"'), 'homeDestinationChips container must be removed from home page');
 assert.ok(html.includes('id="focusDestinationChips"'), 'focusDestinationChips container must exist in focus page');
 assert.ok(html.includes('activeInputDestination'), 'activeInputDestination state variable must exist');
 assert.ok(html.includes('function renderDestinationChips('), 'renderDestinationChips function must exist');

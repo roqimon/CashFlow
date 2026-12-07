@@ -71,23 +71,25 @@ async function main() {
     const headerCheck = await page.evaluate(() => {
       const accBtn = document.getElementById('accountOpenBtn');
       const setBtn = document.querySelector('.home-settings-btn');
+      const aiBtn = document.getElementById('homeAiScreenBtn');
       const navSet = document.querySelector('.nav [data-nav="settings"] .nav-label')?.textContent?.trim();
-      const accRect = accBtn?.getBoundingClientRect();
-      const setRect = setBtn?.getBoundingClientRect();
+      const aiRect = aiBtn?.getBoundingClientRect();
       const walletSumText = document.getElementById('homeWalletsTotalLabel')?.textContent || '';
       const walletAmounts = Array.from(document.querySelectorAll('#homeWalletStrip .home-wallet-pill strong')).map(el => el.textContent.trim());
       return {
-        accVisible: !!accRect && accRect.width > 0 && accRect.height > 0,
-        setWidth: setRect?.width || 0,
-        setHeight: setRect?.height || 0,
+        accExists: !!accBtn,
+        setExists: !!setBtn,
+        aiWidth: aiRect?.width || 0,
+        aiHeight: aiRect?.height || 0,
         navSettingLabel: navSet,
         overflow: document.documentElement.scrollWidth > window.innerWidth,
         walletSumText,
         walletAmounts
       };
     });
-    assert.equal(headerCheck.accVisible, true, 'Account sync button must be visible on Home');
-    assert.ok(headerCheck.setWidth >= 44 && headerCheck.setHeight >= 44, `Settings button must be >=44x44, got ${headerCheck.setWidth}x${headerCheck.setHeight}`);
+    assert.equal(headerCheck.accExists, false, 'Account sync button must be removed from Home topbar');
+    assert.equal(headerCheck.setExists, false, 'Settings button must be removed from Home topbar');
+    assert.ok(headerCheck.aiWidth >= 44 && headerCheck.aiHeight >= 44, `Home AI Revise button must be >=44x44, got ${headerCheck.aiWidth}x${headerCheck.aiHeight}`);
     assert.equal(headerCheck.navSettingLabel, 'Setting', 'Bottom nav Setting label must not morph to Pintasan');
     assert.equal(headerCheck.overflow, false, 'Mobile Home must have no horizontal overflow');
     assert.equal(headerCheck.walletAmounts.some(a => a.startsWith('-')), false, `Initial sample wallet balances must be non-negative: ${JSON.stringify(headerCheck.walletAmounts)}`);
@@ -289,21 +291,15 @@ async function main() {
     });
     assert.deepEqual(brokenImgs, [], `No broken local images allowed, found: ${JSON.stringify(brokenImgs)}`);
 
-    // Regression 1 & 2: Multi-select visual distinction, exit toggle, bulk delete, and empty quick shortcuts hidden on Home
-    // Initially after aruskas_cleared=1 there are 0 shortcuts -> Home quick templates must be hidden
+    // Regression 1 & 2: Multi-select visual distinction, exit toggle, bulk delete, and recommendation/destination chips removed from Home
     await page.click('.nav [data-nav="home"]');
     await page.waitForSelector('.page[data-page="home"].active');
-    const initialEmptyHomeSc = await page.evaluate(() => {
-      const wrap = document.getElementById('homeQuickTemplates');
-      return {
-        hiddenProp: wrap?.hidden,
-        display: wrap ? getComputedStyle(wrap).display : '',
-        chipCount: wrap ? wrap.querySelectorAll('.quick-template-chip').length : -1
-      };
-    });
-    assert.equal(initialEmptyHomeSc.hiddenProp, true, '#homeQuickTemplates must be hidden when no shortcuts exist in Settings');
-    assert.equal(initialEmptyHomeSc.display, 'none', '#homeQuickTemplates computed display must be none when hidden');
-    assert.equal(initialEmptyHomeSc.chipCount, 0, '#homeQuickTemplates must have 0 chips when no shortcuts exist');
+    const initialHomeChips = await page.evaluate(() => ({
+      quickTemplates: !!document.getElementById('homeQuickTemplates'),
+      destinationChips: !!document.getElementById('homeDestinationChips')
+    }));
+    assert.equal(initialHomeChips.quickTemplates, false, '#homeQuickTemplates must be removed from Home');
+    assert.equal(initialHomeChips.destinationChips, false, '#homeDestinationChips must be removed from Home');
 
     await page.click('.nav [data-nav="settings"]');
     await page.waitForSelector('.page[data-page="settings"].active');
@@ -364,22 +360,16 @@ async function main() {
     await page.click('#confirmOk');
     await page.waitForFunction(() => document.querySelectorAll('#shortcutList .shortcut-manage-item').length === 0);
 
-    // Navigate Home and verify quick shortcut strip is completely removed/hidden when no shortcuts exist
+    // Navigate Home and verify quick shortcut & destination chips remain absent even when shortcuts exist
     await page.click('.nav [data-nav="home"]');
     await page.waitForSelector('.page[data-page="home"].active');
-    const homeScState = await page.evaluate(() => {
-      const wrap = document.getElementById('homeQuickTemplates');
-      return {
-        exists: !!wrap,
-        hiddenProp: wrap?.hidden,
-        display: wrap ? getComputedStyle(wrap).display : '',
-        chipCount: wrap ? wrap.querySelectorAll('.quick-template-chip').length : -1
-      };
-    });
-    assert.equal(homeScState.hiddenProp, true, '#homeQuickTemplates must be hidden when no shortcuts exist');
-    assert.equal(homeScState.display, 'none', '#homeQuickTemplates computed display must be none when hidden');
-    assert.equal(homeScState.chipCount, 0, '#homeQuickTemplates must render 0 chips when no shortcuts exist');
-    console.log('✔ Empty Home shortcuts hidden cleanly & Pintasan multi-select verified');
+    const homeScState = await page.evaluate(() => ({
+      quickTemplates: !!document.getElementById('homeQuickTemplates'),
+      destinationChips: !!document.getElementById('homeDestinationChips')
+    }));
+    assert.equal(homeScState.quickTemplates, false, '#homeQuickTemplates must remain absent on Home');
+    assert.equal(homeScState.destinationChips, false, '#homeDestinationChips must remain absent on Home');
+    console.log('✔ Home chip recommendations/destination chips absent & Pintasan multi-select verified');
 
     // 2b. Settings -> Pos Anggaran & Kategori multi-select visual diff
     await page.click('.nav [data-nav="settings"]');

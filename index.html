@@ -821,14 +821,14 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
       color: var(--green, #1f8a5b);
     }
   </style>
-  <link rel="stylesheet" href="./warm-ui.css?v=20261207.6" />
+  <link rel="stylesheet" href="./warm-ui.css?v=20261207.7" />
 </head>
 <body>
 <div class="shell">
   <aside class="panel"><h1>Arus Kas<br>Sesederhana Itu.</h1><p>Catat pemasukan dan pengeluaran semudah mengetik. Pintasan membuat input makin cepat.</p><div class="feature"><span>⚡</span><div><strong>Input cepat</strong><small>Catat transaksi secara instan.</small></div></div><div class="feature"><span>◎</span><div><strong>Laporan interaktif</strong><small>Klik kategori untuk melihat transaksi terkait.</small></div></div><div class="feature"><span>🔒</span><div><strong>Offline & sinkron</strong><small>Data tetap di HP saat offline; akun menyinkronkan antarperangkat.</small></div></div></aside>
   <main class="phone">
     <section class="screen">
-      <header class="topbar home-topbar"><button id="backBtn" class="back-btn" type="button">←</button><div class="topbar-title-wrap"><p class="title" id="pageTitle">Beranda</p><span class="subtitle" id="pageSubtitle">Ringkasan dan input cepat</span></div><div class="home-header-side"><button class="home-settings-btn" data-nav="settings" type="button" aria-label="Buka pengaturan" title="Pengaturan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.7 1.7-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.02 1.56V20h-2.4v-.2a1.7 1.7 0 0 0-1.02-1.56 1.7 1.7 0 0 0-1.88.34l-.06.06-1.7-1.7.06-.06A1.7 1.7 0 0 0 8.4 15a1.7 1.7 0 0 0-1.56-1.02H6v-2.4h.84A1.7 1.7 0 0 0 8.4 10a1.7 1.7 0 0 0-.34-1.88L8 8.06l1.7-1.7.06.06a1.7 1.7 0 0 0 1.88.34A1.7 1.7 0 0 0 12.66 5.2V5h2.4v.2a1.7 1.7 0 0 0 1.02 1.56 1.7 1.7 0 0 0 1.88-.34l.06-.06 1.7 1.7-.06.06a1.7 1.7 0 0 0-.34 1.88 1.7 1.7 0 0 0 1.56 1.02h.2v2.4h-.2A1.7 1.7 0 0 0 19.4 15Z"/></svg></button><button class="home-cycle-pill" data-action="open-home-donut-range" type="button" aria-label="Ubah rentang data beranda" title="Ketuk untuk ubah rentang tanggal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M16 3v4M8 3v4M3.5 10h17"/></svg><span id="homePeriod">Memuat siklus...</span><span class="home-cycle-chevron" aria-hidden="true">▾</span></button></div><button id="accountOpenBtn" class="account-trigger" type="button" aria-label="Akun dan sinkronisasi" aria-haspopup="dialog" aria-controls="accountModal" title="Akun dan sinkronisasi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 18.2a4.2 4.2 0 0 1-.4-8.38A6.2 6.2 0 0 1 19 11.5h.3a3.35 3.35 0 0 1 0 6.7H7.5Z"/><path d="M9 14.5h6m-2-2 2 2-2 2"/></svg><span id="accountStatusDot" class="account-trigger-status" aria-hidden="true"></span></button><button class="settings-update-button" id="settingsUpdateButton" data-action="force-update" type="button" aria-label="Perbarui aplikasi versi 10.21" title="Perbarui aplikasi" hidden><span aria-hidden="true">↻</span><span id="appVersionBadge">v10.21</span></button></header>
+      <header class="topbar home-topbar"><button id="backBtn" class="back-btn" type="button">←</button><div class="topbar-title-wrap"><p class="title" id="pageTitle">Beranda</p><span class="subtitle" id="pageSubtitle">Ringkasan dan input cepat</span></div><div class="home-header-side"><button class="home-cycle-pill" data-action="open-home-donut-range" type="button" aria-label="Ubah rentang data beranda" title="Ketuk untuk ubah rentang tanggal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M16 3v4M8 3v4M3.5 10h17"/></svg><span id="homePeriod">Memuat siklus...</span><span class="home-cycle-chevron" aria-hidden="true">▾</span></button><button class="home-ai-revise-btn" id="homeAiScreenBtn" data-action="run-ai-screen" type="button" aria-label="Revisi catatan dengan AI" title="Revisi catatan AI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.85 5.15L19 10l-5.15 1.85L12 17l-1.85-5.15L5 10l5.15-1.85L12 3z"/><path d="M19.2 16.2l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7.7-1.9z"/></svg></button></div><button class="settings-update-button" id="settingsUpdateButton" data-action="force-update" type="button" aria-label="Perbarui aplikasi versi 10.21" title="Perbarui aplikasi" hidden><span aria-hidden="true">↻</span><span id="appVersionBadge">v10.21</span></button></header>
       <div id="updateSuccessBanner" style="display:none;margin-bottom:14px;background:var(--card-glass);color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--green);border-radius:18px;padding:12px 14px;box-shadow:var(--shadow);transition:opacity .35s ease,transform .35s ease"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div style="display:flex;gap:10px;align-items:center"><span style="font-size:20px;line-height:1;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--surface2);color:var(--green)">✨</span><div><strong id="updateSuccessTitle" style="display:block;font-size:13.5px;font-weight:900;color:var(--ink)">Pembaruan v10.21 berhasil</strong><span id="updateSuccessCopy" style="font-size:12px;color:var(--muted)">Tampilan beranda dikembalikan ke susunan sebelumnya.</span></div></div><button type="button" id="closeUpdateBanner" style="border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap">Tutup</button></div></div>
       <section class="page active" data-page="home">
         <section class="card home-onboarding-card" id="homeOnboardingCard" hidden>
@@ -885,9 +885,7 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
             <button class="icon-btn quick-tool" id="scanBtn" type="button" title="Foto struk atau screenshot QRIS" aria-label="Catat dari foto"><img src="./icons/category/camera.svg" alt=""><span>Foto</span></button>
             <button class="primary" data-action="save-quick" type="button"><span aria-hidden="true">＋</span> Simpan</button>
           </div>
-          <div class="quick-template-strip" id="homeQuickTemplates" hidden></div>
           <label class="family-quick-toggle" id="homeFamilyToggleWrap" hidden><input type="checkbox" id="homeFamilyToggle"><span>🏠 Catat ke Kas Bersama</span></label>
-          <div class="destination-chips-wrap" id="homeDestinationChips"></div>
           <div id="quickPreview" class="pratinjau" style="display:none"></div>
         </section>
         <details class="home-spending-details">
@@ -2004,8 +2002,8 @@ document.addEventListener('focusout',e=>{
     },100);
   }
 });
-const APP_VERSION='10.24', APP_RELEASE_NOTE='Perbaikan inisialisasi script dan kestabilan navigasi tombol.';
-const KEY_TX='aruskas_transactions_v4_st', KEY_SC='aruskas_shortcuts_v3_fixed', KEY_CATMEM='aruskas_catmem_v1', KEY_TITLEMEM='aruskas_titlemem_v1', KEY_THEME='aruskas_theme_mode_v1', KEY_CATDEL='aruskas_deleted_categories_v1', KEY_CATREC='aruskas_category_records_v1', KEY_GEMINI_API='aruskas_gemini_api_key', KEY_POCKETS='aruskas_budget_pockets_v1', KEY_POCKET_TRANSFERS='aruskas_budget_transfers_v1', KEY_FREE_BALANCE_ADJUSTMENTS='aruskas_free_balance_adjustments_v1', KEY_SAVINGS='aruskas_savings_goals_v1', KEY_SHARE_WA='aruskas_share_wa_prefs_v1', KEY_ADD_ACTION='aruskas_add_action_v1', KEY_POCKET_ORDER='aruskas_pocket_order_v1', KEY_FREE_CUSTOM_CONFIG='aruskas_free_custom_config_v1', KEY_HOME_TX_LIMIT='aruskas_home_tx_limit_v1', KEY_HOME_DONUT_RANGE='aruskas_home_donut_range_v1';
+const APP_VERSION='10.25', APP_RELEASE_NOTE='Beranda lebih ringkas tanpa chip rekomendasi, notif suara otomatis hilang, dan klasifikasi pintar berbasis isi + AI.';
+const KEY_TX='aruskas_transactions_v4_st', KEY_SC='aruskas_shortcuts_v3_fixed', KEY_CATMEM='aruskas_catmem_v1', KEY_POCKETMEM='aruskas_pocketmem_v1', KEY_TITLEMEM='aruskas_titlemem_v1', KEY_THEME='aruskas_theme_mode_v1', KEY_CATDEL='aruskas_deleted_categories_v1', KEY_CATREC='aruskas_category_records_v1', KEY_GEMINI_API='aruskas_gemini_api_key', KEY_POCKETS='aruskas_budget_pockets_v1', KEY_POCKET_TRANSFERS='aruskas_budget_transfers_v1', KEY_FREE_BALANCE_ADJUSTMENTS='aruskas_free_balance_adjustments_v1', KEY_SAVINGS='aruskas_savings_goals_v1', KEY_SHARE_WA='aruskas_share_wa_prefs_v1', KEY_ADD_ACTION='aruskas_add_action_v1', KEY_POCKET_ORDER='aruskas_pocket_order_v1', KEY_FREE_CUSTOM_CONFIG='aruskas_free_custom_config_v1', KEY_HOME_TX_LIMIT='aruskas_home_tx_limit_v1', KEY_HOME_DONUT_RANGE='aruskas_home_donut_range_v1';
 const savingsCore=window.AruskasSavings;
 let savingsFilter='active', selectedSavingsGoalId='', editingSavingsGoalId='', editingSavingsGoalReturn='';
 let savingsCalendarCursor=new Date(new Date().getFullYear(),new Date().getMonth(),1);
@@ -2267,21 +2265,66 @@ function getOrCreateSTPocket(label){
   return getPockets().find(p=>p.id===pocket.id)||pocket;
 }
 function inferPocket(category,title,pockets){
-  const pList=pockets&&pockets.length?pockets:getPockets();
+  const pList=pockets&&pockets.length?pockets:(typeof getPockets==='function'?getPockets():[]);
   if(!pList||!pList.length)return null;
+  const activePersonal=pList.filter(p=>{
+    if(!p||p.id==='bebas')return false;
+    const isActive=typeof isPocketActive==='function'?isPocketActive(p):p.isActive!==false;
+    if(!isActive)return false;
+    const name=String(p.name||'').toLowerCase();
+    const isST=typeof isDedicatedSTPocket==='function'?isDedicatedSTPocket(p):/(?:^|\s)st\b|surat\s*tugas|\bdinas\b/.test(name);
+    return !isST;
+  });
+  if(!activePersonal.length)return null;
   const tCat=String(category||'').toLowerCase().trim();
   const tTitle=String(title||'').toLowerCase().trim();
-  for(const p of pList){
-    if((typeof isPocketActive==='function'?isPocketActive(p):p?.isActive!==false)||p?.id==='bebas'){
-    }else continue;
-    if(p?.id==='bebas')continue;
-    const name=String(p.name||'').toLowerCase();
-    const isSTPocket=name.includes('st')||name.includes('dinas')||name.includes('tugas');
-    if(isSTPocket)continue;
-    const cats=(p.categories||[]).map(c=>String(c).toLowerCase().trim());
-    if(cats.some(c=>tCat.includes(c)||tTitle.includes(c)))return p.id;
+  const storeNoise=new Set(['indomaret','alfamart','alfamidi','lawson','familymart','superindo','hypermart','transmart','lotmart','yomart','minimarket','supermarket','swalayan']);
+  const titleWords=tTitle.split(/\s+/).filter(w=>w.length>1&&!/^\d+$/.test(w)&&!storeNoise.has(w));
+  if(typeof getPocketMem==='function'){
+    const pMem=getPocketMem();
+    const fullKey=tTitle;
+    if(fullKey&&pMem[fullKey]){
+      const found=activePersonal.find(p=>p.id===pMem[fullKey]);
+      if(found)return found.id;
+    }
+    for(const w of titleWords){
+      if(pMem[w]){
+        const found=activePersonal.find(p=>p.id===pMem[w]);
+        if(found)return found.id;
+      }
+    }
   }
-  return null;
+  let bestId=null, bestScore=0;
+  for(const p of activePersonal){
+    let score=0;
+    const pName=String(p.name||'').toLowerCase().trim();
+    const pShort=String(p.shortName||'').toLowerCase().trim();
+    const cats=(p.categories||[]).map(c=>String(c||'').toLowerCase().trim()).filter(Boolean);
+    if(tCat){
+      if(cats.includes(tCat))score+=100;
+      else if(pName===tCat||(pShort&&pShort===tCat))score+=80;
+      else if(cats.some(c=>tCat.includes(c)||c.includes(tCat)))score+=50;
+    }
+    if(tTitle){
+      for(const c of cats){
+        if(tTitle===c)score+=60;
+        else if(c.includes(' ')&&tTitle.includes(c))score+=45;
+        else if(titleWords.includes(c))score+=35;
+        else if(c.length>=4&&tTitle.includes(c))score+=20;
+      }
+      if(pShort&&pShort.length>=2&&titleWords.includes(pShort))score+=30;
+      if(pName&&titleWords.some(w=>w.length>=3&&pName.includes(w)))score+=15;
+    }
+    if(score===0&&tCat){
+      const pMeta=`${pName} ${pShort} ${cats.join(' ')}`;
+      if((tCat.includes('jajan')||tCat.includes('makan'))&&/\b(jajan|kopi|snack|nongkrong|makan|kuliner)\b/i.test(pMeta))score+=25;
+      else if(tCat.includes('transport')&&/\b(bensin|bbm|transport|kendaraan|ojol|spbu)\b/i.test(pMeta))score+=25;
+      else if(tCat.includes('dapur')&&/\b(dapur|sembako|bahan|masak|pasar)\b/i.test(pMeta))score+=25;
+      else if((tCat.includes('tagihan')||tCat.includes('rumah'))&&/\b(tagihan|utilitas|rumah|listrik|cicilan)\b/i.test(pMeta))score+=25;
+    }
+    if(score>bestScore){bestScore=score;bestId=p.id;}
+  }
+  return bestScore>0?bestId:null;
 }
 function defaultTransactionPocket(item,pockets=getPockets()){
   if(!item)return 'bebas';
@@ -2570,7 +2613,9 @@ function quickMoveTxPocket(tid,newPocketId){
   if(i<0)return;
   arr[i].pocketId=newPocketId||null;
   if(newPocketId==='bebas')arr[i].source='personal';
+  arr[i].manualEdited=true;
   arr[i].updatedAt=new Date().toISOString();
+  if(newPocketId&&newPocketId!=='bebas')learnPocket(arr[i].rawInput||arr[i].title,newPocketId);
   saveTX(arr);
   render();
   openTx(tid,false);
@@ -2614,9 +2659,13 @@ function findCatRecordByCode(code){const n=norm(code);return n?getCatRecords().f
 function upsertCatRecord(data={}){const name=String(data.name||'').trim();if(!name)return null;const old=String(data.oldName||data.name||'').trim();const arr=getCatRecords().filter(c=>norm(c.name)!==norm(old)&&norm(c.name)!==norm(name));const existing=findCatRecord(old)||findCatRecord(name)||{};const rec=catRecord({...existing,...data,name,icon:String(data.icon||existing.icon||icon(name,data.type||existing.type||'expense')||'•').trim(),type:data.type||existing.type||'expense'});arr.unshift(rec);saveCatRecords(arr);return rec}
 function removeCatRecord(name){const n=norm(name);saveCatRecords(getCatRecords().filter(c=>norm(c.name)!==n))}
 const INDONESIAN_STOPWORDS=new Set(['pribadi','belanja','berbelanja','beli','membeli','pembelian','bayar','membayar','pembayaran','isi','ngisi','isi ulang','topup','top up','tarik','ambil','tf','transfer','kirim','pesan','order','ongkos','biaya','uang','sewa','ganti','buat','pakai','sama','hari','ini','tadi','kemarin','besok','cash','tunai','qris','untuk','ke','di','dari','pada','dan','dengan','yg','yang','nominal','harga','sebesar','rp','rupiah','st','toko','warung','abang','mas','mbak','nya','aja','saja']);
-function getCatMem(){try{return JSON.parse(localStorage.getItem(KEY_CATMEM)||'{}')}catch{return{}}} function saveCatMem(keyword,category){const k=keyword.toLowerCase().trim();if(INDONESIAN_STOPWORDS.has(k))return;const mem=getCatMem();mem[k]=category;localStorage.setItem(KEY_CATMEM,JSON.stringify(mem))}
+const GENERIC_MERCHANT_WORDS=new Set(['indomaret','alfamart','alfamidi','lawson','familymart','circle','superindo','hypermart','lotte','transmart','hero','yomart','minimarket','supermarket','swalayan','mart']);
+function getCatMem(){try{return JSON.parse(localStorage.getItem(KEY_CATMEM)||'{}')}catch{return{}}} function saveCatMem(keyword,category){const k=keyword.toLowerCase().trim();if(INDONESIAN_STOPWORDS.has(k)||(typeof GENERIC_MERCHANT_WORDS!=='undefined'&&GENERIC_MERCHANT_WORDS.has(k)))return;const mem=getCatMem();mem[k]=category;localStorage.setItem(KEY_CATMEM,JSON.stringify(mem))}
+function getPocketMem(){try{return JSON.parse(localStorage.getItem(KEY_POCKETMEM)||'{}')}catch{return{}}}
+function savePocketMem(keyword,pocketId){const k=String(keyword||'').toLowerCase().trim();if(!k||INDONESIAN_STOPWORDS.has(k)||(typeof GENERIC_MERCHANT_WORDS!=='undefined'&&GENERIC_MERCHANT_WORDS.has(k)))return;const mem=getPocketMem();if(!pocketId||pocketId==='bebas'){delete mem[k]}else{mem[k]=pocketId}localStorage.setItem(KEY_POCKETMEM,JSON.stringify(mem));window.AccountSync?.markDirty?.(KEY_POCKETMEM)}
+function learnPocket(rawInput,pocketId){if(!rawInput)return;const clean=String(rawInput).toLowerCase().trim().replace(/^st\s+/,'');const words=clean.split(/\s+/).filter(w=>w.length>1&&!/^\d+$/.test(w)&&!['rb','ribu','jt','juta','k','m'].includes(w)&&!INDONESIAN_STOPWORDS.has(w)&&!(typeof GENERIC_MERCHANT_WORDS!=='undefined'&&GENERIC_MERCHANT_WORDS.has(w)));words.forEach(w=>savePocketMem(w,pocketId))}
 function getTitleMem(){try{return JSON.parse(localStorage.getItem(KEY_TITLEMEM)||'{}')}catch{return{}}} function saveTitleMem(keyword,title){const k=keyword.toLowerCase().trim();if(INDONESIAN_STOPWORDS.has(k))return;const mem=getTitleMem();mem[k]=title;localStorage.setItem(KEY_TITLEMEM,JSON.stringify(mem))}
-function learnCategory(rawInput,category){if(!category||category==="Lainnya")return;const clean=rawInput.toLowerCase().trim().replace(/^st\s+/,'');const words=clean.split(/\s+/).filter(w=>w.length>1&&!/^\d+$/.test(w)&&!['rb','ribu','jt','juta','k','m'].includes(w)&&!INDONESIAN_STOPWORDS.has(w));words.forEach(w=>saveCatMem(w,category));FUZZY_CACHE=null;}
+function learnCategory(rawInput,category){if(!category||category==="Lainnya")return;const clean=rawInput.toLowerCase().trim().replace(/^st\s+/,'');const words=clean.split(/\s+/).filter(w=>w.length>1&&!/^\d+$/.test(w)&&!['rb','ribu','jt','juta','k','m'].includes(w)&&!INDONESIAN_STOPWORDS.has(w)&&!(typeof GENERIC_MERCHANT_WORDS!=='undefined'&&GENERIC_MERCHANT_WORDS.has(w)));words.forEach(w=>saveCatMem(w,category));FUZZY_CACHE=null;}
 function learnTitle(rawInput,title){const clean=rawInput.toLowerCase().trim().replace(/^st\s+/,'');const words=clean.split(/\s+/).filter(w=>w.length>1&&!/^\d+$/.test(w)&&!INDONESIAN_STOPWORDS.has(w));words.forEach(w=>saveTitleMem(w,title))}
 function suggestCategory(input){const mem=getCatMem();const words=input.toLowerCase().trim().split(/\s+/).filter(w=>w.length>1&&!/^\d+$/.test(w));const suggestions=[];const seen=new Set();words.forEach(w=>{if(mem[w]&&!seen.has(mem[w])){seen.add(mem[w]);suggestions.push({keyword:w,category:mem[w]})}});return suggestions}
 function extractAmountMatches(text){
@@ -2632,7 +2681,7 @@ function extractAmountMatches(text){
 }
 function parseAmount(x){let raw=String(x||'').toLowerCase().replace(/rp|idr/g,'').replace(/\s+/g,'');const sm=raw.match(/(juta|jt|m|ribu|rb|k)$/);const suf=sm?sm[1]:'';let nt=suf?raw.slice(0,-suf.length):raw;let v;if(nt.includes(','))v=parseFloat(nt.replace(/\./g,'').replace(',','.'));else if(/^\d{1,3}(\.\d{3})+$/.test(nt))v=parseInt(nt.replace(/\./g,''),10);else if(nt.includes('.'))v=parseFloat(nt);else v=parseInt(nt,10);if(!isFinite(v)||v<=0)return null;if(['juta','jt','m'].includes(suf))return Math.round(v*1e6);if(['ribu','rb','k'].includes(suf))return Math.round(v*1e3);return v<1000?Math.round(v*1000):Math.round(v)}
 const INCOME_RULES=[['Gaji',['gaji','salary','upah','pendapatan','payroll','uang bulanan']],['Usaha & Jualan',['jualan','laku','closing','dagang','omzet','omset','toko','penjualan','hasil usaha','komisi jualan']],['Bonus',['bonus','thr','hadiah','reward','pesangon','dividen','cashback']],['Pemasukan',['masuk','transfer','income','pemasukan','terima','kiriman','uang saku','saku','kembalian','reimburse','piutang dibayar']]];
-const EXPENSE_RULES=[["Dapur & Bahan Makanan",["sayur","sayuran","sayur mayur","sayur asem","sayur sop","sayur lodeh","sayur bening","belanja sayur","beli sayur","sayur pasar","beras","minyak","minyak goreng","sembako","daging","sapi","kambing","ayam mentah","ayam potong","ayam fillet","fillet","ikan","ikan asin","tongkol","gurame","nila","lele","bandeng","kakap","tuna","udang","cumi","kepiting","seafood","telur","telur ayam","telor","bawang","bamer","baput","bawang merah","bawang putih","cabe","cabai","cabe rawit","cabe merah","cabe keriting","rawit","tomat","kentang","wortel","buncis","kangkung","bayam","sawi","kol","kubis","tauge","terong","labu","labu siam","timun","daun bawang","seledri","kemangi","lengkuas","jahe","kunyit","serai","sereh","daun salam","daun jeruk","jeruk nipis","bumbu","racik","royco","masako","ladaku","sasa","ajinomoto","ketumbar","merica","garam","gula","gula pasir","gula merah","kecap","kecap bango","kecap manis","saus","saos","sambal","terasi","santan","kara","santan kara","tahu","tempe","oncom","tempe tahu","tahu tempe","bakso mentah","sosis mentah","mie telur","bihun mentah","tepung","terigu","tepung beras","maizena","tapioka","buah","apel","pisang","jeruk","mangga","semangka","melon","pepaya","alpukat","anggur","nanas","gas","elpiji","lpg","gas 3kg","gas 12kg","bright gas","galon","aqua galon","le minerale galon","isi ulang","air galon","air minum isi ulang","belanja pasar","pasar","pasar tradisional","tukang sayur","warung sayur"]],["Makan & Minum",["bubur","buryam","bubur ayam","nasi","makan","makan siang","makan malam","makan pagi","sarapan","lunch","dinner","breakfast","nasi padang","padang","sederhana","warteg","nasi rames","nasi campur","nasi uduk","nasi kuning","nasi liwet","nasi goreng","nasgor","nasi bakar","nasi kucing","nasi kebuli","mie ayam","bakmi","yamin","kwetiau","bihun goreng","mie goreng","mie rebus","indomie","mie dokdok","mie dogdog","mie aceh","bakso","soto","soto ayam","soto betawi","soto lamongan","soto madura","soto daging","coto","coto makassar","rawon","sop buntut","sop iga","iga bakar","ayam goreng","ayam bakar","ayam geprek","geprek","ayam penyet","penyet","ayam katsu","ayam teriyaki","bebek","bebek goreng","bebek bakar","pecel lele","lele goreng","sate","sate ayam","sate kambing","sate padang","sate taichan","taichan","rendang","gulai","opor","kari","balado","empal","dendeng","gofood","grabfood","shopeefood","mcd","mcdonalds","kfc","hokben","solaria","richeese","burger king","a&w","pizza hut","dominos","dcrepes","siomay","batagor","pempek","tekwan","rujak","gado gado","karedok","ketoprak","lotek","pecel"]],["Jajan & Nongkrong",["jajan","snack","cemilan","camilan","ngemil","kopi","coffee","kopi susu","kopsus","kenangan","janji jiwa","fore","kopi kenangan","starbucks","point coffee","tomoro","kafe","cafe","warkop","latte","americano","cappuccino","espresso","kopi hitam","teh","es teh","esteh","teh poci","teh botol","teh tarik","boba","chatime","xingfutang","haus","esteh indonesia","roti","rotiboy","roti o","holland bakery","sari roti","donut","donat","jco","dunkin","es krim","ice cream","mixue","mcd sundae","gelato","yogurt","martabak","martabak manis","terang bulan","martabak telur","gorengan","bakwan","tahu isi","pisang goreng","cireng","cilok","cimol","seblak","lumpia","risol","risoles","pastel","kue","cake","brownies","croissant","waffle","pancake","toast","pudding","cendol","es buah","es teler","es campur","es doger","kelapa muda"]],["Kebutuhan Rumah",["sabun","sabun mandi","sabun cuci","lifebuoy","dettol","lux","biore","shampoo","sampo","pantene","clear","sunsilk","head & shoulders","odol","pasta gigi","pepsodent","ciptadent","sikat gigi","sabun cuci tangan","deterjen","detergent","rinso","daia","so klin","soklin","attack","pewangi","softener","molto","downy","sunlight","mama lemon","sabun cuci piring","pembersih lantai","wipol","sos","super pell","prostex","harpic","karbol","tisu","tissue","paseo","nice","tisu basah","cotton bud","kapas","obat nyamuk","baygon","hit","vape","force magic","sampah","plastik sampah","kantong sampah","kresek","sapu","pel","sikat","kemoceng","ember","gayung","bohlam","lampu","baterai","batre","steker","kabel colokan","lem","laundry","cuci kiloan","setrika","indomaret","alfamart","superindo","hypermart","lotte mart","transmart","hero","yomart"]],["Tagihan & Utilitas",["listrik","token","token listrik","token pln","tagihan listrik","pln","pascabayar","air","pdam","tagihan air","air bersih","aetra","palyja","wifi","internet","indihome","biznet","firstmedia","myrepublic","oxygen","cbn","iconnet","pulsa","paket data","kuota","telkomsel","byu","indosat","im3","xl","axis","smartfren","tri","iuran rt","iuran rw","keamanan","uang sampah","iuran kebersihan","ipl","ipl apartemen","sewa kos","kost","uang kos","kontrakan","sewa rumah","kontrak rumah","pajak","pbb","pajak motor","pajak mobil","stnk","perpanjang stnk"]],["Transportasi",["bensin","bbm","pertalite","pertamax","pertamax turbo","solar","dexlite","pertamina dex","shell","bp","spbu","isi bensin","ojol","gojek","grab","maxim","indrive","goride","gocar","grabike","grabcar","parkir","uang parkir","karcis parkir","valet","tol","e-toll","etoll","emoney","flazz","tapcash","brizzi","tarif tol","krl","commuterline","mrt","lrt","transjakarta","busway","tj","jaklingko","angkot","bus","damri","travel","shuttle","tiket kereta","kereta api","kai","tiket pesawat","pesawat","kapal","ferry","servis","servis motor","servis mobil","bengkel","ganti oli","oli motor","oli mobil","tune up","tambal ban","isi angin","nitrogen","cuci motor","cuci mobil","car wash","helm","jas hujan","sparepart"]],["Anak & Pendidikan",["susu","susu anak","sufor","susu formula","sgm","dancow","chil kid","pediasure","morinaga","bebelac","nutrilon","popok","pampers","mamypoko","sweety","merries","baby happy","goon","senja","minyak telon","telon","zwitsal","my baby","cussons","bedak bayi","baby oil","sabun bayi","spp","uang sekolah","uang komite","daftar ulang","seragam","seragam sekolah","buku tulis","buku pelajaran","lks","alat tulis","pensil","pulpen","penghapus","tas sekolah","sepatu sekolah","les","bimbel","kursus","kumon","ruangguru","privat","les renang","les gambar","uang saku","saku anak","jajan anak","mainan","mainan anak"]],["Kesehatan",["obat","apotek","apotik","kimia farma","k24","century","guardian","dokter","klinik","puskesmas","rumah sakit","rs","rsud","bidan","periksa","bpjs","bpjs kesehatan","premi bpjs","asuransi kesehatan","vitamin","suplemen","vitamin c","enervon","imboost","sangobion","hemaviton","blackmores","paracetamol","panadol","bodrex","paramex","tolak angin","antangin","minyak kayu putih","freshcare","salonpas","koyo","betadine","hansaplast","plester","kassa","dokter gigi","gigi","cabut gigi","tambal gigi","behel","kacamata","lensa","optik","tes lab","swab","rapid"]],["Belanja & Pakaian",["baju","kaos","kemeja","celana","jeans","rok","gamis","tunik","jilbab","hijab","kerudung","mukena","sarung","daster","pakaian dalam","bra","cd","sepatu","sandal","sendal","kaos kaki","tas","ransel","dompet","ikat pinggang","skincare","sunscreen","serum","toner","facial wash","sabun muka","moisturizer","pelembab","micellar water","masker muka","makeup","lipstik","liptint","bedak","cushion","foundation","eyeliner","mascara","parfum","cologne","deodorant","shopee","tokopedia","tiktok shop","lazada","blibli","paket shopee","belanja online"]],["Sosial & Sedekah",["sedekah","infaq","infak","zakat","zakat fitrah","zakat mal","jumat berkah","kotak amal","sumbangan","donasi","santunan","santunan anak yatim","kondangan","amplop","hajatan","nikahan","arisan","arisan keluarga","arisan rt","kado","hadiah","hampers","bingkisan","angpao","kirim ortu","transfer ibu","transfer mama","transfer bapak","uang belanja ortu","bantu keluarga"]],["Hiburan & Hobi",["bioskop","nonton","cinema","xxi","cgv","cinepolis","tiket nonton","wisata","tiket wisata","liburan","staycation","hotel","villa","pantai","museum","playground","taman bermain","timezone","karaoke","netflix","spotify","youtube premium","disney","vidio","prime video","game","topup","mobile legends","mlbb","steam","playstation","ps5","futsal","sewa lapangan","badminton","gym","fitness","sepeda","pancing","umpan"]],["Cicilan & Finansial",["cicilan","angsuran","kredit","kpr","leasing","fif","adira","oto","baf","cicilan motor","cicilan mobil","cicilan hp","paylater","spaylater","gopaylater","kredivo","akulaku","kartu kredit","tagihan cc","pinjol","pinjaman","investasi","reksadana","bibit","bareksa","ajaib","saham","crypto","bitcoin","emas","antam","tabungan emas"]],["Makan",["makan siang","sarapan","warteg","nasi padang","resto"]],["Transport",["bensin","ojol","tol","parkir"]],["Belanja",["shopee","tokopedia","mall"]],["Rumah",["kost","kontrakan","sewa"]],["Tagihan",["listrik","pdam","wifi","pulsa"]],["Akademik",["kuliah","jurnal","skripsi","kampus"]],["Digital",["hosting","domain","server","api","chatgpt","claude","openai"]],["Investasi",["reksadana","saham","crypto","emas"]]];
+const EXPENSE_RULES=[["Dapur & Bahan Makanan",["sayur","sayuran","sayur mayur","sayur asem","sayur sop","sayur lodeh","sayur bening","belanja sayur","beli sayur","sayur pasar","beras","minyak","minyak goreng","sembako","daging","sapi","kambing","ayam mentah","ayam potong","ayam fillet","fillet","ikan","ikan asin","tongkol","gurame","nila","lele","bandeng","kakap","tuna","udang","cumi","kepiting","seafood","telur","telur ayam","telor","bawang","bamer","baput","bawang merah","bawang putih","cabe","cabai","cabe rawit","cabe merah","cabe keriting","rawit","tomat","kentang","wortel","buncis","kangkung","bayam","sawi","kol","kubis","tauge","terong","labu","labu siam","timun","daun bawang","seledri","kemangi","lengkuas","jahe","kunyit","serai","sereh","daun salam","daun jeruk","jeruk nipis","bumbu","racik","royco","masako","ladaku","sasa","ajinomoto","ketumbar","merica","garam","gula","gula pasir","gula merah","gula jawa","kecap","kecap bango","kecap manis","saus","saos","sambal","terasi","santan","kara","santan kara","tahu","tempe","oncom","tempe tahu","tahu tempe","bakso mentah","sosis mentah","mie telur","bihun mentah","mie instan","tepung","terigu","tepung beras","maizena","tapioka","mentega","margarin","blueband","skm","susu kental manis","buah","apel","pisang","jeruk","mangga","semangka","melon","pepaya","alpukat","anggur","nanas","gas","elpiji","lpg","gas 3kg","gas 12kg","bright gas","galon","aqua galon","le minerale galon","isi ulang","air galon","air minum isi ulang","belanja pasar","pasar","pasar tradisional","tukang sayur","warung sayur"]],["Makan & Minum",["bubur","buryam","bubur ayam","nasi","makan","makan siang","makan malam","makan pagi","sarapan","lunch","dinner","breakfast","nasi padang","padang","sederhana","warteg","nasi rames","nasi campur","nasi uduk","nasi kuning","nasi liwet","nasi goreng","nasgor","nasi bakar","nasi kucing","nasi kebuli","mie ayam","bakmi","yamin","kwetiau","bihun goreng","mie goreng","mie rebus","indomie","mie dokdok","mie dogdog","mie aceh","bakso","soto","soto ayam","soto betawi","soto lamongan","soto madura","soto daging","coto","coto makassar","rawon","sop buntut","sop iga","iga bakar","ayam goreng","ayam bakar","ayam geprek","geprek","ayam penyet","penyet","ayam katsu","ayam teriyaki","bebek","bebek goreng","bebek bakar","pecel lele","lele goreng","sate","sate ayam","sate kambing","sate padang","sate taichan","taichan","rendang","gulai","opor","kari","balado","empal","dendeng","gofood","grabfood","shopeefood","mcd","mcdonalds","kfc","hokben","solaria","richeese","burger king","a&w","pizza hut","dominos","dcrepes","siomay","batagor","pempek","tekwan","rujak","gado gado","karedok","ketoprak","lotek","pecel"]],["Jajan & Nongkrong",["jajan","snack","cemilan","camilan","ngemil","permen","coklat","cokelat","chiki","keripik","chips","chitato","lays","taro","oreo","biskuit","wafer","tango","nabati","beng beng","silverqueen","kopi","coffee","kopi susu","kopsus","kopiko","good day","kapal api","nescafe","kenangan","janji jiwa","fore","kopi kenangan","starbucks","point coffee","tomoro","kafe","cafe","warkop","latte","americano","cappuccino","espresso","kopi hitam","teh","es teh","esteh","teh poci","teh botol","teh pucuk","pucuk harum","teh tarik","yakult","cimory","susu uht","ultra milk","pocari","soda","coca cola","sprite","fanta","boba","chatime","xingfutang","haus","esteh indonesia","roti","rotiboy","roti o","holland bakery","sari roti","donut","donat","jco","dunkin","es krim","ice cream","mixue","mcd sundae","gelato","yogurt","martabak","martabak manis","terang bulan","martabak telur","gorengan","bakwan","tahu isi","pisang goreng","cireng","cilok","cimol","seblak","lumpia","risol","risoles","pastel","kue","cake","brownies","croissant","waffle","pancake","toast","pudding","cendol","es buah","es teler","es campur","es doger","kelapa muda"]],["Kebutuhan Rumah",["sabun","sabun mandi","sabun cuci","lifebuoy","dettol","lux","biore","shampoo","sampo","pantene","clear","sunsilk","head & shoulders","odol","pasta gigi","pepsodent","ciptadent","sikat gigi","sabun cuci tangan","deterjen","detergent","rinso","daia","so klin","soklin","attack","pewangi","softener","molto","downy","sunlight","mama lemon","sabun cuci piring","pembersih lantai","wipol","sos","super pell","prostex","harpic","karbol","tisu","tissue","paseo","nice","tisu basah","cotton bud","kapas","obat nyamuk","baygon","hit","vape","force magic","sampah","plastik sampah","kantong sampah","kresek","sapu","pel","sikat","kemoceng","ember","gayung","bohlam","lampu","baterai","batre","steker","kabel colokan","lem","laundry","cuci kiloan","setrika"]],["Tagihan & Utilitas",["listrik","token","token listrik","token pln","tagihan listrik","pln","pascabayar","air","pdam","tagihan air","air bersih","aetra","palyja","wifi","internet","indihome","biznet","firstmedia","myrepublic","oxygen","cbn","iconnet","pulsa","paket data","kuota","telkomsel","byu","indosat","im3","xl","axis","smartfren","tri","iuran rt","iuran rw","keamanan","uang sampah","iuran kebersihan","ipl","ipl apartemen","sewa kos","kost","uang kos","kontrakan","sewa rumah","kontrak rumah","pajak","pbb","pajak motor","pajak mobil","stnk","perpanjang stnk"]],["Transportasi",["bensin","bbm","pertalite","pertamax","pertamax turbo","solar","dexlite","pertamina dex","shell","bp","spbu","isi bensin","ojol","gojek","grab","maxim","indrive","goride","gocar","grabike","grabcar","parkir","uang parkir","karcis parkir","valet","tol","e-toll","etoll","emoney","flazz","tapcash","brizzi","tarif tol","krl","commuterline","mrt","lrt","transjakarta","busway","tj","jaklingko","angkot","bus","damri","travel","shuttle","tiket kereta","kereta api","kai","tiket pesawat","pesawat","kapal","ferry","servis","servis motor","servis mobil","bengkel","ganti oli","oli motor","oli mobil","tune up","tambal ban","isi angin","nitrogen","cuci motor","cuci mobil","car wash","helm","jas hujan","sparepart"]],["Anak & Pendidikan",["susu","susu anak","sufor","susu formula","sgm","dancow","chil kid","pediasure","morinaga","bebelac","nutrilon","popok","pampers","mamypoko","sweety","merries","baby happy","goon","senja","minyak telon","telon","zwitsal","my baby","cussons","bedak bayi","baby oil","sabun bayi","spp","uang sekolah","uang komite","daftar ulang","seragam","seragam sekolah","buku tulis","buku pelajaran","lks","alat tulis","pensil","pulpen","penghapus","tas sekolah","sepatu sekolah","les","bimbel","kursus","kumon","ruangguru","privat","les renang","les gambar","uang saku","saku anak","jajan anak","mainan","mainan anak"]],["Kesehatan",["obat","apotek","apotik","kimia farma","k24","century","guardian","dokter","klinik","puskesmas","rumah sakit","rs","rsud","bidan","periksa","bpjs","bpjs kesehatan","premi bpjs","asuransi kesehatan","vitamin","suplemen","vitamin c","enervon","imboost","sangobion","hemaviton","blackmores","paracetamol","panadol","bodrex","paramex","tolak angin","antangin","minyak kayu putih","freshcare","salonpas","koyo","betadine","hansaplast","plester","kassa","dokter gigi","gigi","cabut gigi","tambal gigi","behel","kacamata","lensa","optik","tes lab","swab","rapid"]],["Belanja & Pakaian",["baju","kaos","kemeja","celana","jeans","rok","gamis","tunik","jilbab","hijab","kerudung","mukena","sarung","daster","pakaian dalam","bra","cd","sepatu","sandal","sendal","kaos kaki","tas","ransel","dompet","ikat pinggang","skincare","sunscreen","serum","toner","facial wash","sabun muka","moisturizer","pelembab","micellar water","masker muka","makeup","lipstik","liptint","bedak","cushion","foundation","eyeliner","mascara","parfum","cologne","deodorant","shopee","tokopedia","tiktok shop","lazada","blibli","paket shopee","belanja online"]],["Sosial & Sedekah",["sedekah","infaq","infak","zakat","zakat fitrah","zakat mal","jumat berkah","kotak amal","sumbangan","donasi","santunan","santunan anak yatim","kondangan","amplop","hajatan","nikahan","arisan","arisan keluarga","arisan rt","kado","hadiah","hampers","bingkisan","angpao","kirim ortu","transfer ibu","transfer mama","transfer bapak","uang belanja ortu","bantu keluarga"]],["Hiburan & Hobi",["bioskop","nonton","cinema","xxi","cgv","cinepolis","tiket nonton","wisata","tiket wisata","liburan","staycation","hotel","villa","pantai","museum","playground","taman bermain","timezone","karaoke","netflix","spotify","youtube premium","disney","vidio","prime video","game","topup","mobile legends","mlbb","steam","playstation","ps5","futsal","sewa lapangan","badminton","gym","fitness","sepeda","pancing","umpan"]],["Cicilan & Finansial",["cicilan","angsuran","kredit","kpr","leasing","fif","adira","oto","baf","cicilan motor","cicilan mobil","cicilan hp","paylater","spaylater","gopaylater","kredivo","akulaku","kartu kredit","tagihan cc","pinjol","pinjaman","investasi","reksadana","bibit","bareksa","ajaib","saham","crypto","bitcoin","emas","antam","tabungan emas"]],["Makan",["makan siang","sarapan","warteg","nasi padang","resto"]],["Transport",["bensin","ojol","tol","parkir"]],["Belanja",["shopee","tokopedia","mall"]],["Rumah",["kost","kontrakan","sewa"]],["Tagihan",["listrik","pdam","wifi","pulsa"]],["Akademik",["kuliah","jurnal","skripsi","kampus"]],["Digital",["hosting","domain","server","api","chatgpt","claude","openai"]],["Investasi",["reksadana","saham","crypto","emas"]]];
 function detectInputType(t){const raw=String(t||'').trim();if(/^\+/.test(raw))return'income';const text=raw.toLowerCase().replace(/\s+/g,' ');if(!text)return null;if(/\b(?:gaji(?:an)?|salary|honor(?:arium)?|bonus|thr|pemasukan|pendapatan|income|upah|bayaran|fee|refund|reimburse|kiriman|uang saku|terima(?:\s+uang)?|transfer masuk)\b/.test(text)||/\buang\s+masuk\b/.test(text)||/^masuk\b/.test(text)||/\bmasuk\s+(?:gaji|gajian|uang|pendapatan)\b/.test(text))return'income';if(/\b(?:pengeluaran|uang keluar|beli|membeli|bayar|membayar|belanja|jajan|top\s?up)\b/.test(text))return'expense';return null}
 function inferType(t){return detectInputType(t)||'expense'}
 function inferCat(t,type){t=t.toLowerCase();const rules=type==='income'?INCOME_RULES:EXPENSE_RULES;const words=t.split(/\s+/);for(const r of rules){if(r[1].some(w=>words.includes(w)))return r[0]}return (rules.find(r=>r[1].some(w=>t.includes(w)))||['Lainnya'])[0]}
@@ -2686,7 +2735,8 @@ function processBatchInput(raw,parseInputFn){if(!raw)return{isBatch:false,items:
 function parseDateInfo(rawText){if(!rawText)return{hasDate:false,isRange:false,date:null,note:'',cleanText:''};let str=String(rawText);const flexible=window.ShortcutDate?.parse(str,new Date());if(flexible?.kind==='single'){const [y,m,d]=flexible.start.split('-').map(Number);return{hasDate:true,isRange:false,date:new Date(y,m-1,d,12).toISOString(),note:'',cleanText:flexible.cleanText}}const now=new Date(),curYear=now.getFullYear();const rangeMatch=str.match(/\b(\d{1,2})-(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/);if(rangeMatch){const d1=parseInt(rangeMatch[1],10),d2=parseInt(rangeMatch[2],10),m=parseInt(rangeMatch[3],10);let y=rangeMatch[4]?parseInt(rangeMatch[4],10):curYear;if(y<100)y+=2000;const startDate=new Date(y,m-1,d1,12,0,0);const note=`Periode: ${d1}-${d2}/${m}/${y}`;const cleanText=str.replace(rangeMatch[0],'').replace(/\s+/g,' ').trim();return{hasDate:true,isRange:true,date:startDate.toISOString(),note,cleanText}}const singleMatch=str.match(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/);if(singleMatch){const d=parseInt(singleMatch[1],10),m=parseInt(singleMatch[2],10);let y=singleMatch[3]?parseInt(singleMatch[3],10):curYear;if(y<100)y+=2000;const dt=new Date(y,m-1,d,12,0,0);const cleanText=str.replace(singleMatch[0],'').replace(/\s+/g,' ').trim();return{hasDate:true,isRange:false,date:dt.toISOString(),note:'',cleanText}}return{hasDate:false,isRange:false,date:null,note:'',cleanText:str.trim()}}
 function smartInferCat(input,type,existingCats=[],previousTx=[]){
   const t=String(input||'').toLowerCase().trim();
-  const words=t.split(/\s+/).filter(w=>w.length>1&&!/^\d+$/.test(w)&&!INDONESIAN_STOPWORDS.has(w));
+  const storeNoise=new Set(['indomaret','alfamart','alfamidi','lawson','familymart','superindo','hypermart','transmart','lotte','yomart','minimarket','supermarket','swalayan']);
+  const words=t.split(/\s+/).filter(w=>w.length>1&&!/^\d+$/.test(w)&&!INDONESIAN_STOPWORDS.has(w)&&!storeNoise.has(w));
 
   // Untuk pemasukan, gunakan sinyal eksplisit sebelum memori kategori lama.
   // Ini mencegah kata umum seperti "masuk" mewarisi kategori pengeluaran.
@@ -2697,12 +2747,17 @@ function smartInferCat(input,type,existingCats=[],previousTx=[]){
     if(incomeRule)return incomeRule[0];
   }
   
-  // 1. Disambiguasi Pintar Konteks Indonesia (Prioritas Spesifik Lebih Dulu sebelum riwayat lama agar tidak salah waris kategori)
+  // 1. Disambiguasi Pintar Konteks Indonesia (Prioritas isi barang lebih dulu sebelum nama toko)
   if(type==='expense'){
     // Bayi & Anak / Pendidikan (Periksa minyak telon sebelum minyak goreng dapur)
     if(/\b(?:susu anak|sufor|pampers|popok|mamypoko|sweety|merries|minyak telon|telon|zwitsal|spp|uang sekolah|bimbel|les)\b/i.test(t)){
       const anak=existingCats.find(c=>/anak|pendidikan/i.test(c));
       if(anak) return anak;
+    }
+    // Kesehatan (Periksa minyak kayu putih sebelum minyak goreng dapur)
+    if(/\b(?:minyak kayu putih|kayu putih|obat|apotek|apotik|vitamin|tolak angin|antangin|paracetamol|panadol|bodrex|paramex|freshcare|salonpas|hansaplast|betadine|dokter|klinik|rumah sakit)\b/i.test(t)){
+      const kes=existingCats.find(c=>/kesehatan/i.test(c));
+      if(kes) return kes;
     }
     // Sosial & Sedekah / Hajatan
     if(/\b(?:sedekah|infaq|infak|zakat|jumat berkah|kondangan|amplop|arisan|kirim ortu|santunan)\b/i.test(t)){
@@ -2720,14 +2775,14 @@ function smartInferCat(input,type,existingCats=[],previousTx=[]){
       if(trans) return trans;
     }
     // Kebutuhan Rumah & Kebersihan
-    if(/\b(?:deterjen|rinso|daia|so klin|pewangi|molto|downy|sunlight|mama lemon|cuci piring|pembersih lantai|wipol|harpic|tisu basah|kapas|obat nyamuk|baygon|hit|laundry)\b/i.test(t)){
+    if(/\b(?:sabun|sampo|shampoo|odol|pasta gigi|sikat gigi|deterjen|detergent|rinso|daia|so klin|soklin|pewangi|molto|downy|sunlight|mama lemon|cuci piring|pembersih lantai|wipol|harpic|tisu|tissue|tisu basah|kapas|obat nyamuk|baygon|hit|laundry)\b/i.test(t)){
       const rumah=existingCats.find(c=>/kebutuhan rumah|kebersihan/i.test(c));
       if(rumah) return rumah;
     }
     // Makanan Olahan Siap Saji / Warung
     const isReadyMeal = /\b(?:makan|sarapan|bubur|buryam|siang|malam|lunch|dinner|breakfast|goreng|bakar|geprek|penyet|katsu|teriyaki|gofood|grabfood|shopeefood|warung|warteg|padang|soto|bakso|rawon|rendang|nasi uduk|nasi kuning|nasgor|nasi goreng|mie ayam|bakmi|resto)\b/i.test(t);
-    // Bahan Mentah / Masak Dapur
-    const isCookingRaw = /\b(?:mentah|kg|kilo|gram|liter|ikat|bungkus|renceng|sachet|potong|fillet|ekor|pasar|sayur|sayuran|tukang sayur|bumbu|racik|royco|masako|ladaku|minyak goreng|beras|bawang|cabe|cabai|tomat|baput|bamer|santan|terigu|gas 3kg|gas 12kg|elpiji|galon|aqua galon|isi ulang|ikan asin|tongkol|gurame|udang|cumi|telur|telor)\b/i.test(t);
+    // Bahan Mentah / Sembako / Masak Dapur
+    const isCookingRaw = /\b(?:mentah|kg|kilo|gram|liter|ikat|bungkus|renceng|sachet|potong|fillet|ekor|pasar|sayur|sayuran|tukang sayur|bumbu|racik|royco|masako|ladaku|minyak|minyak goreng|beras|gula|gula pasir|gula merah|gula jawa|tepung|terigu|mentega|margarin|santan|kecap|garam|bawang|cabe|cabai|tomat|baput|bamer|gas 3kg|gas 12kg|elpiji|lpg|galon|aqua galon|isi ulang|ikan asin|tongkol|gurame|udang|cumi|telur|telor|mie instan|skm|susu kental manis)\b/i.test(t);
     
     if(isCookingRaw && !isReadyMeal){
       const dapur=existingCats.find(c=>/dapur|bahan makanan/i.test(c));
@@ -2737,8 +2792,8 @@ function smartInferCat(input,type,existingCats=[],previousTx=[]){
       const makan=existingCats.find(c=>/makan & minum|^makan$/i.test(c));
       if(makan) return makan;
     }
-    // Jajan & Nongkrong / Kafe
-    if(/\b(?:kopi|coffee|kafe|cafe|latte|boba|snack|cemilan|ngemil|es teh|esteh|teh poci|rotiboy|jco|mixue|martabak|gorengan|cilok|cireng|seblak)\b/i.test(t)){
+    // Jajan & Nongkrong / Kafe / Cemilan
+    if(/\b(?:kopi|coffee|kafe|cafe|latte|cappuccino|americano|kopiko|good day|kapal api|nescafe|boba|snack|cemilan|camilan|ngemil|permen|coklat|cokelat|chiki|keripik|chips|chitato|oreo|biskuit|wafer|tango|nabati|beng beng|silverqueen|yakult|cimory|susu uht|ultra milk|teh|es teh|esteh|teh poci|teh botol|teh pucuk|pucuk harum|pocari|soda|coca cola|sprite|fanta|roti|sari roti|rotiboy|donut|donat|jco|es krim|ice cream|mixue|martabak|gorengan|cilok|cireng|seblak|kue|brownies)\b/i.test(t)){
       const jajan=existingCats.find(c=>/jajan|nongkrong/i.test(c));
       if(jajan) return jajan;
     }
@@ -2754,15 +2809,15 @@ function smartInferCat(input,type,existingCats=[],previousTx=[]){
   for(const r of rules){
     if(r[1].some(w=>words.includes(w))) return r[0];
   }
-  const fallbackMatch = rules.find(r=>r[1].some(w=>t.includes(w)));
+  const fallbackMatch = rules.find(r=>r[1].some(w=>w.includes(' ')?t.includes(w):words.includes(w)));
   if(fallbackMatch) return fallbackMatch[0];
 
-  // 4. Memori transaksi pengguna sebelumnya untuk kata kunci substantif (dipakai jika aturan domain eksplisit tidak cocok)
+  // 4. Memori transaksi pengguna sebelumnya untuk kata kunci substantif (abaikan nama minimarket agar isi tetap dinilai)
   if(previousTx&&previousTx.length&&words.length>0){
     const catFreq={};
     for(const tx of previousTx){
       if(!tx.category||tx.category==='Lainnya'||(tx.type&&tx.type!==type))continue;
-      const txWords=(tx.title+' '+(tx.note||'')).toLowerCase().split(/\s+/).filter(w=>!INDONESIAN_STOPWORDS.has(w));
+      const txWords=(tx.title+' '+(tx.note||'')).toLowerCase().split(/\s+/).filter(w=>!INDONESIAN_STOPWORDS.has(w)&&!storeNoise.has(w));
       const matchCount=words.filter(w=>txWords.includes(w)).length;
       if(matchCount>0)catFreq[tx.category]=(catFreq[tx.category]||0)+matchCount;
     }
@@ -3137,7 +3192,7 @@ function weekNum(d){const s=startWeek(d);const y=new Date(s.getFullYear(),0,1);r
 function inRange(t,s,e){const x=new Date(t.createdAt).getTime();return x>=s.getTime()&&x<=e.getTime()} function sorted(a){return [...a].sort((x,y)=>new Date(y.createdAt)-new Date(x.createdAt))}
 function appHash(p=page,layer=''){return '#'+(p||'home')+(layer?'/'+layer:'')}
 function parseAppHash(){const raw=location.hash.replace(/^#/,'');const parts=raw.split('/').filter(Boolean);return{page:parts[0]||'home',layer:parts[1]||''}}
-function navigate(p,updateHistory=true){const prevPage=page;if(selectMode)exitSelectMode();if(pocketSelectMode)exitPocketSelectMode();if(scSelectMode)exitScSelectMode();if(typeof catSelectMode !== 'undefined' && catSelectMode) exitCatSelectMode();if(p==='shortcut')p='settings';if(!document.querySelector(`[data-page="${p}"]`))p='home';page=p;try{localStorage.setItem('aruskas_active_page',p)}catch(e){}document.querySelectorAll('.page').forEach(el=>el.classList.toggle('active',el.dataset.page===p));const activeNav=(p==='savings'||p==='home')?'home':p;document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('active',b.dataset.nav===activeNav||(b.dataset.nav==='settings'&&(p==='settings'||p==='shortcut'))));const meta={home:['Beranda','Ringkasan dan input cepat'],transactions:['Transaksi','Daftar lengkap, rincian, ubah, dan saring'],add:['Tambah','Input fokus satu baris'],report:['Laporan','Diagram porsi dan tren arus kas'],settings:['Setting',''],shortcut:['Setting',''],savings:['Tabungan','Pantau tujuan dan setoranmu']}[p]||['Beranda','Ringkasan'];document.querySelector('.topbar')?.classList.toggle('report-centered',p==='report'||p==='transactions'||p==='settings');document.querySelector('.topbar')?.classList.toggle('home-topbar',p==='home');$('pageTitle').textContent=meta[0];$('pageSubtitle').textContent=meta[1];$('settingsUpdateButton')?.toggleAttribute('hidden',p!=='settings');if(p==='home'){txFilter={type:'all',search:'',category:'',start:null,end:null,source:'all',session:null,pocket:null};}if(p==='settings'){renderThemeControls();renderAddClickActionControls();renderHomeTxLimitControls();updateNativeHint();if($('geminiApiKeyInput'))$('geminiApiKeyInput').value=getGeminiApiKey();}document.querySelectorAll('#typeFilter button').forEach(b=>b.classList.toggle('active',b.dataset.type===txFilter.type));document.querySelectorAll('#sourceFilter button').forEach(b=>b.classList.toggle('active',b.dataset.source===txFilter.source));render();if(p==='add')setTimeout(()=>$('focusInput')?.focus({preventScroll:true}),80);if(updateHistory&&prevPage!==p){pageStack.push(prevPage);try{if(p==='home')history.pushState({app:true,page:'home',guard:true},'',appHash('home','guard'));else history.pushState({app:true,page:p},'',appHash(p))}catch{}}updateBackButton()}
+function navigate(p,updateHistory=true){const prevPage=page;if(selectMode)exitSelectMode();if(pocketSelectMode)exitPocketSelectMode();if(scSelectMode)exitScSelectMode();if(typeof catSelectMode !== 'undefined' && catSelectMode) exitCatSelectMode();if(p==='shortcut')p='settings';if(!document.querySelector(`[data-page="${p}"]`))p='home';page=p;try{localStorage.setItem('aruskas_active_page',p)}catch(e){}document.querySelectorAll('.page').forEach(el=>el.classList.toggle('active',el.dataset.page===p));const activeNav=(p==='savings'||p==='home')?'home':p;document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('active',b.dataset.nav===activeNav||(b.dataset.nav==='settings'&&(p==='settings'||p==='shortcut'))));const meta={home:['Beranda','Ringkasan dan input cepat'],transactions:['Transaksi','Daftar lengkap, rincian, ubah, dan saring'],add:['Tambah','Input fokus satu baris'],report:['Laporan','Diagram porsi dan tren arus kas'],settings:['Setting',''],shortcut:['Setting',''],savings:['Tabungan','Pantau tujuan dan setoranmu']}[p]||['Beranda','Ringkasan'];document.querySelector('.topbar')?.classList.toggle('report-centered',p==='report'||p==='transactions'||p==='settings');document.querySelector('.topbar')?.classList.toggle('home-topbar',p==='home');$('pageTitle').textContent=meta[0];$('pageSubtitle').textContent=meta[1];$('settingsUpdateButton')?.toggleAttribute('hidden',p!=='settings');if(p==='home'){activeInputDestination='auto';txFilter={type:'all',search:'',category:'',start:null,end:null,source:'all',session:null,pocket:null};}if(p==='settings'){renderThemeControls();renderAddClickActionControls();renderHomeTxLimitControls();updateNativeHint();if($('geminiApiKeyInput'))$('geminiApiKeyInput').value=getGeminiApiKey();}document.querySelectorAll('#typeFilter button').forEach(b=>b.classList.toggle('active',b.dataset.type===txFilter.type));document.querySelectorAll('#sourceFilter button').forEach(b=>b.classList.toggle('active',b.dataset.source===txFilter.source));render();if(p==='add')setTimeout(()=>$('focusInput')?.focus({preventScroll:true}),80);if(updateHistory&&prevPage!==p){pageStack.push(prevPage);try{if(p==='home')history.pushState({app:true,page:'home',guard:true},'',appHash('home','guard'));else history.pushState({app:true,page:p},'',appHash(p))}catch{}}updateBackButton()}
 function currentHistoryPage(){return page||'home'}
 function ensureHomeHistoryGuard(){if(page!=='home')return;try{const st=history.state||{};if(st.app&&st.page==='home'&&st.guard&&!st.layer)return;if(st.page!=='home'||st.layer){history.replaceState({app:true,page:'home',root:true},'',appHash('home'))}history.pushState({app:true,page:'home',guard:true},'',appHash('home','guard'))}catch(e){}}
 function initHistoryGuard(){try{const cur=page||'home';if(cur==='home'){history.replaceState({app:true,page:'home',root:true},'',appHash('home'));history.pushState({app:true,page:'home',guard:true},'',appHash('home','guard'));}else{history.replaceState({app:true,page:cur},'',appHash(cur));}}catch(e){}}
@@ -4986,6 +5041,7 @@ async function addFrom(inputId,overrideValue,opts={}){
       }
       const arr=getTX();
       const stPocket=getSTPocket();
+      const batchRefinables=[];
       batch.items.forEach(item=>{
         if(item.source==='st' && stPocket){
           item.pocketId=stPocket.id;
@@ -4993,13 +5049,23 @@ async function addFrom(inputId,overrideValue,opts={}){
         }
         item.category=activeCategory(item.category,item.type);
         arr.unshift(item);
-        learnCategory(item.rawInput||item.title,item.category);
+        const needsBatchAi=typeof needsAiRefinement==='function' && needsAiRefinement(item.rawInput||item.title, item, fromVoice);
+        if(needsBatchAi){
+          batchRefinables.push(item);
+        }else{
+          learnCategory(item.rawInput||item.title,item.category);
+        }
         learnTitle(item.rawInput||item.title,item.title);
       });
       saveTX(arr);
       if(el) el.value='';
-      pratinjau(inputId,inputId==='quickInput'?'quickPreview':'focusPreview');
+      const previewBoxId=inputId==='quickInput'?'quickPreview':'focusPreview';
+      pratinjau(inputId,previewBoxId);
       render();
+      toast(`✅ Tercatat ${batch.items.length} transaksi`);
+      if(batchRefinables.length && typeof aiRefineBatchTransactions==='function'){
+        aiRefineBatchTransactions(batchRefinables, previewBoxId);
+      }
       return;
     }
 
@@ -5041,7 +5107,8 @@ async function addFrom(inputId,overrideValue,opts={}){
         if(stPocket) r.item.pocketId=stPocket.id;
         if(r.item.type==='expense') r.item.reimburseStatus='pending';
       }else{
-        r.item.pocketId=r.item.pocketId||manualTransactionPocket(r.item);
+        // Biarkan null untuk pengeluaran otomatis agar pos selalu mengikuti kategori/AI terkini
+        r.item.pocketId=r.item.pocketId||null;
       }
     }
     const parsedCat=r.item.category;
@@ -5060,14 +5127,18 @@ async function addFrom(inputId,overrideValue,opts={}){
     const arr=getTX();
     arr.unshift(r.item);
     saveTX(arr);
-    learnCategory(val,r.item.category);
+    const shouldAiRefine = typeof needsAiRefinement==='function' && needsAiRefinement(val, r.item, fromVoice);
+    if(!shouldAiRefine){
+      learnCategory(val,r.item.category);
+    }
     learnTitle(val,r.item.title);
+    if(r.item.pocketId&&r.item.pocketId!=='bebas'&&r.item.source!=='st')learnPocket(val,r.item.pocketId);
     if(el) el.value='';
     const previewBoxId=inputId==='quickInput'?'quickPreview':'focusPreview';
     pratinjau(inputId,previewBoxId);
     render();
     toast(`✅ Tercatat: ${r.item.title} (${money(r.item.amount)})`);
-    if(typeof needsAiRefinement==='function' && needsAiRefinement(val, r.item, fromVoice)){
+    if(shouldAiRefine){
       aiRefineSavedTransaction(r.item.id, val, r.item, previewBoxId);
     }
   } catch(err) {
@@ -5079,6 +5150,8 @@ function pratinjau(inputId,boxId){
   const el=$(inputId);
   const box=$(boxId);
   if(!el||!box)return;
+  if(typeof clearVoiceNoticeTimer==='function')clearVoiceNoticeTimer();
+  delete box.dataset.voiceNotice;
   let v=el.value.trim();
   if(!v){
     box.removeAttribute('data-type');
@@ -5136,14 +5209,17 @@ function pratinjau(inputId,boxId){
     }
   }
 
+  const storeTip = (item.type==='expense' && item.category==='Lainnya' && /\b(?:indomaret|alfamart|alfamidi|lawson|familymart|superindo|hypermart|transmart|minimarket|supermarket|swalayan)\b/i.test(v))
+    ? `<small class="muted" style="display:block;margin-top:3px">💡 Sebutkan isi belanjaan (mis. gula, kopi, sabun) agar kategori &amp; pos otomatis tepat.</small>`
+    : '';
   if(inputId==='focusInput'){
     box.dataset.type=item.type;
-    box.innerHTML=`<div class="focus-preview-row"><span class="focus-preview-icon">${renderIcon(item.icon)}</span><div class="focus-preview-copy"><small>${item.type==='income'?'↑ Pemasukan':'↓ Pengeluaran'} · ${esc(item.category)}${destBadge}</small><strong>${esc(item.title)}</strong></div><strong class="focus-preview-amount">${item.type==='income'?'+':'−'} ${money(item.amount)}</strong></div>`;
+    box.innerHTML=`<div class="focus-preview-row"><span class="focus-preview-icon">${renderIcon(item.icon)}</span><div class="focus-preview-copy"><small>${item.type==='income'?'↑ Pemasukan':'↓ Pengeluaran'} · ${esc(item.category)}${destBadge}</small><strong>${esc(item.title)}</strong></div><strong class="focus-preview-amount">${item.type==='income'?'+':'−'} ${money(item.amount)}</strong></div>${storeTip}`;
   }else{
     box.removeAttribute('data-type');
     const hasKey=!!getGeminiApiKey();
     const aiBtnHtml=hasKey?`<button type="button" class="tag-btn" data-action="ai-fix" data-target="${inputId}" style="margin-left:8px;padding:3px 9px;font-size:11.5px;font-weight:800;border-radius:999px;background:var(--green);color:#fff;border:none;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:4px">✨ Rapikan AI</button>`:'';
-    box.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;gap:6px"><span>${esc(r.msg)}${destBadge}</span>${aiBtnHtml}</div>`;
+    box.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;gap:6px"><span>${esc(r.msg)}${destBadge}</span>${aiBtnHtml}</div>${storeTip}`;
   }
 }
 function populatePocketOptions(sel, selectedId, emptyLabel='⚡ Otomatis (sesuai kategori)'){
@@ -5206,6 +5282,7 @@ learnCategory(rawSrc,catVal);
 learnTitle(rawSrc,newTitle||arr[i].title);
 // Belajar dari judul baru juga
 learnCategory(newTitle||arr[i].title,catVal);
+if(editPocketVal)learnPocket(rawSrc||newTitle||arr[i].title,editPocketVal);
 render();openTx(selectedId,false);replaceLayerHistory('txModal')}
 function duplicateTx(){const t=getTX().find(x=>x.id===selectedId);if(!t)return;const copy=tx({...t,id:id(),receiptId:null,createdAt:new Date().toISOString(),updatedAt:null,title:t.title+' salinan'});saveTX([copy,...getTX()]);closeModalLayer('txModal');render()}async function deleteTx(){const t=getTX().find(x=>x.id===selectedId);if(!t)return;const ok=await confirmBox({title:'Hapus transaksi?',message:`Transaksi "${t.title}" akan dihapus permanen dari daftar.`,okText:'Hapus',tone:'danger'});if(!ok)return;saveTX(getTX().filter(x=>x.id!==selectedId));closeModalLayer('txModal');render()}
 async function deleteReceiptPhoto(receiptId){await window.ReceiptStore.remove(receiptId);window.AccountSync?.deleteReceipt?.(receiptId);saveTX(window.unlinkReceipt(getTX(),receiptId));render()}
@@ -5466,7 +5543,7 @@ function saveDirectTransaction(txData){
   const src=txData.source==='st'||selectedST?'st':'personal';
   const mentionedPocketId=explicitBudgetPocket(rawInput);
   const selectedPocketId=activeInputDestination!=='auto'?(activeInputDestination==='st'?stPocket?.id||null:activeInputDestination):null;
-  const pocketId=src==='st'?(txData.pocketId||selectedPocketId||stPocket?.id||'bebas'):(txData.pocketId||mentionedPocketId||selectedPocketId||defaultTransactionPocket({type,category:cat,title:cleanTitle,source:src}));
+  const pocketId=src==='st'?(txData.pocketId||selectedPocketId||stPocket?.id||'bebas'):(txData.pocketId||mentionedPocketId||selectedPocketId||null);
   const sessId=src==='st'?getActiveSTSession()?.id:null;
   const reimb=(src==='st'&&type==='expense')?'pending':null;
   const item=tx({
@@ -5494,7 +5571,8 @@ function saveDirectTransaction(txData){
 
 function hasKnownCategorySignal(rawText, type){
   const t = String(rawText || '').toLowerCase().trim();
-  const words = t.split(/\s+/).filter(w => w.length > 1 && !/^\d+$/.test(w) && !INDONESIAN_STOPWORDS.has(w));
+  const storeNoise = new Set(['indomaret','alfamart','alfamidi','lawson','familymart','superindo','hypermart','transmart','lotte','yomart','minimarket','supermarket','swalayan','shopee','tokopedia','lazada','blibli']);
+  const words = t.split(/\s+/).filter(w => w.length > 1 && !/^\d+$/.test(w) && !INDONESIAN_STOPWORDS.has(w) && !storeNoise.has(w));
   if(!words.length) return false;
   const rules = type === 'income' ? INCOME_RULES : EXPENSE_RULES;
   if(rules.some(r => r[1].some(w => words.includes(w) || (w.includes(' ') && t.includes(w))))) return true;
@@ -5502,10 +5580,29 @@ function hasKnownCategorySignal(rawText, type){
   return words.some(w => mem[w] && mem[w] !== 'Lainnya');
 }
 
+function hasCategoryConflict(rawText, item){
+  if(!item || item.type === 'income') return false;
+  const text = `${rawText || ''} ${item.title || ''} ${item.note || ''}`.toLowerCase();
+  const cat = String(item.category || 'Lainnya');
+  if(cat === 'Lainnya') return true;
+  if(/\b(?:bensin|bbm|pertalite|pertamax|dexlite|solar|spbu|tol|parkir|ojol|gojek|grab)\b/.test(text) && !/transport/i.test(cat)) return true;
+  if(/\b(?:listrik|token|pln|pdam|wifi|indihome|pulsa|kuota)\b/.test(text) && !/tagihan|utilitas/i.test(cat)) return true;
+  if(/\b(?:obat|apotek|apotik|dokter|klinik|rumah sakit|vitamin)\b/.test(text) && !/kesehatan/i.test(cat)) return true;
+  if(/\b(?:makan|sarapan|nasi|bakso|soto|ayam geprek|warteg|padang)\b/.test(text) && /transport|tagihan|kesehatan/i.test(cat)) return true;
+  if(/\b(?:kopi|permen|coklat|snack|cemilan|chiki|roti|es krim|boba)\b/.test(text) && !/jajan/i.test(cat)) return true;
+  if(/\b(?:beras|minyak goreng|gula|gula pasir|telur|sayur|galon|elpiji)\b/.test(text) && !/dapur|bahan makanan/i.test(cat)) return true;
+  const storeRe = /\b(?:indomaret|alfamart|alfamidi|lawson|familymart|superindo|hypermart|transmart|minimarket|supermarket|swalayan|shopee|tokopedia|lazada|tiktok shop|blibli)\b/i;
+  const householdOrApparelRe = /\b(?:sabun|sampo|deterjen|rinso|daia|sunlight|tisu|pembersih|wipol|baygon|odol|baju|kaos|celana|sepatu|sandal|skincare)\b/i;
+  if(storeRe.test(text) && /kebutuhan rumah|belanja/i.test(cat) && !householdOrApparelRe.test(text)) return true;
+  return false;
+}
+
 function needsAiRefinement(rawText, item, fromVoice){
-  if(!item || item.shortcutCode) return false;
+  if(!item || item.shortcutCode || item.manualEdited || (item.txKind && item.txKind !== 'normal')) return false;
   if(!hasConfiguredCustomAi() && !getGeminiApiKey()) return false;
   if(item.category === 'Lainnya') return true;
+  if(typeof hasCategoryConflict === 'function' && hasCategoryConflict(rawText, item)) return true;
+  if(/\b(?:indomaret|alfamart|alfamidi|lawson|familymart|superindo|hypermart|transmart|minimarket|supermarket|swalayan|shopee|tokopedia|lazada|tiktok shop|blibli)\b/i.test(String(rawText||'')) && !hasKnownCategorySignal(rawText, item.type)) return true;
   if(fromVoice){
     if(!hasKnownCategorySignal(rawText, item.type)) return true;
     const ruleCat = smartInferCat(rawText, item.type, getCatList(), []);
@@ -5516,16 +5613,29 @@ function needsAiRefinement(rawText, item, fromVoice){
 
 async function aiRefineSavedTransaction(txId, rawText, item, previewBoxId){
   try {
+    if(item?.manualEdited) return null;
     const cleanInput = cleanSpeechDuplicates(item.title || rawText);
     if(!cleanInput) return null;
     const cats = getCatList();
-    const catIdxStr = cats.map((c, i) => `${i}:${c}`).join(',');
-    const systemPrompt = `Koreksi typo/suara nama transaksi ID(tanpa nominal)&pilih idx c.JSON:{"n":"str","c":idx}\nc:${catIdxStr}`;
+    const catIdxStr = cats.map((c, i) => (item.type === 'expense' && c === 'Lainnya') ? null : `${i}:${c}`).filter(Boolean).join(',');
+    const personalPockets = (typeof getPockets === 'function' ? getPockets() : []).filter(p => {
+      if(!p || p.id === 'bebas') return false;
+      const active = typeof isPocketActive === 'function' ? isPocketActive(p) : p.isActive !== false;
+      if(!active) return false;
+      const isST = typeof isDedicatedSTPocket === 'function' ? isDedicatedSTPocket(p) : /(?:^|\s)st\b|surat\s*tugas|\bdinas\b/i.test(p.name || '');
+      return !isST;
+    });
+    const pocketIdxStr = personalPockets.length ? personalPockets.map((p, i) => `${i}:${p.name}`).join(',') : '';
+    const extraDetail = [rawText, item.note].filter(Boolean).map(s => String(s).replace(/^(?:suara|foto):\s*/i, '').trim()).filter(s => s && s.toLowerCase() !== cleanInput.toLowerCase()).join(' · ').slice(0, 120);
+    const userContext = extraDetail ? `${cleanInput} | detail:${extraDetail}${item.amount ? ' | Rp' + item.amount : ''}` : (item.amount ? `${cleanInput} | Rp${item.amount}` : cleanInput);
+    const systemPrompt = pocketIdxStr
+      ? `Koreksi typo/suara transaksi ID(tanpa nominal), pilih idx c & p(-1=Uang Bebas).Lihat isi aktual barang bila minimarket(sembako/gula/minyak/beras->Dapur;kopi/permen/snack->Jajan;sabun/tisu->Rumah).Jangan pilih Lainnya untuk pengeluaran.JSON:{"n":"str","c":idx,"p":idx}\nc:${catIdxStr}\np:${pocketIdxStr}`
+      : `Koreksi typo/suara nama transaksi ID(tanpa nominal)&pilih idx c.Jangan pilih Lainnya untuk pengeluaran.JSON:{"n":"str","c":idx}\nc:${catIdxStr}`;
     const payload = {
       feature: 'voice_refine',
       systemInstruction: { parts: [{ text: systemPrompt }] },
-      contents: [{ parts: [{ text: cleanInput }] }],
-      generationConfig: { responseMimeType: 'application/json', temperature: 0.1, maxOutputTokens: 56 }
+      contents: [{ parts: [{ text: userContext }] }],
+      generationConfig: { responseMimeType: 'application/json', temperature: 0.1, maxOutputTokens: 200 }
     };
     const data = await callGeminiWithRollingKeys(payload);
     const candidateText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
@@ -5539,30 +5649,167 @@ async function aiRefineSavedTransaction(txId, rawText, item, previewBoxId){
     const rawCatVal = aiRes.c !== undefined ? aiRes.c : aiRes.category;
     const catByIdx = (typeof rawCatVal === 'number' || /^\d+$/.test(String(rawCatVal))) ? cats[Number(rawCatVal)] : null;
     const matchedCat = catByIdx || cats.find(c => norm(c) === norm(String(rawCatVal || ''))) || String(rawCatVal || '') || item.category;
-    const nextCat = activeCategory(matchedCat, item.type);
-    if(nextTitle === item.title && nextCat === item.category) return null;
+    let nextCat = activeCategory(matchedCat, item.type);
+    if(item.type === 'expense' && nextCat === 'Lainnya' && item.category !== 'Lainnya'){
+      nextCat = item.category;
+    }
+
+    let nextPocketId = item.pocketId ?? null;
+    let pocketLabel = '';
+    if(personalPockets.length && aiRes.p !== undefined && aiRes.p !== null && !item.manualEdited){
+      const pNum = Number(aiRes.p);
+      if(pNum === -1){
+        nextPocketId = 'bebas';
+        pocketLabel = 'Uang Bebas';
+      }else if(Number.isInteger(pNum) && personalPockets[pNum]){
+        nextPocketId = personalPockets[pNum].id;
+        pocketLabel = personalPockets[pNum].name;
+      }
+    }
+
+    const pocketChanged = nextPocketId !== (item.pocketId ?? null);
+    if(nextTitle === item.title && nextCat === item.category && !pocketChanged) return null;
 
     const arr = getTX();
     const idx = arr.findIndex(t => t.id === txId);
-    if(idx === -1) return null;
+    if(idx === -1 || arr[idx].manualEdited) return null;
+    if(!arr[idx].aiPreviousTitle) arr[idx].aiPreviousTitle = arr[idx].title;
+    if(!arr[idx].aiPreviousCategory) arr[idx].aiPreviousCategory = arr[idx].category;
     arr[idx].title = nextTitle;
     arr[idx].category = nextCat;
     arr[idx].icon = icon(nextCat, arr[idx].type);
+    if(pocketChanged && !arr[idx].manualEdited){
+      arr[idx].pocketId = nextPocketId;
+    }
+    if(!(arr[idx].type === 'expense' && nextCat === 'Lainnya')){
+      arr[idx].aiScreenedAt = new Date().toISOString();
+    }
+    arr[idx].updatedAt = new Date().toISOString();
     saveTX(arr);
     learnCategory(nextTitle, nextCat);
     learnTitle(cleanInput, nextTitle);
+    if(typeof learnPocket === 'function' && nextPocketId && nextPocketId !== 'bebas'){
+      learnPocket(nextTitle, nextPocketId);
+    }
     render();
+    const resolvedPocketLabel = pocketLabel || (nextPocketId === 'bebas' ? 'Uang Bebas' : (personalPockets.find(p => p.id === (nextPocketId || (typeof inferPocket === 'function' ? inferPocket(nextCat, nextTitle, personalPockets) : null)))?.name || ''));
     const box = previewBoxId ? $(previewBoxId) : null;
     if(box){
       box.className = 'pratinjau';
       box.style.display = 'block';
-      box.innerHTML = `✨ <strong>Dikoreksi AI:</strong> ${esc(nextTitle)} • ${money(arr[idx].amount)} (${esc(nextCat)})`;
-      setTimeout(() => { if(box.textContent.includes('Dikoreksi AI:')) box.style.display = 'none'; }, 2500);
+      box.innerHTML = `✨ <strong>Dikoreksi AI:</strong> ${esc(nextTitle)} • ${money(arr[idx].amount)} (${esc(nextCat)}${resolvedPocketLabel ? ' · ' + esc(resolvedPocketLabel) : ''})`;
+      setTimeout(() => { if(box.textContent.includes('Dikoreksi AI:')) box.style.display = 'none'; }, 2800);
     }
     return arr[idx];
   } catch(err) {
     console.warn('[ArusKas] Micro AI refine skipped:', err);
     return null;
+  }
+}
+
+async function aiRefineBatchTransactions(items, previewBoxId){
+  try {
+    const candidates = (Array.isArray(items) ? items : []).filter(t => t && !t.manualEdited && (!t.txKind || t.txKind === 'normal'));
+    if(!candidates.length) return { checkedCount: 0, updatedCount: 0 };
+    if(!hasConfiguredCustomAi() && !getGeminiApiKey()) return { checkedCount: 0, updatedCount: 0 };
+
+    const cats = getCatList();
+    const catIdxStr = cats.map((c, i) => c === 'Lainnya' ? null : `${i}:${c}`).filter(Boolean).join(',');
+    const personalPockets = (typeof getPockets === 'function' ? getPockets() : []).filter(p => {
+      if(!p || p.id === 'bebas') return false;
+      const active = typeof isPocketActive === 'function' ? isPocketActive(p) : p.isActive !== false;
+      if(!active) return false;
+      const isST = typeof isDedicatedSTPocket === 'function' ? isDedicatedSTPocket(p) : /(?:^|\s)st\b|surat\s*tugas|\bdinas\b/i.test(p.name || '');
+      return !isST;
+    });
+    const pocketIdxStr = personalPockets.length ? personalPockets.map((p, i) => `${i}:${p.name}`).join(',') : '';
+    const compactItems = candidates.slice(0, 20).map((t, idx) => {
+      const cleanRaw = String(t.rawInput || '').replace(/^(?:suara|foto):\s*/i, '').trim();
+      const detail = [cleanRaw, t.note].filter(s => s && s.toLowerCase() !== String(t.title || '').toLowerCase()).join(' · ').slice(0, 100);
+      const obj = {
+        i: idx,
+        t: String(t.title || '').slice(0, 70),
+        a: Number(t.amount) || 0,
+        k: t.type === 'income' ? 'i' : 'e',
+        c: cats.findIndex(x => x.toLowerCase() === String(t.category || '').toLowerCase())
+      };
+      if(detail) obj.d = detail;
+      if(personalPockets.length && t.type !== 'income') obj.p = t.pocketId === 'bebas' ? -1 : personalPockets.findIndex(p => p.id === t.pocketId);
+      return obj;
+    });
+    const sysPrompt = pocketIdxStr
+      ? `Audit transaksi ID. Lihat judul(t), detail(d), nominal(a), tipe(k=e/i). Untuk minimarket/marketplace, kategorikan berdasar isi barang. JANGAN pilih Lainnya untuk pengeluaran; pilih kategori aktual terdekat & pos p(-1=Uang Bebas). JSON:{"u":[{"i":idx,"n":"judul rapi tanpa nominal","c":idx_kat,"p":idx_pos}]}\nc:${catIdxStr}\np:${pocketIdxStr}`
+      : `Audit transaksi ID. Lihat judul(t), detail(d), nominal(a), tipe(k=e/i). JANGAN pilih Lainnya untuk pengeluaran; pilih kategori aktual terdekat. JSON:{"u":[{"i":idx,"n":"judul rapi tanpa nominal","c":idx_kat}]}\nc:${catIdxStr}`;
+
+    const data = await callGeminiWithRollingKeys({
+      feature: 'voice_refine',
+      systemInstruction: { parts: [{ text: sysPrompt }] },
+      contents: [{ parts: [{ text: JSON.stringify(compactItems) }] }],
+      generationConfig: { responseMimeType: 'application/json', temperature: 0.1, maxOutputTokens: 520 }
+    });
+    const candidateText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    if(!candidateText) return { checkedCount: compactItems.length, updatedCount: 0 };
+    let cleanJson = candidateText.trim();
+    if(cleanJson.startsWith('```')) cleanJson = cleanJson.replace(/^```(?:json)?\s*/i,'').replace(/```\s*$/,'').trim();
+    const parsed = JSON.parse(cleanJson);
+    const updates = Array.isArray(parsed?.u) ? parsed.u : [];
+    const allTx = getTX();
+    const nowIso = new Date().toISOString();
+    let updatedCount = 0;
+
+    for(const u of updates){
+      const cIdx = Number(u?.i);
+      if(!Number.isInteger(cIdx) || !candidates[cIdx]) continue;
+      const targetTx = candidates[cIdx];
+      const arrIdx = allTx.findIndex(x => x.id === targetTx.id);
+      if(arrIdx < 0 || allTx[arrIdx].manualEdited) continue;
+      const nextTitle = cleanSpeechDuplicates(u.n || '') || allTx[arrIdx].title;
+      const rawCatVal = u.c !== undefined ? cats[Number(u.c)] : null;
+      const matchedCat = rawCatVal || allTx[arrIdx].category;
+      let nextCat = activeCategory(matchedCat, allTx[arrIdx].type);
+      if(allTx[arrIdx].type === 'expense' && nextCat === 'Lainnya' && allTx[arrIdx].category !== 'Lainnya'){
+        nextCat = allTx[arrIdx].category;
+      }
+      let nextPocketId = allTx[arrIdx].pocketId ?? null;
+      if(allTx[arrIdx].type !== 'income' && personalPockets.length && u.p !== undefined && u.p !== null){
+        const pIdx = Number(u.p);
+        if(pIdx === -1) nextPocketId = 'bebas';
+        else if(Number.isInteger(pIdx) && personalPockets[pIdx]) nextPocketId = personalPockets[pIdx].id;
+      }
+      const pocketChanged = nextPocketId !== (allTx[arrIdx].pocketId ?? null);
+      if(nextTitle === allTx[arrIdx].title && (nextCat === allTx[arrIdx].category || (allTx[arrIdx].type === 'expense' && nextCat === 'Lainnya')) && !pocketChanged) continue;
+
+      if(!allTx[arrIdx].aiPreviousTitle) allTx[arrIdx].aiPreviousTitle = allTx[arrIdx].title;
+      if(!allTx[arrIdx].aiPreviousCategory) allTx[arrIdx].aiPreviousCategory = allTx[arrIdx].category;
+      allTx[arrIdx].title = nextTitle;
+      if(!(allTx[arrIdx].type === 'expense' && nextCat === 'Lainnya')){
+        allTx[arrIdx].category = nextCat;
+        allTx[arrIdx].icon = icon(nextCat, allTx[arrIdx].type);
+        allTx[arrIdx].aiScreenedAt = nowIso;
+      }
+      if(pocketChanged) allTx[arrIdx].pocketId = nextPocketId;
+      allTx[arrIdx].updatedAt = nowIso;
+      learnCategory(nextTitle, allTx[arrIdx].category);
+      if(typeof learnPocket === 'function' && nextPocketId && nextPocketId !== 'bebas'){
+        learnPocket(nextTitle, nextPocketId);
+      }
+      updatedCount++;
+    }
+    if(updatedCount > 0){
+      saveTX(allTx);
+      render();
+      const box = previewBoxId ? $(previewBoxId) : null;
+      if(box){
+        box.className = 'pratinjau';
+        box.style.display = 'block';
+        box.innerHTML = `✨ <strong>Dikoreksi AI:</strong> ${updatedCount} transaksi dirapikan otomatis`;
+        setTimeout(() => { if(box.textContent.includes('Dikoreksi AI:')) box.style.display = 'none'; }, 2800);
+      }
+    }
+    return { checkedCount: compactItems.length, updatedCount };
+  } catch(err) {
+    console.warn('[ArusKas] Batch AI refine skipped:', err);
+    return { checkedCount: 0, updatedCount: 0 };
   }
 }
 
@@ -5574,16 +5821,26 @@ async function aiCorrectTransactionText(rawText, apiKey){
   const cleanInput=cleanSpeechDuplicates(rawText);
   if(!cleanInput) throw new Error('Teks transaksi kosong');
   const cats=getCatList();
-  const catIdxStr=cats.map((c,i)=>`${i}:${c}`).join(',');
+  const catIdxStr=cats.map((c,i)=>c==='Lainnya'?null:`${i}:${c}`).filter(Boolean).join(',');
   const activeST=getActiveSTSession();
-  const systemPrompt=`Koreksi typo/suara transaksi ID.JSON:{"n":"str","a":num,"c":idx,"k":"e|i","s":"p|s"} (a=bulat 50rb->50000,k=e/i,s=p/s)\nc:${catIdxStr}`;
+  const personalPockets = (typeof getPockets === 'function' ? getPockets() : []).filter(p => {
+    if(!p || p.id === 'bebas') return false;
+    const active = typeof isPocketActive === 'function' ? isPocketActive(p) : p.isActive !== false;
+    if(!active) return false;
+    const isST = typeof isDedicatedSTPocket === 'function' ? isDedicatedSTPocket(p) : /(?:^|\s)st\b|surat\s*tugas|\bdinas\b/i.test(p.name || '');
+    return !isST;
+  });
+  const activePocketsInfo = personalPockets.length ? personalPockets.map((p,i)=>`${i}:${p.name}(${p.id})`).join(',') : '';
+  const activeSTInfo = activeST ? `${activeST.label}(${activeST.id})` : '';
+  const pocketSchemaHint = activePocketsInfo ? ',"pocketId":"id|bebas|null"' : '';
+  const systemPrompt=`Koreksi typo/suara transaksi ID.Jangan pakai Lainnya untuk pengeluaran.JSON:{"n":"str","a":num,"c":idx,"k":"e|i","s":"p|s"${pocketSchemaHint}} (a=bulat 50rb->50000,k=e/i,s=p/s)\nc:${catIdxStr}` + (activePocketsInfo ? `\np:${activePocketsInfo}` : '') + (activeSTInfo ? `\nst:${activeSTInfo}` : '');
   const userPrompt=activeST?`${cleanInput}\n[dinas]`:cleanInput;
 
   const payload={
     feature:'voice_full',
     systemInstruction:{parts:[{text:systemPrompt}]},
     contents:[{parts:[{text:userPrompt}]}],
-    generationConfig:{responseMimeType:'application/json',temperature:0.1,maxOutputTokens:96}
+    generationConfig:{responseMimeType:'application/json',temperature:0.1,maxOutputTokens:180}
   };
   const data=await callGeminiWithRollingKeys(payload);
   const candidateText=data.candidates?.[0]?.content?.parts?.[0]?.text;
@@ -5595,15 +5852,30 @@ async function aiCorrectTransactionText(rawText, apiKey){
   const raw=JSON.parse(cleanJson);
   const rawCat=raw.c!==undefined?raw.c:raw.category;
   const catByIdx=(typeof rawCat==='number'||/^\d+$/.test(String(rawCat)))?cats[Number(rawCat)]:null;
-  const resolvedCat=catByIdx||cats.find(c=>norm(c)===norm(String(rawCat||'')))||String(rawCat||'Lainnya');
-  return {
+  const resolvedType=(raw.k === 'i' || raw.type === 'income') ? 'income' : 'expense';
+  let resolvedCat=catByIdx||cats.find(c=>norm(c)===norm(String(rawCat||'')))||String(rawCat||'Lainnya');
+  if(resolvedType === 'expense' && resolvedCat === 'Lainnya' && typeof smartInferCat === 'function'){
+    const inferredFallback = smartInferCat(`${raw.n || raw.title || ''} ${cleanInput}`, 'expense', cats, getTX());
+    if(inferredFallback && inferredFallback !== 'Lainnya') resolvedCat = inferredFallback;
+  }
+  let resolvedPocketId = undefined;
+  if(raw.pocketId !== undefined && raw.pocketId !== null && raw.pocketId !== ''){
+    if(raw.pocketId === 'bebas') resolvedPocketId = 'bebas';
+    else {
+      const matchedP = personalPockets.find(p => p.id === raw.pocketId || norm(p.name) === norm(String(raw.pocketId)));
+      if(matchedP) resolvedPocketId = matchedP.id;
+    }
+  }
+  const result = {
     title: raw.n || raw.title || cleanInput,
     amount: Number(raw.a ?? raw.amount) || 0,
     category: resolvedCat,
-    type: (raw.k === 'i' || raw.type === 'income') ? 'income' : 'expense',
+    type: resolvedType,
     source: (raw.s === 's' || raw.source === 'st') ? 'st' : 'personal',
     note: raw.note || ''
   };
+  if(resolvedPocketId !== undefined) result.pocketId = resolvedPocketId;
+  return result;
 }
 
 async function triggerAiCorrection(inputId){
@@ -5654,10 +5926,30 @@ async function triggerAiCorrection(inputId){
   }
 }
 
-let recognition=null, isListening=false, voiceStarting=false, voiceUserCancelled=false, voiceSilenceTimer=null, voiceMaxTimer=null;
+let recognition=null, isListening=false, voiceStarting=false, voiceUserCancelled=false, voiceSilenceTimer=null, voiceMaxTimer=null, voiceNoticeTimer=null;
+function clearVoiceNoticeTimer(){
+  if(voiceNoticeTimer){ clearTimeout(voiceNoticeTimer); voiceNoticeTimer=null; }
+}
+function showTransientVoiceNotice(box, html, isBad=true, durationMs=2500){
+  clearVoiceNoticeTimer();
+  if(!box) return;
+  box.className = isBad ? 'pratinjau bad' : 'pratinjau';
+  box.dataset.voiceNotice = '1';
+  box.style.display = 'block';
+  box.innerHTML = html;
+  voiceNoticeTimer = setTimeout(()=>{
+    voiceNoticeTimer = null;
+    if(box && !isListening && box.dataset.voiceNotice === '1'){
+      delete box.dataset.voiceNotice;
+      box.innerHTML = '';
+      box.style.display = 'none';
+    }
+  }, durationMs);
+}
 function cancelVoiceSession(){
   voiceStarting=false;
   voiceUserCancelled=true;
+  clearVoiceNoticeTimer();
   if(voiceSilenceTimer){ clearTimeout(voiceSilenceTimer); voiceSilenceTimer=null; }
   if(voiceMaxTimer){ clearTimeout(voiceMaxTimer); voiceMaxTimer=null; }
   if(recognition){
@@ -5668,7 +5960,7 @@ function cancelVoiceSession(){
   setListeningState(false);
   const targetId=page==='add'?'focusPreview':'quickPreview';
   const b=$(targetId);
-  if(b)b.style.display='none';
+  if(b){ delete b.dataset.voiceNotice; b.innerHTML=''; b.style.display='none'; }
 }
 function setListeningState(listening){
   isListening=listening;
@@ -5703,10 +5995,12 @@ function initVoiceInput(){
       cancelVoiceSession();
       return;
     }
+    clearVoiceNoticeTimer();
     setListeningState(true);
     recognizedText='';
     const box=$(page==='add'?'focusPreview':'quickPreview');
     if(box){
+      delete box.dataset.voiceNotice;
       box.className='pratinjau';
       box.style.display='block';
       box.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
@@ -5755,6 +6049,8 @@ function initVoiceInput(){
 
     const box=$(page==='add'?'focusPreview':'quickPreview');
     if(box){
+      clearVoiceNoticeTimer();
+      delete box.dataset.voiceNotice;
       box.className='pratinjau';
       box.style.display='block';
       box.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
@@ -5787,9 +6083,15 @@ function initVoiceInput(){
       return;
     }
     setListeningState(false);
+    if(e.error==='aborted' && voiceUserCancelled){
+      voiceUserCancelled=false;
+      return;
+    }
     const box=$(page==='add'?'focusPreview':'quickPreview');
     let errMsg='Input suara terhenti: '+(e.error||'error');
-    if(e.error==='not-allowed'||e.error==='service-not-allowed'){
+    if(e.error==='aborted'){
+      errMsg='Input suara dihentikan.';
+    }else if(e.error==='not-allowed'||e.error==='service-not-allowed'){
       errMsg='Izin mikrofon ditolak atau diblokir.';
       if(location.protocol!=='https:'&&location.hostname!=='localhost'&&location.hostname!=='127.0.0.1'){
         errMsg+='\n\nCatatan: Browser HP otomatis memblokir mikrofon pada HTTP IP lokal. Silakan gunakan versi HTTPS di: https://kas.bpservice.web.id/';
@@ -5804,9 +6106,7 @@ function initVoiceInput(){
       alert(errMsg);
     }
     if(box&&errMsg){
-      box.className='pratinjau bad';
-      box.style.display='block';
-      box.innerHTML='⚠️ '+esc(errMsg);
+      showTransientVoiceNotice(box,'⚠️ '+esc(errMsg),true,2500);
     }
   };
 
@@ -5858,6 +6158,7 @@ function initVoiceInput(){
             amount:cleanAmount,
             type:cleanType,
             category:cleanCat,
+            pocketId:aiRes.pocketId,
             note:aiRes.note||'Input Suara (AI)',
             rawInput:'suara: '+val,
             source:aiRes.source==='st'?'st':'personal'
@@ -5932,9 +6233,7 @@ async function toggleVoiceInput(){
     setListeningState(false);
     const box = $(page === 'add' ? 'focusPreview' : 'quickPreview');
     if(box){
-      box.className = 'pratinjau bad';
-      box.style.display = 'block';
-      box.innerHTML = '⚠️ Gagal memulai mikrofon: ' + esc(err.message || err);
+      showTransientVoiceNotice(box, '⚠️ Gagal memulai mikrofon: ' + esc(err.message || err), true, 2500);
     }
   }
 }
@@ -6111,10 +6410,10 @@ async function executeReceiptAiScan(file, apiKey){
   try{
     const base64Data=await compressImage(file, 720, 0.65);
     const activeCategories=getCatList();
-    const catIdxStr=activeCategories.map((c,i)=>`${i}:${c}`).join(',');
+    const catIdxStr=activeCategories.map((c,i)=>c==='Lainnya'?null:`${i}:${c}`).filter(Boolean).join(',');
     const systemPrompt=
-      'Ekstrak nota ID ke JSON:{"m":"str","d":"YYYY-MM-DD|null","t":num|null,"k":"e|i","r":[{"n":"str","a":num,"c":idx}]}\n'+
-      'm=nama toko/penerima;d=tgl cetak DD/MM/YYYY->YYYY-MM-DD(null jika kabur);t=total bayar akhir;r=produk harga akhir baris(abaikan subtotal/tunai/kembali/pajak/diskon,[] jika kabur).\n'+
+      'Ekstrak nota ID ke JSON:{"m":"str","d":"YYYY-MM-DD|null","t":num|null,"k":"e|i","c":idx,"r":[{"n":"str","a":num,"c":idx}]}\n'+
+      'm=nama toko/penerima;d=tgl cetak DD/MM/YYYY->YYYY-MM-DD(null jika kabur);t=total bayar akhir;c=kategori dominan isi belanja di foto(jangan pakai Lainnya);r=produk harga akhir baris(abaikan subtotal/tunai/kembali/pajak/diskon,[] jika kabur).Untuk toko ritel/Indomaret/Alfamart, lihat isi barang di struk(beras/gula/minyak->Dapur;kopi/permen/snack->Jajan;sabun/tisu/deterjen->Kebutuhan Rumah).\n'+
       'c:'+catIdxStr;
     const payload={
       feature:'receipt',
@@ -6147,6 +6446,7 @@ async function executeReceiptAiScan(file, apiKey){
       receiptDate: rawParsed.d!==undefined?rawParsed.d:(rawParsed.receiptDate||null),
       total: rawParsed.t!==undefined?rawParsed.t:rawParsed.total,
       type: (rawParsed.k==='i'||rawParsed.type==='income')?'income':'expense',
+      category: mapCat(rawParsed.c!==undefined?rawParsed.c:rawParsed.category),
       items: Array.isArray(rawParsed.r)?rawParsed.r.map(it=>({title:it.n||it.title||'',amount:it.a??it.amount,category:mapCat(it.c!==undefined?it.c:it.category)})):(rawParsed.items||[])
     }:rawParsed;
     const analysis=window.ReceiptAnalysis.chooseTransactions(parsed,activeCategories);
@@ -6163,12 +6463,12 @@ async function executeReceiptAiScan(file, apiKey){
       if(amount<=0) return;
       const type=parsed.type==='income'?'income':'expense';
       let cat=String(it.category||'').trim();
-      if(!cat) cat=analysis.mode==='total'?(type==='income'?'Pemasukan':'Belanja'):smartInferCat(cleanTitle, type, activeCategories, getTX());
+      if(!cat) cat=analysis.mode==='total'?(parsed.category&&parsed.category!=='Lainnya'?parsed.category:(type==='income'?'Pemasukan':smartInferCat(analysis.merchant, type, activeCategories, getTX()))):smartInferCat(cleanTitle, type, activeCategories, getTX());
       cat=activeCategory(cat, type);
       const catIcon=icon(cat, type);
       const chosenPocketId=$('scanManualPocketSelect')?.value||(activeInputDestination&&activeInputDestination!=='auto'&&activeInputDestination!=='st'?activeInputDestination:'');
       const itemNote='Foto Struk · '+analysis.merchant;
-      const itemPocketId=chosenPocketId==='bebas'?'bebas':(chosenPocketId||defaultTransactionPocket({type,category:cat,title:cleanTitle,source:'personal'}));
+      const itemPocketId=chosenPocketId==='bebas'?'bebas':(chosenPocketId||null);
 
       const newItem=tx({
         title:cleanTitle||'Transaksi',
@@ -6192,7 +6492,16 @@ async function executeReceiptAiScan(file, apiKey){
       if(selectionToken!==receiptSelectionToken)return;
       currentReceiptFile=null;
       receiptScanCompleted=true;
-      pendingItems.forEach(item=>{learnCategory(item.title,item.category);learnTitle(item.title,item.title)});
+      pendingItems.forEach(item=>{
+        if(!(typeof needsAiRefinement==='function' && needsAiRefinement(item.rawInput||item.title, item, false))){
+          learnCategory(item.title,item.category);
+        }
+        learnTitle(item.title,item.title);
+      });
+      const suspectReceiptItems = pendingItems.filter(item => typeof needsAiRefinement==='function' && needsAiRefinement(item.rawInput||item.title, item, false));
+      if(suspectReceiptItems.length && typeof aiRefineBatchTransactions==='function'){
+        aiRefineBatchTransactions(suspectReceiptItems, null);
+      }
       try{ render(); }catch(renderErr){ console.warn('Render non-fatal:', renderErr); }
       if(firstSaved){
         if($('scanManualTitle')) $('scanManualTitle').value=firstSaved.title;
@@ -6677,7 +6986,7 @@ function saveManual(){
   const manDate=$('manDate')?.value||dateInput(new Date());
   const manTime=$('manTime')?.value||`${String(new Date().getHours()).padStart(2,'0')}:${String(new Date().getMinutes()).padStart(2,'0')}`;
   const createdAt=new Date(`${manDate}T${manTime}:00`).toISOString();
-  const item=tx({title:$('manTitle').value||'Transaksi',amount:Number($('manAmount').value.replace(/\D/g,''))||parseAmount($('manAmount').value)||0,type:$('manType').value,category:catVal,icon:$('manIcon').value,note:$('manNote').value,rawInput:'manual',source:'personal',pocketId:manPocketVal||undefined,walletId:manWalletVal,createdAt});
+  const item=tx({title:$('manTitle').value||'Transaksi',amount:Number($('manAmount').value.replace(/\D/g,''))||parseAmount($('manAmount').value)||0,type:$('manType').value,category:catVal,icon:$('manIcon').value,note:$('manNote').value,rawInput:'manual',source:'personal',pocketId:manPocketVal||undefined,walletId:manWalletVal,manualEdited:true,createdAt});
   if(!item.amount){toast('Nominal belum valid. Isi angka lebih dari 0.');$('manAmount')?.focus();return}
   if(!manPocketVal)item.pocketId=manualTransactionPocket(item);
   saveTX([item,...getTX()]);
@@ -7966,33 +8275,138 @@ function initShareWaHandlers(){
     window.open('https://api.whatsapp.com/send?text='+encodeURIComponent(text),'_blank','noopener');
   });
 
+async function runLocalAiExpenseRevision(){
+  if(!hasConfiguredCustomAi() && !getGeminiApiKey()) return { checkedCount: 0, updatedCount: 0 };
+  const allTx = getTX();
+  const storeRe = /\b(?:indomaret|alfamart|alfamidi|lawson|familymart|superindo|hypermart|transmart|minimarket|supermarket|swalayan)\b/i;
+  const householdRe = /\b(?:sabun|sampo|deterjen|rinso|daia|sunlight|tisu|pembersih|wipol|baygon|odol|pasta gigi)\b/i;
+  const candidates = [];
+  for(const t of allTx){
+    if(!t || t.type !== 'expense' || t.source === 'st' || t.manualEdited || (t.txKind && t.txKind !== 'normal')) continue;
+    const isLainnya = t.category === 'Lainnya';
+    const isAmbiguousStore = storeRe.test(`${t.title||''} ${t.rawInput||''}`) && (t.category === 'Kebutuhan Rumah' || t.category === 'Belanja' || t.category === 'Belanja & Pakaian') && !householdRe.test(`${t.title||''} ${t.rawInput||''} ${t.note||''}`);
+    const hasConflict = typeof hasCategoryConflict === 'function' ? hasCategoryConflict(t.rawInput || t.title, t) : false;
+    if(isLainnya || isAmbiguousStore || hasConflict){
+      candidates.push(t);
+      if(candidates.length >= 20) break;
+    }
+  }
+  if(!candidates.length) return { checkedCount: 0, updatedCount: 0 };
+
+  const cats = getCatList();
+  const catIdxStr = cats.map((c, i) => c === 'Lainnya' ? null : `${i}:${c}`).filter(Boolean).join(',');
+  const personalPockets = getPockets().filter(p => p && p.id !== 'bebas' && isPocketActive(p) && !isDedicatedSTPocket(p));
+  const pocketIdxStr = personalPockets.length ? personalPockets.map((p, i) => `${i}:${p.name}`).join(',') : '';
+  const compactItems = candidates.map((t, idx) => {
+    const cleanRaw = String(t.rawInput || '').replace(/^(?:suara|foto):\s*/i, '').trim();
+    const detail = [cleanRaw, t.note].filter(s => s && s.toLowerCase() !== String(t.title||'').toLowerCase()).join(' · ').slice(0, 100);
+    const obj = {
+      i: idx,
+      t: String(t.title || '').slice(0, 70),
+      a: Number(t.amount) || 0,
+      c: cats.findIndex(x => x.toLowerCase() === String(t.category || '').toLowerCase())
+    };
+    if(detail) obj.d = detail;
+    if(personalPockets.length) obj.p = t.pocketId === 'bebas' ? -1 : personalPockets.findIndex(p => p.id === t.pocketId);
+    return obj;
+  });
+  const sysPrompt = pocketIdxStr
+    ? `Audit pengeluaran ID. Lihat isi aktual dari judul(t), detail(d), dan nominal(a). Untuk minimarket(Indomaret/Alfamart), kategorikan berdasar isi barang(sembako/gula/minyak/beras->Dapur & Bahan Makanan; kopi/permen/snack/minuman->Jajan & Nongkrong; sabun/tisu->Kebutuhan Rumah). JANGAN pernah pilih Lainnya; pilih kategori aktual terdekat & pos p(-1=Uang Bebas). JSON:{"u":[{"i":idx,"n":"judul rapi tanpa nominal","c":idx_kat,"p":idx_pos}]}\nc:${catIdxStr}\np:${pocketIdxStr}`
+    : `Audit pengeluaran ID. Lihat isi aktual dari judul(t), detail(d), dan nominal(a). Untuk minimarket, kategorikan berdasar isi barang. JANGAN pernah pilih Lainnya; pilih kategori aktual terdekat. JSON:{"u":[{"i":idx,"n":"judul rapi tanpa nominal","c":idx_kat}]}\nc:${catIdxStr}`;
+
+  const data = await callGeminiWithRollingKeys({
+    feature: 'screen_manual',
+    systemInstruction: { parts: [{ text: sysPrompt }] },
+    contents: [{ parts: [{ text: JSON.stringify(compactItems) }] }],
+    generationConfig: { responseMimeType: 'application/json', temperature: 0.1, maxOutputTokens: 520 }
+  });
+  const candidateText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+  if(!candidateText) return { checkedCount: candidates.length, updatedCount: 0 };
+  let cleanJson = candidateText.trim();
+  if(cleanJson.startsWith('```')) cleanJson = cleanJson.replace(/^```(?:json)?\s*/i,'').replace(/```\s*$/,'').trim();
+  const parsed = JSON.parse(cleanJson);
+  const updates = Array.isArray(parsed?.u) ? parsed.u : [];
+  const nowIso = new Date().toISOString();
+  let updatedCount = 0;
+
+  for(const u of updates){
+    const cIdx = Number(u?.i);
+    if(!Number.isInteger(cIdx) || !candidates[cIdx]) continue;
+    const targetTx = candidates[cIdx];
+    const nextTitle = cleanSpeechDuplicates(u.n || '') || targetTx.title;
+    const rawCat = u.c !== undefined ? cats[Number(u.c)] : null;
+    const nextCat = rawCat && rawCat !== 'Lainnya' ? activeCategory(rawCat, 'expense') : targetTx.category;
+    let nextPocketId = targetTx.pocketId ?? null;
+    if(personalPockets.length && u.p !== undefined && u.p !== null){
+      const pIdx = Number(u.p);
+      if(pIdx === -1) nextPocketId = 'bebas';
+      else if(Number.isInteger(pIdx) && personalPockets[pIdx]) nextPocketId = personalPockets[pIdx].id;
+    }
+    const pocketChanged = nextPocketId !== (targetTx.pocketId ?? null);
+    if(nextTitle === targetTx.title && (nextCat === targetTx.category || nextCat === 'Lainnya') && !pocketChanged) continue;
+
+    const arrIdx = allTx.findIndex(x => x.id === targetTx.id);
+    if(arrIdx < 0) continue;
+    if(!allTx[arrIdx].aiPreviousTitle) allTx[arrIdx].aiPreviousTitle = allTx[arrIdx].title;
+    if(!allTx[arrIdx].aiPreviousCategory) allTx[arrIdx].aiPreviousCategory = allTx[arrIdx].category;
+    allTx[arrIdx].title = nextTitle;
+    if(nextCat !== 'Lainnya'){
+      allTx[arrIdx].category = nextCat;
+      allTx[arrIdx].icon = icon(nextCat, 'expense');
+    }
+    if(pocketChanged) allTx[arrIdx].pocketId = nextPocketId;
+    allTx[arrIdx].aiScreenedAt = nowIso;
+    allTx[arrIdx].updatedAt = nowIso;
+    learnCategory(nextTitle, allTx[arrIdx].category);
+    if(nextPocketId && nextPocketId !== 'bebas') learnPocket(nextTitle, nextPocketId);
+    updatedCount++;
+  }
+  if(updatedCount > 0){
+    saveTX(allTx);
+    render();
+  }
+  return { checkedCount: candidates.length, updatedCount };
+}
+
 async function runManualAiScreening(){
-  if(!window.AccountSync?.isSignedIn?.()){
+  const signedIn = !!window.AccountSync?.isSignedIn?.();
+  const hasLocalAi = !!(hasConfiguredCustomAi() || getGeminiApiKey());
+  if(!signedIn && !hasLocalAi){
     window.openAccountModal?.();
     return;
   }
-  const btns=[$('txAiScreenBtn'),$('settingsAiScreenBtn')].filter(Boolean);
-  btns.forEach(b=>{b.disabled=true});
+  const btns=[$('homeAiScreenBtn'),$('txAiScreenBtn'),$('settingsAiScreenBtn')].filter(Boolean);
+  btns.forEach(b=>{b.disabled=true;b.classList.add('is-loading')});
   const banner=$('txAiScreenBanner');
-  if(banner){banner.className='pratinjau';banner.style.display='block';banner.innerHTML='✨ <span>AI sedang memeriksa transaksi yang meragukan...</span>'}
+  if(banner){banner.className='pratinjau';banner.style.display='block';banner.innerHTML='✨ <span>AI sedang memeriksa pengeluaran &amp; isi belanjaan...</span>'}
+  if($('homeAiScreenBtn')) toast('✨ AI sedang memeriksa pengeluaran...');
   try{
-    const res=await window.AccountSync.runAiScreen('suspects');
-    await window.AccountSync.refreshAiStatus?.();
+    let totalChecked = 0, totalUpdated = 0;
+    if(signedIn){
+      const res=await window.AccountSync.runAiScreen('suspects');
+      await window.AccountSync.refreshAiStatus?.();
+      totalChecked += Number(res?.checkedCount)||0;
+      totalUpdated += Number(res?.updatedCount)||0;
+    }
+    const localRes = await runLocalAiExpenseRevision();
+    totalChecked += Number(localRes?.checkedCount)||0;
+    totalUpdated += Number(localRes?.updatedCount)||0;
     render();
     if(banner){
       banner.style.display='block';
-      if(res.updatedCount>0){
-        banner.innerHTML=`<div>✨ <strong>AI merapikan ${res.updatedCount} dari ${res.checkedCount} transaksi.</strong> Ketuk transaksi berlabel <em>✨ AI</em> jika ingin kembalikan.</div>`;
+      if(totalUpdated>0){
+        banner.innerHTML=`<div>✨ <strong>AI merapikan ${totalUpdated} dari ${totalChecked} transaksi.</strong> Ketuk transaksi berlabel <em>✨ AI</em> jika ingin kembalikan.</div>`;
       }else{
-        banner.innerHTML=`<div>✅ <strong>Semua transaksi sudah rapi</strong> (${res.checkedCount} diperiksa).</div>`;
+        banner.innerHTML=`<div>✅ <strong>Semua transaksi sudah sesuai kategorinya</strong> (${totalChecked} diperiksa).</div>`;
       }
       setTimeout(()=>{if(banner.style.display!=='none')banner.style.display='none'},5000);
     }
-    toast(res.updatedCount>0?`✨ ${res.updatedCount} transaksi dirapikan AI.`:'✅ Tidak ada transaksi yang perlu dikoreksi.');
+    toast(totalUpdated>0?`✨ ${totalUpdated} transaksi dirapikan AI.`:'✅ Semua pengeluaran sudah sesuai kategorinya.');
   }catch(err){
     if(banner){banner.className='pratinjau bad';banner.style.display='block';banner.textContent='⚠️ '+(err.message||err)}
+    toast('⚠️ '+(err.message||'Revisi AI gagal dijalankan.'));
   }finally{
-    btns.forEach(b=>{b.disabled=false});
+    btns.forEach(b=>{b.disabled=false;b.classList.remove('is-loading')});
   }
 }
 
@@ -8355,15 +8769,8 @@ function renderWalletsHome(arr=getTX()){
 function renderQuickTemplates(){
   const wrap=$('homeQuickTemplates');
   if(!wrap)return;
-  const shortcuts=getSC().filter(s=>s&&s.showHome!==false).slice(0,6);
-  if(!shortcuts.length){
-    wrap.innerHTML='';
-    wrap.hidden=true;
-    return;
-  }
-  const items=shortcuts.map(s=>({cmd:s.amount?`${s.code} ${s.amount}`:`${s.code} `,icon:s.icon||'⚡',label:s.title,instant:!!s.amount}));
-  wrap.hidden=false;
-  wrap.innerHTML=items.map(it=>`<button type="button" class="quick-template-chip" data-action="use-quick-template" data-cmd="${esc(it.cmd)}" data-instant="${it.instant?'1':'0'}"><span>${esc(it.icon)}</span><span>${esc(it.label)}</span></button>`).join('');
+  wrap.innerHTML='';
+  wrap.hidden=true;
 }
 function renderHomeBillsAndDebts(arr=getTX()){
   const card=$('homeBillsDebtsCard'), recWrap=$('homeRecurringSummary'), debtWrap=$('homeDebtSummary');

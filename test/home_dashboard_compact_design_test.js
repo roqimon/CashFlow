@@ -19,7 +19,9 @@ test('orange home dashboard follows the approved header and single-card balance 
   assert.match(header, /id="pageTitle">Beranda/);
   assert.match(header, /id="pageSubtitle"/);
   assert.match(header, /class="home-cycle-pill"[\s\S]*id="homePeriod"/);
-  assert.match(header, /class="home-settings-btn" data-nav="settings"/);
+  assert.match(header, /id="homeAiScreenBtn"[^>]*data-action="run-ai-screen"/);
+  assert.doesNotMatch(header, /class="home-settings-btn"/);
+  assert.doesNotMatch(header, /id="accountOpenBtn"/);
   assert.match(html, /if\(page==='home'\)\{label\.textContent='Pintasan'/);
   assert.match(css, /\.page\[data-page="home"\] \.balance/);
   assert.match(css, /\.home-safe-row\s*\{/);

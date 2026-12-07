@@ -1,7 +1,7 @@
 (function(root){
   'use strict';
   const CORE_KEYS = [
-    'aruskas_shortcuts_v3_fixed','aruskas_catmem_v1','aruskas_titlemem_v1',
+    'aruskas_shortcuts_v3_fixed','aruskas_catmem_v1','aruskas_pocketmem_v1','aruskas_titlemem_v1',
     'aruskas_deleted_categories_v1','aruskas_category_records_v1',
     'aruskas_budget_pockets_v1','aruskas_budget_transfers_v1',
     'aruskas_free_balance_adjustments_v1','aruskas_savings_goals_v1',

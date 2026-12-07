@@ -17,7 +17,7 @@ const SESSION_MS = 30 * 24 * 60 * 60 * 1000;
 const MAX_BODY = 12 * 1024 * 1024;
 const MAX_BATCH = 20000;
 const DOCUMENT_KEYS = new Set([
-  'aruskas_shortcuts_v3_fixed', 'aruskas_catmem_v1', 'aruskas_titlemem_v1',
+  'aruskas_shortcuts_v3_fixed', 'aruskas_catmem_v1', 'aruskas_pocketmem_v1', 'aruskas_titlemem_v1',
   'aruskas_deleted_categories_v1', 'aruskas_category_records_v1',
   'aruskas_budget_pockets_v1', 'aruskas_budget_transfers_v1',
   'aruskas_free_balance_adjustments_v1', 'aruskas_savings_goals_v1',
@@ -313,8 +313,28 @@ function getSuspectCategoryReason(txPayload) {
     if (/\b(?:listrik|token|pln|pdam|wifi|indihome|pulsa|kuota)\b/.test(title) && !/tagihan|utilitas/i.test(cat)) return 'mismatch_tagihan';
     if (/\b(?:obat|apotek|apotik|dokter|klinik|rumah sakit|vitamin)\b/.test(title) && !/kesehatan/i.test(cat)) return 'mismatch_kesehatan';
     if (/\b(?:makan|sarapan|nasi|bakso|soto|ayam geprek|warteg|padang)\b/.test(title) && /transport|tagihan|kesehatan/i.test(cat)) return 'mismatch_makan';
+    if (/\b(?:kopi|permen|coklat|snack|cemilan|chiki|roti|es krim|boba)\b/.test(title) && !/jajan/i.test(cat)) return 'mismatch_jajan';
+    if (/\b(?:beras|minyak goreng|gula|gula pasir|telur|sayur|galon|elpiji)\b/.test(title) && !/dapur|bahan makanan/i.test(cat)) return 'mismatch_dapur';
+    if (/\b(?:indomaret|alfamart|alfamidi|superindo|hypermart|minimarket|supermarket|shopee|tokopedia|lazada|tiktok shop|blibli)\b/.test(title) && /kebutuhan rumah|belanja/i.test(cat) && !/\b(?:sabun|sampo|deterjen|rinso|daia|sunlight|tisu|pembersih|wipol|baygon|odol|baju|kaos|celana|sepatu|sandal|skincare)\b/.test(title)) return 'ambiguous_minimarket';
   }
   return '';
+}
+
+async function getAccountPockets(accountId) {
+  const { rows } = await pool.query(
+    `SELECT payload FROM cashflow_documents
+     WHERE account_id = $1 AND is_deleted = false AND document_key = 'aruskas_budget_pockets_v1'
+     LIMIT 1`,
+    [accountId]
+  );
+  const raw = Array.isArray(rows[0]?.payload) ? rows[0].payload : [];
+  return raw.filter(p => {
+    if (!p || p.id === 'bebas' || p.isActive === false) return false;
+    const name = String(p.name || '').toLowerCase();
+    const cats = Array.isArray(p.categories) ? p.categories.map(c => String(c || '').toLowerCase().trim()) : [];
+    const isST = /(?:^|\s)st\b|surat\s*tugas|\bdinas\b/.test(name) || cats.some(c => ['st', 'dinas', 'surat tugas'].includes(c));
+    return !isST;
+  });
 }
 
 async function getAccountCategories(accountId) {
@@ -345,7 +365,9 @@ async function runScreeningForAccount(accountId, { trigger = 'manual', scope = '
   const candidates = [];
   for (const row of rows) {
     const p = row.payload;
-    if (!p || p.aiScreenedAt || p.manualEdited || (p.txKind && p.txKind !== 'normal')) continue;
+    if (!p || p.manualEdited || (p.txKind && p.txKind !== 'normal')) continue;
+    const isExpenseLainnya = p.type !== 'income' && String(p.category || 'Lainnya') === 'Lainnya';
+    if (p.aiScreenedAt && !isExpenseLainnya) continue;
     const reason = getSuspectCategoryReason(p);
     if (scope === 'recent') {
       const createdWib = p.createdAt ? new Date(new Date(p.createdAt).getTime() + 7 * 3600 * 1000).toISOString().slice(0, 10) : '';
@@ -366,20 +388,32 @@ async function runScreeningForAccount(accountId, { trigger = 'manual', scope = '
   }
 
   const cats = await getAccountCategories(accountId);
-  const catIdxStr = cats.map((c, i) => `${i}:${c}`).join(',');
-  const compactItems = candidates.map((c, idx) => ({
-    i: idx,
-    t: String(c.payload.title || '').slice(0, 80),
-    k: c.payload.type === 'income' ? 'i' : 'e',
-    c: cats.findIndex(x => x.toLowerCase() === String(c.payload.category || '').toLowerCase())
-  }));
-  const sysPrompt = `Audit typo & kategori transaksi ID. Hanya kembalikan item yang perlu diperbaiki di array JSON {"u":[{"i":idx_item,"n":"judul rapi tanpa nominal","c":idx_kat}]}.\nJika sudah benar jangan masukkan.\nc:${catIdxStr}`;
+  const pockets = await getAccountPockets(accountId);
+  const catIdxStr = cats.map((c, i) => c === 'Lainnya' ? null : `${i}:${c}`).filter(Boolean).join(',');
+  const pocketIdxStr = pockets.length ? pockets.map((p, i) => `${i}:${p.name}`).join(',') : '';
+  const compactItems = candidates.map((c, idx) => {
+    const cleanRaw = String(c.payload.rawInput || '').replace(/^(?:suara|foto):\s*/i, '').trim();
+    const detail = [cleanRaw, c.payload.note].filter(s => s && s.toLowerCase() !== String(c.payload.title || '').toLowerCase()).join(' · ').slice(0, 100);
+    const obj = {
+      i: idx,
+      t: String(c.payload.title || '').slice(0, 80),
+      a: Number(c.payload.amount) || 0,
+      k: c.payload.type === 'income' ? 'i' : 'e',
+      c: cats.findIndex(x => x.toLowerCase() === String(c.payload.category || '').toLowerCase()),
+      p: c.payload.pocketId === 'bebas' ? -1 : pockets.findIndex(p => p.id === c.payload.pocketId)
+    };
+    if (detail) obj.d = detail;
+    return obj;
+  });
+  const sysPrompt = pocketIdxStr
+    ? `Audit typo, kategori, & pos transaksi ID. Lihat isi aktual dari judul(t), detail(d), dan nominal(a). Utamakan isi barang jika minimarket(beras/gula/minyak->Dapur;kopi/permen/snack->Jajan;sabun/tisu->Rumah). JANGAN pernah pakai kategori 'Lainnya' untuk pengeluaran; pilih kategori aktual terdekat. Hanya kembalikan item yg perlu diperbaiki di JSON {"u":[{"i":idx_item,"n":"judul rapi tanpa nominal","c":idx_kat,"p":idx_pos}]}.\nJika p=-1 artinya Uang Bebas. Jika sudah benar jangan masukkan.\nc:${catIdxStr}\np:${pocketIdxStr}`
+    : `Audit typo & kategori transaksi ID. Lihat isi aktual dari judul(t), detail(d), dan nominal(a). JANGAN pernah pakai kategori 'Lainnya' untuk pengeluaran. Hanya kembalikan item yang perlu diperbaiki di array JSON {"u":[{"i":idx_item,"n":"judul rapi tanpa nominal","c":idx_kat}]}.\nJika sudah benar jangan masukkan.\nc:${catIdxStr}`;
   const aiResult = await callUpstreamAi({
     messages: [
       { role: 'system', content: sysPrompt },
       { role: 'user', content: JSON.stringify(compactItems) }
     ],
-    max_tokens: 450,
+    max_tokens: 520,
     temperature: 0.1,
     response_format: { type: 'json_object' }
   });
@@ -397,8 +431,16 @@ async function runScreeningForAccount(accountId, { trigger = 'manual', scope = '
   for (const u of updates) {
     const idx = Number(u?.i);
     if (!Number.isInteger(idx) || idx < 0 || idx >= candidates.length) continue;
-    const catVal = u.c !== undefined ? cats[Number(u.c)] : null;
-    updateMap.set(idx, { title: String(u.n || '').trim(), category: catVal });
+    const rawCatVal = u.c !== undefined ? cats[Number(u.c)] : null;
+    const isExpense = candidates[idx]?.payload?.type !== 'income';
+    const catVal = (isExpense && rawCatVal === 'Lainnya') ? null : rawCatVal;
+    let pocketVal;
+    if (pockets.length && u.p !== undefined && u.p !== null) {
+      const pIdx = Number(u.p);
+      if (pIdx === -1) pocketVal = 'bebas';
+      else if (Number.isInteger(pIdx) && pockets[pIdx]) pocketVal = pockets[pIdx].id;
+    }
+    updateMap.set(idx, { title: String(u.n || '').trim(), category: catVal, pocketId: pocketVal });
   }
 
   const nowIso = new Date().toISOString();
@@ -414,11 +456,14 @@ async function runScreeningForAccount(accountId, { trigger = 'manual', scope = '
       if (next) {
         const nextTitle = next.title || item.payload.title;
         const nextCat = next.category || item.payload.category;
-        if (nextTitle !== item.payload.title || nextCat !== item.payload.category) {
+        const nextPocketId = next.pocketId !== undefined ? next.pocketId : item.payload.pocketId;
+        const pocketChanged = next.pocketId !== undefined && nextPocketId !== item.payload.pocketId;
+        if (nextTitle !== item.payload.title || nextCat !== item.payload.category || pocketChanged) {
           nextPayload.aiPreviousTitle = item.payload.title;
           nextPayload.aiPreviousCategory = item.payload.category;
           nextPayload.title = nextTitle;
           nextPayload.category = nextCat;
+          if (next.pocketId !== undefined && item.payload.type !== 'income') nextPayload.pocketId = nextPocketId;
           nextPayload.updatedAt = nowIso;
           changed = true;
           changes.push({
@@ -426,7 +471,9 @@ async function runScreeningForAccount(accountId, { trigger = 'manual', scope = '
             oldTitle: item.payload.title,
             newTitle: nextTitle,
             oldCategory: item.payload.category,
-            newCategory: nextCat
+            newCategory: nextCat,
+            oldPocketId: item.payload.pocketId || null,
+            newPocketId: nextPayload.pocketId || null
           });
         }
       }
@@ -613,6 +660,82 @@ function generateFamilyInviteCode() {
   return code;
 }
 
+function pickCategoryIcon(category, type) {
+  if (type === 'income') return '💰';
+  const c = String(category || '').toLowerCase();
+  if (/dapur|bahan makanan/.test(c)) return '🛒';
+  if (/makan/.test(c)) return '🍽️';
+  if (/jajan|nongkrong/.test(c)) return '☕';
+  if (/kebutuhan rumah|rumah/.test(c)) return '🏠';
+  if (/tagihan|utilitas/.test(c)) return '💡';
+  if (/transport/.test(c)) return '⛽';
+  if (/anak|pendidikan/.test(c)) return '🎓';
+  if (/kesehatan/.test(c)) return '💊';
+  if (/belanja|pakaian/.test(c)) return '🛍️';
+  if (/sosial|sedekah/.test(c)) return '🤲';
+  if (/hiburan|hobi/.test(c)) return '🎟️';
+  if (/cicilan|finansial/.test(c)) return '💳';
+  return '⚡';
+}
+
+async function refineIngestedTransactionWithAi(accountId, parsedTx, rawText) {
+  if (!parsedTx || parsedTx.type === 'income') return parsedTx;
+  const reason = getSuspectCategoryReason(parsedTx);
+  const isAmbiguous = /\b(?:indomaret|alfamart|alfamidi|lawson|familymart|superindo|hypermart|transmart|minimarket|supermarket|swalayan|shopee|tokopedia|lazada|tiktok shop|blibli)\b/i.test(String(rawText || ''));
+  if (!reason && !isAmbiguous) return parsedTx;
+  if (!getConfiguredAiProviders().length) return parsedTx;
+
+  try {
+    const cats = await getAccountCategories(accountId);
+    const pockets = await getAccountPockets(accountId);
+    const catIdxStr = cats.map((c, i) => c === 'Lainnya' ? null : `${i}:${c}`).filter(Boolean).join(',');
+    const pocketIdxStr = pockets.length ? pockets.map((p, i) => `${i}:${p.name}`).join(',') : '';
+    const sysPrompt = pocketIdxStr
+      ? `Audit typo, kategori, & pos transaksi ID. Lihat teks input, nominal, & isi barang. JANGAN pilih Lainnya untuk pengeluaran; pilih kategori aktual terdekat & pos p(-1=Uang Bebas). JSON:{"n":"judul rapi tanpa nominal","c":idx_kat,"p":idx_pos}\nc:${catIdxStr}\np:${pocketIdxStr}`
+      : `Audit typo & kategori transaksi ID. JANGAN pilih Lainnya untuk pengeluaran; pilih kategori aktual terdekat. JSON:{"n":"judul rapi tanpa nominal","c":idx_kat}\nc:${catIdxStr}`;
+    const userMsg = `${parsedTx.title} | detail:${String(rawText || '').slice(0, 140)} | Rp${parsedTx.amount}`;
+    const aiResult = await callUpstreamAi({
+      messages: [
+        { role: 'system', content: sysPrompt },
+        { role: 'user', content: userMsg }
+      ],
+      max_tokens: 180,
+      temperature: 0.1,
+      response_format: { type: 'json_object' }
+    });
+    await recordAiUsage(accountId, 'ingest_refine', aiResult);
+    let clean = String(aiResult.text || '').trim();
+    if (clean.startsWith('```')) clean = clean.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '').trim();
+    const ai = JSON.parse(clean);
+    const nextTitle = String(ai.n || '').trim() || parsedTx.title;
+    const rawCat = ai.c !== undefined ? cats[Number(ai.c)] : null;
+    const nextCat = (rawCat && rawCat !== 'Lainnya') ? rawCat : parsedTx.category;
+    let nextPocketId = parsedTx.pocketId ?? null;
+    if (pockets.length && ai.p !== undefined && ai.p !== null) {
+      const pIdx = Number(ai.p);
+      if (pIdx === -1) nextPocketId = 'bebas';
+      else if (Number.isInteger(pIdx) && pockets[pIdx]) nextPocketId = pockets[pIdx].id;
+    }
+    const changed = nextTitle !== parsedTx.title || nextCat !== parsedTx.category || nextPocketId !== (parsedTx.pocketId ?? null);
+    if (!changed) return parsedTx;
+    const nowIso = new Date().toISOString();
+    return {
+      ...parsedTx,
+      aiPreviousTitle: parsedTx.title,
+      aiPreviousCategory: parsedTx.category,
+      title: nextTitle,
+      category: nextCat,
+      icon: pickCategoryIcon(nextCat, parsedTx.type),
+      pocketId: nextPocketId,
+      aiScreenedAt: nextCat !== 'Lainnya' ? nowIso : null,
+      updatedAt: nowIso
+    };
+  } catch (err) {
+    console.warn('[CashFlow ingest AI refine skipped]', err?.message || err);
+    return parsedTx;
+  }
+}
+
 function parseIndonesianIngestText(raw) {
   const text = String(raw || '').replace(/\s+/g, ' ').trim();
   if (!text) return null;
@@ -751,10 +874,11 @@ async function handle(req, res) {
         [tokenHash(rawToken)]
       );
       if (!rows[0]) return json(res, 401, { error: 'Token webhook tidak valid atau telah dicabut.' });
-      const parsed = parseIndonesianIngestText(data.text);
-      if (!parsed) return json(res, 400, { error: 'Format pesan belum terbaca. Contoh: "makan siang 25rb".' });
+      const rawParsed = parseIndonesianIngestText(data.text);
+      if (!rawParsed) return json(res, 400, { error: 'Format pesan belum terbaca. Contoh: "makan siang 25rb".' });
       const accountId = rows[0].account_id;
       const authorEmail = rows[0].email;
+      const parsed = await refineIngestedTransactionWithAi(accountId, rawParsed, data.text);
       const family = data.shareToFamily ? await getAccountFamilyInfo(accountId) : null;
       if (family) {
         parsed.familyLedgerId = family.id;
