@@ -1792,7 +1792,7 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
 <div class="modal" id="receiptShareFallbackModal" aria-hidden="true"><div class="sheet receipt-share-fallback-sheet" role="dialog" aria-modal="true" aria-labelledby="receiptShareFallbackTitle"><div class="row"><h3 id="receiptShareFallbackTitle" style="margin:0">Simpan foto untuk WhatsApp</h3><button class="icon-btn" id="receiptShareFallbackClose" type="button" aria-label="Tutup">×</button></div><p class="muted">Perangkat ini belum bisa membagikan semua foto langsung. Unduh tiap foto, lalu lampirkan dari WhatsApp.</p><div id="receiptShareFallbackList"></div><label class="receipt-share-fallback-text">Pesan yang akan dikirim<textarea id="receiptShareFallbackText" readonly rows="4"></textarea></label><button class="primary" id="receiptShareFallbackWhatsApp" type="button">Buka WhatsApp dengan pesan</button></div></div>
 <div class="modal" id="photoChoiceModal" aria-hidden="true"><div class="sheet" role="dialog" aria-modal="true" style="max-width:380px;text-align:center;border-radius:26px;padding:22px 18px"><div style="width:52px;height:52px;border-radius:50%;background:#eaf6ef;color:var(--green);font-size:26px;display:grid;place-items:center;margin:0 auto 12px">📷</div><h3 style="margin:0 0 6px;font-size:18px">Pilih Sumber Nota</h3><p class="muted" style="margin:0 0 18px;font-size:12.5px;line-height:1.4">Ambil foto struk dengan kamera, atau pilih foto/PDF nota (rental mobil, tiket kapal) dari perangkat.</p><div style="display:grid;gap:10px"><button class="primary" id="btnTakePhoto" type="button" style="min-height:48px;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px"><span>📸</span><span>Ambil Foto (Kamera Langsung)</span></button><button class="ghost" id="btnPickGallery" type="button" style="min-height:48px;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--surface2);border:1px solid var(--line)"><span>🖼️</span><span>Pilih dari Galeri / PDF</span></button><button class="ghost" id="btnCancelPhotoChoice" type="button" style="min-height:42px;font-size:13px;font-weight:700">Batal</button></div></div></div>
 <div class="modal" id="voiceNoticeModal" aria-hidden="true"><div class="sheet" role="dialog" aria-modal="true" style="max-width:390px;text-align:center;border-radius:26px;padding:22px 18px"><div style="width:52px;height:52px;border-radius:50%;background:#eaf6ef;color:var(--green);font-size:26px;display:grid;place-items:center;margin:0 auto 12px">🎙️</div><h3 style="margin:0 0 6px;font-size:18px">Fitur Suara di HP</h3><p class="muted" style="margin:0 0 16px;font-size:12.5px;line-height:1.45">Browser HP membatasi akses mikrofon web pada jaringan <strong>HTTP lokal</strong>. Untuk mencatat dengan suara:</p><div style="display:grid;gap:10px;text-align:left"><div style="background:var(--surface2);border:1px solid var(--line);border-radius:16px;padding:12px"><strong style="display:block;font-size:13px;color:var(--ink);margin-bottom:3px">1. Gunakan Dikte Keyboard HP (Paling Praktis)</strong><span class="muted" style="font-size:12px;line-height:1.35;display:block">Ketuk kotak input teks, lalu tekan tombol <strong>Mikrofon (🎙️)</strong> pada keyboard bawaan HP Anda.</span></div><div style="background:var(--surface2);border:1px solid var(--line);border-radius:16px;padding:12px"><strong style="display:block;font-size:13px;color:var(--ink);margin-bottom:3px">2. Buka Versi Resmi HTTPS</strong><span class="muted" style="font-size:12px;line-height:1.35;display:block">Buka web resmi ber-HTTPS di mana izin mikrofon diizinkan penuh oleh Google Chrome.</span><a href="https://kas.bpservice.web.id/" target="_blank" rel="noopener" class="primary" style="display:inline-flex;align-items:center;justify-content:center;margin-top:8px;padding:8px 14px;border-radius:999px;font-size:12px;text-decoration:none">Buka https://kas.bpservice.web.id/ ↗</a></div></div><div class="dialog-actions" style="margin-top:16px"><button class="primary" id="voiceNoticeClose" type="button" style="width:100%;min-height:44px">Saya Mengerti</button></div></div></div>
-<div class="modal" id="scanModal" aria-hidden="true"><div class="sheet" role="dialog" aria-modal="true" style="max-width:440px"><div class="row"><h3 style="margin:0">Catat dari Nota</h3><button class="icon-btn" data-action="close-scan-modal" type="button">×</button></div><div style="margin:10px 0;text-align:center"><img id="scanPreviewImg" src="" alt="Pratinjau Nota" style="max-height:160px;max-width:100%;border-radius:14px;border:1px solid var(--line);object-fit:contain;background:var(--surface2)"></div><div id="scanStatusBox" class="pratinjau" style="margin-bottom:12px;display:block"></div><button class="ghost" id="scanAiRetryBtn" type="button" hidden style="width:100%;margin:0 0 10px;min-height:42px;font-weight:800">🤖 Baca ulang dengan AI</button><input type="hidden" id="scanApiKeyInput"><button type="button" id="scanAnalyzeBtn" style="display:none"></button><div class="form-grid" id="scanManualSection"><label class="wide">Pos Anggaran<select id="scanManualPocketSelect" style="width:100%"></select></label><label>Keterangan / Toko<input id="scanManualTitle" placeholder="Contoh: Indomaret, Makan Siang" autocomplete="off"></label><label>Nominal<input id="scanManualAmount" inputmode="numeric" placeholder="Contoh: 45.000" autocomplete="off"></label><label class="wide">Tanggal nota<input id="scanManualDate" type="date"></label><label class="wide" id="scanSplitRow" hidden><span style="display:flex;align-items:center;gap:8px;font-weight:800"><input type="checkbox" id="scanSplitToggle" style="width:18px;height:18px;margin:0;flex:0 0 auto"><span id="scanSplitLabel">Pecah per hari</span></span></label><label class="wide">Kategori<select id="scanManualCategory"></select></label></div><div class="dialog-actions" style="margin-top:14px"><button class="ghost" data-action="close-scan-modal" type="button">Batal</button><button class="primary" id="scanManualSaveBtn" type="button">Simpan Transaksi</button></div></div></div>
+<div class="modal" id="scanModal" aria-hidden="true"><div class="sheet" role="dialog" aria-modal="true" style="max-width:440px"><div class="row"><h3 style="margin:0">Catat dari Nota</h3><button class="icon-btn" data-action="close-scan-modal" type="button">×</button></div><div style="margin:10px 0;text-align:center"><img id="scanPreviewImg" src="" alt="Pratinjau Nota" style="max-height:160px;max-width:100%;border-radius:14px;border:1px solid var(--line);object-fit:contain;background:var(--surface2)"></div><div id="scanStatusBox" class="pratinjau" style="margin-bottom:12px;display:block"></div><button class="ghost" id="scanAiRetryBtn" type="button" hidden style="width:100%;margin:0 0 10px;min-height:42px;font-weight:800">🤖 Baca ulang dengan AI</button><input type="hidden" id="scanApiKeyInput"><button type="button" id="scanAnalyzeBtn" style="display:none"></button><div id="scanDraftSection" hidden style="margin-bottom:12px"><div id="scanDraftSummary" style="font-size:12px;font-weight:800;color:var(--muted);margin-bottom:6px"></div><div id="scanDraftList" style="display:grid;gap:8px"></div><button class="ghost" id="scanDraftAddBtn" type="button" style="width:100%;margin-top:8px;min-height:40px;font-size:12.5px;font-weight:800">＋ Tambah baris</button><button class="primary" id="scanDraftSaveBtn" type="button" style="width:100%;margin-top:8px;min-height:44px">Simpan Semua</button></div><div class="form-grid" id="scanManualSection"><label class="wide">Pos Anggaran<select id="scanManualPocketSelect" style="width:100%"></select></label><label>Keterangan / Toko<input id="scanManualTitle" placeholder="Contoh: Indomaret, Makan Siang" autocomplete="off"></label><label>Nominal<input id="scanManualAmount" inputmode="numeric" placeholder="Contoh: 45.000" autocomplete="off"></label><label class="wide">Tanggal nota<input id="scanManualDate" type="date"></label><label class="wide" id="scanSplitRow" hidden><span style="display:flex;align-items:center;gap:8px;font-weight:800"><input type="checkbox" id="scanSplitToggle" style="width:18px;height:18px;margin:0;flex:0 0 auto"><span id="scanSplitLabel">Pecah per hari</span></span></label><label class="wide">Kategori<select id="scanManualCategory"></select></label></div><div class="dialog-actions" style="margin-top:14px"><button class="ghost" data-action="close-scan-modal" type="button">Batal</button><button class="primary" id="scanManualSaveBtn" type="button">Simpan Transaksi</button></div></div></div>
 <div class="modal" id="aiUsageModal" aria-hidden="true"><div class="sheet" role="dialog" aria-modal="true" style="max-width:460px"><div class="row"><div><h3 style="margin:0">Pengeluaran & Beban Token AI</h3><p id="aiUsageSub" class="muted" style="margin:3px 0 0;font-size:11.5px">Memuat data pemakaian...</p></div><button class="icon-btn" data-action="close-ai-usage" type="button" aria-label="Tutup">×</button></div><div id="aiUsageBody" style="margin-top:10px;display:grid;gap:10px;max-height:65vh;overflow-y:auto"></div><div class="dialog-actions" style="margin-top:12px"><button class="ghost" data-action="probe-ai-usage" id="aiUsageProbeBtn" type="button">⚡ Uji Beban Token</button><button class="primary" data-action="close-ai-usage" type="button">Tutup</button></div></div></div>
 <div class="modal" id="onboardingModal" aria-hidden="true">
   <div class="sheet sweep-sheet" role="dialog" aria-modal="true" aria-labelledby="onboardingModalTitle" style="max-width:440px">
@@ -2004,7 +2004,7 @@ document.addEventListener('focusout',e=>{
     },100);
   }
 });
-const APP_VERSION='10.32', APP_RELEASE_NOTE='Catat cepat ikut memecah nota berdurasi: “hotel 1,5jt 20-23 nov” jadi 3 transaksi harian, dan “3 malam” tidak lagi terbaca sebagai nominal.';
+const APP_VERSION='10.33', APP_RELEASE_NOTE='Nota hasil AI kini tampil sebagai baris yang bisa diedit (keterangan, nominal, tanggal, kategori, pos) sebelum disimpan, dan nota berdurasi otomatis dipecah per malam.';
 const KEY_TX='aruskas_transactions_v4_st', KEY_SC='aruskas_shortcuts_v3_fixed', KEY_CATMEM='aruskas_catmem_v1', KEY_POCKETMEM='aruskas_pocketmem_v1', KEY_TITLEMEM='aruskas_titlemem_v1', KEY_THEME='aruskas_theme_mode_v1', KEY_CATDEL='aruskas_deleted_categories_v1', KEY_CATREC='aruskas_category_records_v1', KEY_GEMINI_API='aruskas_gemini_api_key', KEY_POCKETS='aruskas_budget_pockets_v1', KEY_POCKET_TRANSFERS='aruskas_budget_transfers_v1', KEY_FREE_BALANCE_ADJUSTMENTS='aruskas_free_balance_adjustments_v1', KEY_SAVINGS='aruskas_savings_goals_v1', KEY_SHARE_WA='aruskas_share_wa_prefs_v1', KEY_ADD_ACTION='aruskas_add_action_v1', KEY_POCKET_ORDER='aruskas_pocket_order_v1', KEY_FREE_CUSTOM_CONFIG='aruskas_free_custom_config_v1', KEY_HOME_TX_LIMIT='aruskas_home_tx_limit_v1', KEY_HOME_DONUT_RANGE='aruskas_home_donut_range_v1';
 const savingsCore=window.AruskasSavings;
 let savingsFilter='active', selectedSavingsGoalId='', editingSavingsGoalId='', editingSavingsGoalReturn='';
@@ -6597,6 +6597,7 @@ function setScanningState(scanning){
   isScanning=scanning;
   ['scanBtn','scanBtnFocus'].forEach(id=>{const b=$(id);if(b)b.classList.toggle('scanning',scanning)});
   if($('scanManualSaveBtn'))$('scanManualSaveBtn').disabled=scanning||receiptScanCompleted;
+  if($('scanDraftSaveBtn'))$('scanDraftSaveBtn').disabled=scanning;
 }
 
 let currentReceiptFile=null;
@@ -6616,6 +6617,7 @@ async function handleReceiptFileSelected(file){
   currentReceiptUploadedAt=new Date();
   receiptScanCompleted=false;
   setScanSplitRange(null);
+  hideScanDrafts();
   setScanRetryVisible(false);
   if($('scanManualTitle'))$('scanManualTitle').value='';
   if($('scanManualAmount'))$('scanManualAmount').value='';
@@ -6717,9 +6719,185 @@ function setScanSplitRange(range){
   currentScanSplitRange=(range&&range.days>1)?range:null;
   const row=$('scanSplitRow'),toggle=$('scanSplitToggle'),label=$('scanSplitLabel');
   if(!row||!toggle)return;
-  if(!currentScanSplitRange){row.hidden=true;toggle.checked=false;if(label)label.textContent='Pecah per hari';return}
-  row.hidden=false;toggle.checked=true;
+  if(!currentScanSplitRange){row.hidden=true;row.style.display='none';toggle.checked=false;if(label)label.textContent='Pecah per hari';return}
+  row.hidden=false;row.style.display='';toggle.checked=true;
   if(label)label.textContent=`Pecah jadi ${currentScanSplitRange.days} transaksi harian (${scanRangeLabel(currentScanSplitRange)})`;
+}
+// Baris hasil baca AI: satu baris per item, atau per malam bila notanya berdurasi.
+function buildReceiptDrafts(parsed,analysis,uploadAt){
+  const activeCategories=getCatList();
+  const splitRange=scanSplitRangeFor(parsed,analysis,uploadAt||new Date());
+  const nowIso=window.ReceiptAnalysis.receiptDate(parsed.receiptDate,uploadAt||new Date());
+  const defaultPocketId=$('scanManualPocketSelect')?.value||(activeInputDestination&&activeInputDestination!=='auto'&&activeInputDestination!=='st'?activeInputDestination:'');
+  const drafts=[];
+  analysis.items.forEach((it,itemIndex)=>{
+    const rawTitle=String(it.title||'Nota').trim();
+    const cleanTitle=sanitizeBankNotificationText(rawTitle)||'Nota';
+    const amount=Number(it.amount)||0;
+    if(amount<=0) return;
+    const type=parsed.type==='income'?'income':'expense';
+    let cat=String(it.category||'').trim();
+    if(type==='expense'&&cat==='Lainnya') cat='';
+    if(!cat) cat=analysis.mode==='total'?(parsed.category&&parsed.category!=='Lainnya'?parsed.category:(type==='income'?'Pemasukan':smartInferCat(analysis.merchant,type,activeCategories,getTX()))):smartInferCat(cleanTitle,type,activeCategories,getTX());
+    cat=activeCategory(cat,type);
+    const baseNote='Foto Struk · '+String(analysis.merchant||'Nota');
+    const splitParts=(splitRange&&itemIndex===0)?scanSplitParts(splitRange,amount):null;
+    if(splitParts){
+      splitParts.forEach(part=>{
+        drafts.push({title:`${cleanTitle} (${part.index}/${part.days})`,amount:part.amount,date:scanDateInputValue(part.createdAt),category:cat,pocketId:defaultPocketId,type,note:`${baseNote} · ${scanRangeLabel(splitRange)} · hari ${part.index}/${part.days}`});
+      });
+    }else{
+      drafts.push({title:cleanTitle,amount,date:scanDateInputValue(nowIso),category:cat,pocketId:defaultPocketId,type,note:baseNote});
+    }
+  });
+  return{drafts,splitRange};
+}
+// --- Bulk input nota: baris hasil AI bisa diedit sebelum disimpan ---
+let scanDraftRows=[], scanDraftSeq=0;
+function scanPocketOptionsHtml(selected){
+  const pockets=getPockets().filter(p=>isPocketActive(p)||p.id===selected);
+  let html='<option value=""'+(!selected||selected==='auto'?' selected':'')+'>⚡ Otomatis</option>';
+  html+='<option value="bebas"'+(selected==='bebas'?' selected':'')+'>⚪ Uang Bebas</option>';
+  pockets.forEach(p=>{
+    if(p.id==='bebas')return;
+    html+=`<option value="${esc(p.id)}"${selected===p.id?' selected':''}>${esc(p.icon||'📦')} ${esc(p.name||'Pos Anggaran')}</option>`;
+  });
+  return html;
+}
+function scanCatOptionsHtml(selected){
+  const cats=getCatList();
+  let html=cats.map(c=>`<option value="${esc(c)}"${c===selected?' selected':''}>${esc(c)}</option>`).join('');
+  if(selected&&!cats.includes(selected))html+=`<option value="${esc(selected)}" selected>${esc(selected)}</option>`;
+  return html;
+}
+function scanDraftRowHtml(row){
+  const fieldStyle='width:100%;min-width:0;font-size:12.5px;padding:8px 10px;border-radius:10px;box-sizing:border-box';
+  return `<div class="scan-draft-row" data-draft-key="${esc(row.key)}" style="border:1px solid var(--line);border-radius:14px;padding:8px;display:grid;gap:6px;background:var(--surface2)">`
+    +`<div style="display:flex;align-items:center;gap:6px"><input class="scan-draft-title" placeholder="Keterangan / toko" value="${esc(row.title||'')}" autocomplete="off" style="${fieldStyle};flex:1"><select class="scan-draft-type" aria-label="Jenis baris" style="${fieldStyle};width:96px;flex:0 0 96px"><option value="expense"${row.type!=='income'?' selected':''}>Keluar</option><option value="income"${row.type==='income'?' selected':''}>Masuk</option></select><button class="icon-btn scan-draft-del" type="button" data-draft-del="${esc(row.key)}" aria-label="Hapus baris">×</button></div>`
+    +`<div style="display:grid;grid-template-columns:1fr 1.05fr;gap:6px"><input class="scan-draft-amount thousands-input" inputmode="numeric" placeholder="Nominal" value="${row.amount?formatThousands(row.amount):''}" autocomplete="off" style="${fieldStyle}"><input class="scan-draft-date" type="date" value="${esc(row.date||'')}" aria-label="Tanggal baris" style="${fieldStyle}"></div>`
+    +`<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><select class="scan-draft-category" aria-label="Kategori baris" style="${fieldStyle}">${scanCatOptionsHtml(row.category)}</select><select class="scan-draft-pocket" aria-label="Pos anggaran baris" style="${fieldStyle}">${scanPocketOptionsHtml(row.pocketId)}</select></div>`
+    +`</div>`;
+}
+function renderScanDrafts(rows,summary){
+  scanDraftRows=(rows||[]).map(row=>Object.assign({key:'dr'+(++scanDraftSeq),title:'',amount:0,date:'',category:'',pocketId:'',type:'expense',note:'Foto Struk'},row));
+  const section=$('scanDraftSection'),list=$('scanDraftList'),sum=$('scanDraftSummary'),saveBtn=$('scanDraftSaveBtn');
+  if(!section||!list)return;
+  const total=scanDraftRows.reduce((acc,row)=>acc+(Number(row.amount)||0),0);
+  section.hidden=false;
+  list.innerHTML=scanDraftRows.map(scanDraftRowHtml).join('');
+  if(sum)sum.innerHTML=summary||`${scanDraftRows.length} baris · Total ${money(total)} · semua kolom bisa diubah`;
+  if(saveBtn)saveBtn.textContent=`Simpan Semua (${scanDraftRows.length} transaksi)`;
+  const manual=$('scanManualSection');
+  if(manual){manual.hidden=scanDraftRows.length>0;manual.style.display=scanDraftRows.length>0?'none':'grid'}
+  const manualSave=$('scanManualSaveBtn');
+  if(manualSave){manualSave.hidden=scanDraftRows.length>0;manualSave.style.display=scanDraftRows.length>0?'none':''}
+  setScanSplitRange(null);
+}
+function hideScanDrafts(){
+  scanDraftRows=[];
+  const section=$('scanDraftSection');
+  if(section)section.hidden=true;
+  const list=$('scanDraftList');
+  if(list)list.innerHTML='';
+  const manual=$('scanManualSection');
+  if(manual){manual.hidden=false;manual.style.display='grid'}
+  const manualSave=$('scanManualSaveBtn');
+  if(manualSave){manualSave.hidden=false;manualSave.style.display=''}
+}
+function addScanDraftRow(seed){
+  const last=scanDraftRows[scanDraftRows.length-1]||null;
+  const base={key:'dr'+(++scanDraftSeq),title:'',amount:0,date:(last&&last.date)||dateInput(currentReceiptUploadedAt||new Date()),category:(last&&last.category)||$('scanManualCategory')?.value||getCatList()[0]||'Lainnya',pocketId:(last?last.pocketId:($('scanManualPocketSelect')?.value||'')),type:(last&&last.type)||'expense',note:(last&&last.note)||'Foto Struk'};
+  scanDraftRows.push(Object.assign(base,seed||{}));
+  const list=$('scanDraftList');
+  if(list){
+    list.insertAdjacentHTML('beforeend',scanDraftRowHtml(scanDraftRows[scanDraftRows.length-1]));
+    const rows=list.querySelectorAll('.scan-draft-row');
+    rows[rows.length-1]?.querySelector('.scan-draft-title')?.focus();
+  }
+  const section=$('scanDraftSection');
+  if(section)section.hidden=false;
+  const manual=$('scanManualSection');
+  if(manual){manual.hidden=true;manual.style.display='none'}
+  const manualSave=$('scanManualSaveBtn');
+  if(manualSave){manualSave.hidden=true;manualSave.style.display='none'}
+  refreshScanDraftSummary();
+}
+function refreshScanDraftSummary(){
+  const sum=$('scanDraftSummary'),saveBtn=$('scanDraftSaveBtn');
+  const total=scanDraftRows.reduce((acc,row)=>acc+(Number(row.amount)||0),0);
+  if(sum)sum.innerHTML=`${scanDraftRows.length} baris · Total ${money(total)} · semua kolom bisa diubah`;
+  if(saveBtn)saveBtn.textContent=`Simpan Semua (${scanDraftRows.length} transaksi)`;
+}
+function collectScanDrafts(){
+  const list=$('scanDraftList');
+  if(!list)return{rows:[],error:'Daftar baris belum siap.'};
+  const nodes=[...list.querySelectorAll('.scan-draft-row')];
+  if(!nodes.length)return{rows:[],error:'Belum ada baris untuk disimpan.'};
+  const rows=[];
+  for(const node of nodes){
+    const rawAmount=node.querySelector('.scan-draft-amount')?.value||'';
+    const amount=Number(String(rawAmount).replace(/\D/g,''))||0;
+    if(!(amount>0))return{rows:[],error:'Ada baris yang nominalnya kosong atau nol. Isi atau hapus baris itu dulu.'};
+    const dateText=node.querySelector('.scan-draft-date')?.value||'';
+    const title=String(node.querySelector('.scan-draft-title')?.value||'').trim()||'Nota';
+    rows.push({
+      title:title.slice(0,100),
+      amount,
+      date:scanDateInputValue(dateText)||dateInput(currentReceiptUploadedAt||new Date()),
+      category:String(node.querySelector('.scan-draft-category')?.value||'').trim(),
+      pocketId:String(node.querySelector('.scan-draft-pocket')?.value||''),
+      type:node.querySelector('.scan-draft-type')?.value==='income'?'income':'expense',
+      note:(scanDraftRows.find(item=>item.key===node.getAttribute('data-draft-key'))||{}).note||'Foto Struk'
+    });
+  }
+  return{rows,error:null};
+}
+async function saveScanDrafts(){
+  if(isScanning||receiptScanCompleted||receiptSaveInProgress)return;
+  const parsed=collectScanDrafts();
+  if(parsed.error){alert(parsed.error);return}
+  const fallbackCategory=$('scanManualCategory')?.value||getCatList()[0]||'Lainnya';
+  const items=parsed.rows.map(row=>{
+    const type=row.type==='income'?'income':'expense';
+    const category=activeCategory(row.category||fallbackCategory,type);
+    const [y,m,d]=row.date.split('-').map(Number);
+    const pocketId=row.pocketId==='bebas'?'bebas':(row.pocketId||(type==='income'?'bebas':defaultTransactionPocket({type,category,title:row.title,source:'personal'})));
+    return tx({
+      title:row.title,
+      amount:row.amount,
+      type,
+      category,
+      icon:icon(category,type),
+      note:row.note||'Foto Struk',
+      source:'personal',
+      pocketId,
+      rawInput:'foto: '+row.title,
+      createdAt:new Date(y,m-1,d,12,0,0,0).toISOString()
+    });
+  });
+  receiptSaveInProgress=true;
+  const saveBtn=$('scanDraftSaveBtn');
+  if(saveBtn)saveBtn.disabled=true;
+  try{
+    await saveReceiptWithChoice(items,currentReceiptFile);
+    currentReceiptFile=null;
+    receiptScanCompleted=true;
+    receiptSelectionToken++;
+    hideScanDrafts();
+    items.forEach(item=>{
+      if(!(typeof needsAiRefinement==='function'&&needsAiRefinement(item.rawInput||item.title,item,false)))learnCategory(item.title,item.category);
+      learnTitle(item.title,item.title);
+    });
+    render();
+    closeModalLayer('scanModal');
+    const total=items.reduce((acc,item)=>acc+item.amount,0);
+    toast(items.length>1?`✅ ${items.length} transaksi dicatat · Total ${money(total)}`:`✅ Berhasil dicatat: ${items[0].title} (${money(items[0].amount)})`);
+  }catch(error){
+    alert(error.message||'Transaksi belum berhasil disimpan.');
+  }finally{
+    receiptSaveInProgress=false;
+    if(saveBtn)saveBtn.disabled=false;
+  }
 }
 function fillScanForm({title,amount,date,category}){
   if($('scanManualTitle')&&title)$('scanManualTitle').value=String(title).slice(0,100);
@@ -6797,10 +6975,13 @@ async function executePdfReceiptScan(file,options){
     if(!(amount>0))throw new Error('Nominal belum terbaca dari PDF.');
     const title=String(analysis.merchant||'').trim()||pdfFallbackTitle(file);
     const category=String(parsed.category||'').trim()||smartInferCat(title,parsed.type==='income'?'income':'expense',getCatList(),getTX());
-    fillScanForm({title,amount,date:scanDateInputValue(window.ReceiptAnalysis.receiptDate(parsed.receiptDate,currentReceiptUploadedAt||new Date())),category});
-    const pdfSplitRange=scanSplitRangeFor(parsed,analysis,currentReceiptUploadedAt||new Date());
-    setScanSplitRange(pdfSplitRange);
-    setStatus(`🤖 <strong>AI berhasil membaca PDF.</strong> Nominal <strong>${money(amount)}</strong><small class="muted" style="display:block;margin-top:2px">${esc(title)}</small>${pdfSplitRange?`<small class="muted" style="display:block;margin-top:2px">Terdeteksi ${pdfSplitRange.days} hari (${scanRangeLabel(pdfSplitRange)}). Centang “Pecah per hari” untuk membagi nominalnya.</small>`:''}<small class="muted" style="display:block;margin-top:4px">Periksa lalu tekan Simpan Transaksi.</small>`);
+    const {drafts,splitRange:pdfSplitRange}=buildReceiptDrafts(parsed,analysis,currentReceiptUploadedAt||new Date());
+    if(!drafts.length)throw new Error('Nominal belum terbaca dari PDF.');
+    const draftTotal=drafts.reduce((acc,row)=>acc+row.amount,0);
+    renderScanDrafts(drafts,pdfSplitRange
+      ?`🗓 ${scanRangeLabel(pdfSplitRange)} · ${drafts.length} baris · Total ${money(draftTotal)} · semua kolom bisa diubah`
+      :`✅ ${drafts.length} baris terbaca · Total ${money(draftTotal)} · semua kolom bisa diubah`);
+    setStatus(`🤖 <strong>AI berhasil membaca PDF.</strong> ${drafts.length} baris terbaca.<small class="muted" style="display:block;margin-top:2px">Keterangan, nominal, tanggal, kategori, dan pos bisa diubah di bawah. Tekan <strong>Simpan Semua</strong> bila sudah benar.</small>`);
     setScanRetryVisible(true);
   }catch(error){
     console.warn('[ArusKas] PDF gagal dibaca AI:',error);
@@ -6898,77 +7079,19 @@ async function executeReceiptAiScan(file, apiKey, options){
     const {analysis,parsed}=await requestReceiptAiAnalysis(file,{docKind:options&&options.docKind,maxDimension:options&&options.maxDimension});
     if(selectionToken!==receiptSelectionToken||archiveFile!==currentReceiptFile)return;
 
-    const pendingItems=[];
     const uploadAt=currentReceiptUploadedAt||new Date();
-    const nowIso=window.ReceiptAnalysis.receiptDate(parsed.receiptDate,uploadAt);
-    const splitRange=scanSplitRangeFor(parsed,analysis,uploadAt);
-    let countSaved=0, firstSaved=null;
-    analysis.items.forEach((it,itemIndex)=>{
-      const rawTitle=String(it.title||'Nota').trim();
-      const cleanTitle=sanitizeBankNotificationText(rawTitle);
-      const amount=Number(it.amount)||0;
-      if(amount<=0) return;
-      const type=parsed.type==='income'?'income':'expense';
-      let cat=String(it.category||'').trim();
-      if(type==='expense' && cat==='Lainnya') cat='';
-      if(!cat) cat=analysis.mode==='total'?(parsed.category&&parsed.category!=='Lainnya'?parsed.category:(type==='income'?'Pemasukan':smartInferCat(analysis.merchant, type, activeCategories, getTX()))):smartInferCat(cleanTitle, type, activeCategories, getTX());
-      cat=activeCategory(cat, type);
-      const catIcon=icon(cat, type);
-      const chosenPocketId=$('scanManualPocketSelect')?.value||(activeInputDestination&&activeInputDestination!=='auto'&&activeInputDestination!=='st'?activeInputDestination:'');
-      const itemNote='Foto Struk · '+analysis.merchant;
-      const itemPocketId=chosenPocketId==='bebas'?'bebas':(chosenPocketId||null);
-      const splitParts=(splitRange&&itemIndex===0)?scanSplitParts(splitRange,amount):null;
-      const rows=splitParts||[{amount,createdAt:nowIso,index:0,days:0}];
-
-      rows.forEach(row=>{
-        const baseTitle=cleanTitle||'Transaksi';
-        const rowTitle=row.days?`${baseTitle} (${row.index}/${row.days})`:baseTitle;
-        const rowNote=row.days?`${itemNote} · ${scanRangeLabel(splitRange)} · hari ${row.index}/${row.days}`:itemNote;
-        const newItem=tx({
-          title:rowTitle.slice(0,100),
-          amount:row.amount,
-          type:type,
-          category:cat,
-          icon:catIcon,
-          note:rowNote,
-          source:'personal',
-          pocketId:itemPocketId,
-          rawInput:'foto: '+baseTitle,
-          createdAt:row.createdAt
-        });
-        pendingItems.push(newItem);
-        if(!firstSaved) firstSaved=newItem;
-        countSaved++;
-      });
-    });
-
-    if(countSaved>0){
-      const saved=await saveReceiptWithChoice(pendingItems,archiveFile,analysis.merchant);
-      if(selectionToken!==receiptSelectionToken)return;
-      currentReceiptFile=null;
-      receiptScanCompleted=true;
-      pendingItems.forEach(item=>{
-        const learnedTitle=String(item.title||'').replace(/\s*\(\d+\/\d+\)$/,'');
-        if(!(typeof needsAiRefinement==='function' && needsAiRefinement(item.rawInput||item.title, item, false))){
-          learnCategory(learnedTitle,item.category);
-        }
-        learnTitle(learnedTitle,learnedTitle);
-      });
-      const suspectReceiptItems = pendingItems.filter(item => typeof needsAiRefinement==='function' && needsAiRefinement(item.rawInput||item.title, item, false));
-      if(suspectReceiptItems.length && typeof aiRefineBatchTransactions==='function'){
-        aiRefineBatchTransactions(suspectReceiptItems, null);
-      }
-      try{ render(); }catch(renderErr){ console.warn('Render non-fatal:', renderErr); }
-      if(firstSaved){
-        if($('scanManualTitle')) $('scanManualTitle').value=firstSaved.title;
-        if($('scanManualAmount')) $('scanManualAmount').value=formatThousands(firstSaved.amount);
-        if($('scanManualCategory')) $('scanManualCategory').value=firstSaved.category;
-      }
-      toast((pendingItems.length>1&&splitRange)?`✅ ${pendingItems.length} transaksi dicatat: ${analysis.merchant} ${money(parsed.total||firstSaved.amount)} · ${splitRange.days} hari × ${money(firstSaved.amount)}`:`✅ Berhasil dicatat: ${firstSaved.title} (${money(parsed.total || firstSaved.amount)})`);
-      closeModalLayer('scanModal');
-    } else {
-      throw new Error('Nominal transaksi dalam struk tidak terbaca.');
+    const {drafts,splitRange}=buildReceiptDrafts(parsed,analysis,uploadAt);
+    if(!drafts.length) throw new Error('Nominal transaksi dalam struk tidak terbaca.');
+    const draftTotal=drafts.reduce((acc,row)=>acc+row.amount,0);
+    renderScanDrafts(drafts,splitRange
+      ?`🗓 ${scanRangeLabel(splitRange)} · ${drafts.length} baris · Total ${money(draftTotal)} · semua kolom bisa diubah`
+      :`✅ ${drafts.length} baris terbaca · Total ${money(draftTotal)} · semua kolom bisa diubah`);
+    setScanRetryVisible(true);
+    if(statusBox){
+      statusBox.className='pratinjau';
+      statusBox.innerHTML=`🤖 <strong>AI sudah membaca nota.</strong> Periksa baris di bawah: keterangan, nominal, tanggal, kategori, dan pos bisa diubah. Tekan <strong>Simpan Semua</strong> bila sudah benar.`;
     }
+    setTimeout(()=>{ $('scanDraftList')?.querySelector('.scan-draft-title')?.focus(); },200);
   }catch(err){
     console.warn('[ArusKas] Scan receipt fallback:', err);
     if(statusBox){
@@ -7032,6 +7155,7 @@ async function saveScanManualTransaction(){
     receiptScanCompleted=true;
     receiptSelectionToken++;
     setScanSplitRange(null);
+    hideScanDrafts();
     render();
     closeModalLayer('scanModal');
     toast((items.length>1&&manualSplitRange)?`✅ ${items.length} transaksi dicatat: ${titleVal} ${money(amountVal)} · ${manualSplitRange.days} hari × ${money(item.amount)}`:`✅ Berhasil dicatat: ${item.title} (${money(item.amount)})`);
@@ -8404,6 +8528,28 @@ $('scanManualPocketSelect')?.addEventListener('change', ()=>{
   }
 });
 $('scanManualSaveBtn')?.addEventListener('click', saveScanManualTransaction);
+$('scanDraftSaveBtn')?.addEventListener('click', saveScanDrafts);
+$('scanDraftAddBtn')?.addEventListener('click', ()=>addScanDraftRow());
+$('scanDraftList')?.addEventListener('click', e=>{
+  const del=e.target.closest('[data-draft-del]');
+  if(!del)return;
+  const key=del.getAttribute('data-draft-del');
+  const rowEl=del.closest('.scan-draft-row');
+  scanDraftRows=scanDraftRows.filter(row=>row.key!==key);
+  if(rowEl)rowEl.remove();
+  if(!scanDraftRows.length)hideScanDrafts();
+  refreshScanDraftSummary();
+});
+$('scanDraftList')?.addEventListener('input', e=>{
+  const rowEl=e.target.closest('.scan-draft-row');
+  if(!rowEl)return;
+  const row=scanDraftRows.find(item=>item.key===rowEl.getAttribute('data-draft-key'));
+  if(!row)return;
+  if(e.target.classList.contains('scan-draft-amount'))row.amount=Number(String(e.target.value).replace(/\D/g,''))||0;
+  else if(e.target.classList.contains('scan-draft-title'))row.title=e.target.value;
+  else if(e.target.classList.contains('scan-draft-date'))row.date=e.target.value;
+  refreshScanDraftSummary();
+});
 $('importCsvFileInput')?.addEventListener('change', e=>{if(e.target.files&&e.target.files[0]){importCsvData(e.target.files[0]);e.target.value='';}});
 $('geminiApiKeyInput')?.addEventListener('input', e=>setGeminiApiKey(e.target.value));
 $('geminiApiKeyInput')?.addEventListener('change', e=>setGeminiApiKey(e.target.value));

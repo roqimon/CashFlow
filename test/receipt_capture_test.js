@@ -69,7 +69,14 @@ test('storage failure does not silently save transaction and failed transaction 
 
 test('manual and AI paths archive only when there is a transaction', () => {
   assert.match(html, /async function saveScanManualTransaction\([\s\S]*?saveReceiptWithChoice\(/);
-  assert.match(html, /async function executeReceiptAiScan\([\s\S]*?saveReceiptWithChoice\(/);
+  // AI path berhenti di baris yang bisa diedit; arsip nota terjadi saat Simpan Semua.
+  assert.match(html, /async function saveScanDrafts\([\s\S]*?saveReceiptWithChoice\(/);
+  const aiStart = html.indexOf('async function executeReceiptAiScan(');
+  const aiEnd = html.indexOf('const scanReceiptWithGemini=executeReceiptAiScan;', aiStart);
+  assert.ok(aiStart > 0 && aiEnd > aiStart);
+  const aiBody = html.slice(aiStart, aiEnd);
+  assert.match(aiBody, /renderScanDrafts\(/, 'AI harus mengisi baris yang bisa diedit');
+  assert.ok(!aiBody.includes('saveReceiptWithChoice('), 'AI tidak boleh menyimpan langsung tanpa persetujuan');
   assert.match(html, /if\(!validItems\.length\)/);
   assert.match(html, /function cancelReceiptScan\(\)\{receiptSelectionToken\+\+;currentReceiptFile=null/);
 });
