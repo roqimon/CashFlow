@@ -2004,7 +2004,7 @@ document.addEventListener('focusout',e=>{
     },100);
   }
 });
-const APP_VERSION='10.31', APP_RELEASE_NOTE='Nota berdurasi (hotel, rental, sewa) otomatis dipecah per hari: 20–23 Nov dihitung 3 malam, total dibagi rata ke tiap tanggal.';
+const APP_VERSION='10.32', APP_RELEASE_NOTE='Catat cepat ikut memecah nota berdurasi: “hotel 1,5jt 20-23 nov” jadi 3 transaksi harian, dan “3 malam” tidak lagi terbaca sebagai nominal.';
 const KEY_TX='aruskas_transactions_v4_st', KEY_SC='aruskas_shortcuts_v3_fixed', KEY_CATMEM='aruskas_catmem_v1', KEY_POCKETMEM='aruskas_pocketmem_v1', KEY_TITLEMEM='aruskas_titlemem_v1', KEY_THEME='aruskas_theme_mode_v1', KEY_CATDEL='aruskas_deleted_categories_v1', KEY_CATREC='aruskas_category_records_v1', KEY_GEMINI_API='aruskas_gemini_api_key', KEY_POCKETS='aruskas_budget_pockets_v1', KEY_POCKET_TRANSFERS='aruskas_budget_transfers_v1', KEY_FREE_BALANCE_ADJUSTMENTS='aruskas_free_balance_adjustments_v1', KEY_SAVINGS='aruskas_savings_goals_v1', KEY_SHARE_WA='aruskas_share_wa_prefs_v1', KEY_ADD_ACTION='aruskas_add_action_v1', KEY_POCKET_ORDER='aruskas_pocket_order_v1', KEY_FREE_CUSTOM_CONFIG='aruskas_free_custom_config_v1', KEY_HOME_TX_LIMIT='aruskas_home_tx_limit_v1', KEY_HOME_DONUT_RANGE='aruskas_home_donut_range_v1';
 const savingsCore=window.AruskasSavings;
 let savingsFilter='active', selectedSavingsGoalId='', editingSavingsGoalId='', editingSavingsGoalReturn='';
@@ -2750,8 +2750,69 @@ function cleanSpeechDuplicates(text){
 }
 function convertSpokenIndonesianNumbers(text){if(!text)return'';let str=String(text).toLowerCase();const numWordMap={'nol':0,'kosong':0,'satu':1,'se':1,'dua':2,'tiga':3,'empat':4,'lima':5,'enam':6,'tujuh':7,'delapan':8,'sembilan':9,'sepuluh':10,'sebelas':11,'seratus':100,'seribu':1000,'sejuta':1000000,'setengah':0.5};const numberWordsRegex=/\b(?:setengah|nol|kosong|satu|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|sepuluh|sebelas|belas|puluh|seratus|ratus|seribu|ribu|sejuta|juta|k|rb|jt)(?:\s+(?:setengah|nol|kosong|satu|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|sepuluh|sebelas|belas|puluh|seratus|ratus|seribu|ribu|sejuta|juta|k|rb|jt))*\b/gi;function wordsToNumber(phrase){const tokens=phrase.trim().toLowerCase().split(/\s+/);if(!tokens.length)return null;let total=0,subTotal=0,currentUnit=0,hasNumberWord=false;for(let i=0;i<tokens.length;i++){const tok=tokens[i];if(tok==='seratus'){hasNumberWord=true;subTotal+=100;currentUnit=0}else if(tok==='seribu'){hasNumberWord=true;total+=(subTotal+(currentUnit||1))*1000;subTotal=0;currentUnit=0}else if(tok==='sejuta'){hasNumberWord=true;total+=(subTotal+(currentUnit||1))*1000000;subTotal=0;currentUnit=0}else if(tok==='setengah'){hasNumberWord=true;currentUnit=0.5}else if(numWordMap[tok]!==undefined){hasNumberWord=true;currentUnit=numWordMap[tok]}else if(tok==='belas'){hasNumberWord=true;subTotal+=(currentUnit||1)+10;currentUnit=0}else if(tok==='puluh'){hasNumberWord=true;subTotal+=(currentUnit||1)*10;currentUnit=0}else if(tok==='ratus'){hasNumberWord=true;subTotal+=(currentUnit||1)*100;currentUnit=0}else if(tok==='ribu'||tok==='rb'||tok==='k'){hasNumberWord=true;const blockVal=subTotal+currentUnit;total+=(blockVal===0?1:blockVal)*1000;subTotal=0;currentUnit=0}else if(tok==='juta'||tok==='jt'){hasNumberWord=true;const blockVal=subTotal+currentUnit;total+=(blockVal===0?1:blockVal)*1000000;subTotal=0;currentUnit=0}}total+=subTotal+currentUnit;if(!hasNumberWord||total<=0)return null;if(total>0&&total<1000)total=total*1000;return Math.round(total)}str=str.replace(numberWordsRegex,(match,offset,whole)=>{if(/\d(?:[.,]\d+)?\s*$/.test(whole.slice(0,offset)))return match;let val=wordsToNumber(match);if(val!==null&&val>=1000&&val%1000===0&&/^\s+(?:hari|minggu|pekan|bulan|tahun)\b/i.test(whole.slice(offset+match.length,offset+match.length+14)))val=val/1000;return val!==null?String(val):match});return str.replace(/\s+/g,' ').trim()}
 function sanitizeBankNotificationText(raw){if(!raw)return'';let text=String(raw).trim();const amountMatch=text.match(/(?:rp\.?|idr)\s*(\d{1,3}(?:[.,]\d{3})*(?:[.,]\d+)?|\d+)/i);let amountStr='';if(amountMatch){const cleanNum=amountMatch[1].replace(/\./g,'').replace(/,/g,'.');amountStr=Math.round(parseFloat(cleanNum))}let merchant='';const toMatch=text.match(/(?:ke|di|merchant|toko|kepada)\s+([A-Za-z0-9\s&'-]+?)(?=\s+(?:via|ref|berhasil|sukses|pada|sebesar|rp|tgl|tanggal|\d{2}\/)|\s*$)/i);if(toMatch&&toMatch[1])merchant=toMatch[1].trim();if(!merchant){const qrisMatch=text.match(/qris\s+(?:rp[\s\d.,]+)?\s*(?:di|ke)\s+([A-Za-z0-9\s&'-]+?)(?=\s+(?:via|berhasil|sukses|ref|\d{2}\/)|\s*$)/i);if(qrisMatch&&qrisMatch[1])merchant=qrisMatch[1].trim()}if(merchant&&amountStr){merchant=merchant.replace(/\b(?:pt|cv|tbk|rek|rekening|berhasil|sukses)\b/gi,'').trim();return`${merchant} ${amountStr}`}return raw}
-function processBatchInput(raw,parseInputFn){if(!raw)return{isBatch:false,items:[],failed:[]};const rawStr=String(raw).trim();if(!/[,;\n]/.test(rawStr))return{isBatch:false,items:[],failed:[]};const chunks=rawStr.split(/[,;\n]+/).map(s=>s.trim()).filter(Boolean);if(chunks.length<=1)return{isBatch:false,items:[],failed:[]};const items=[],failed=[];for(const chunk of chunks){const res=parseInputFn(chunk);if(res&&res.ok&&res.item)items.push(res.item);else failed.push(chunk)}return{isBatch:true,items,failed}}
-function parseDateInfo(rawText){if(!rawText)return{hasDate:false,isRange:false,date:null,note:'',cleanText:''};let str=String(rawText);const flexible=window.ShortcutDate?.parse(str,new Date());if(flexible?.kind==='single'){const [y,m,d]=flexible.start.split('-').map(Number);return{hasDate:true,isRange:false,date:new Date(y,m-1,d,12).toISOString(),note:'',cleanText:flexible.cleanText}}const now=new Date(),curYear=now.getFullYear();const rangeMatch=str.match(/\b(\d{1,2})-(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/);if(rangeMatch){const d1=parseInt(rangeMatch[1],10),d2=parseInt(rangeMatch[2],10),m=parseInt(rangeMatch[3],10);let y=rangeMatch[4]?parseInt(rangeMatch[4],10):curYear;if(y<100)y+=2000;const startDate=new Date(y,m-1,d1,12,0,0);const note=`Periode: ${d1}-${d2}/${m}/${y}`;const cleanText=str.replace(rangeMatch[0],'').replace(/\s+/g,' ').trim();return{hasDate:true,isRange:true,date:startDate.toISOString(),note,cleanText}}const singleMatch=str.match(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/);if(singleMatch){const d=parseInt(singleMatch[1],10),m=parseInt(singleMatch[2],10);let y=singleMatch[3]?parseInt(singleMatch[3],10):curYear;if(y<100)y+=2000;const dt=new Date(y,m-1,d,12,0,0);const cleanText=str.replace(singleMatch[0],'').replace(/\s+/g,' ').trim();return{hasDate:true,isRange:false,date:dt.toISOString(),note:'',cleanText}}return{hasDate:false,isRange:false,date:null,note:'',cleanText:str.trim()}}
+function processBatchInput(raw,parseInputFn){if(!raw)return{isBatch:false,items:[],failed:[]};const rawStr=String(raw).trim();if(!/[,;\n]/.test(rawStr))return{isBatch:false,items:[],failed:[]};const chunks=rawStr.split(/[,;\n]+/).map(s=>s.trim()).filter(Boolean);if(chunks.length<=1)return{isBatch:false,items:[],failed:[]};const items=[],failed=[];for(const chunk of chunks){const res=parseInputFn(chunk);if(res&&res.ok&&res.item){if(Array.isArray(res.items)&&res.items.length>1)items.push(...res.items);else items.push(res.item)}else failed.push(chunk)}return{isBatch:true,items,failed}}
+// "3 malam"/"3 hari" adalah durasi, bukan nominal — jangan biarkan terbaca sebagai Rp 3.000.
+function isoDayShift(isoDate,offsetDays){
+  const parts=String(isoDate||'').split('-').map(Number);
+  if(parts.length!==3||parts.some(n=>!Number.isFinite(n)))return '';
+  return new Date(Date.UTC(parts[0],parts[1]-1,parts[2]+Number(offsetDays||0),12)).toISOString().slice(0,10);
+}
+function parseDateInfo(rawText){
+  // Sengaja mandiri (tanpa helper luar): fungsi ini diekstrak sendirian oleh test/*_voice_test.js.
+  const durationOf=text=>{
+    const src=String(text||'');
+    const match=src.match(/\b(\d{1,2})\s*(malam|hari)\b/i);
+    if(!match)return{days:0,cleanText:src.trim()};
+    const days=parseInt(match[1],10);
+    if(!(days>1&&days<=60))return{days:0,cleanText:src.trim()};
+    return{days,cleanText:(src.slice(0,match.index)+' '+src.slice(match.index+match[0].length)).replace(/\s+/g,' ').trim()};
+  };
+  const dayGap=(startIso,endIso)=>{
+    const a=String(startIso||'').split('-').map(Number),b=String(endIso||'').split('-').map(Number);
+    if(a.length!==3||b.length!==3||a.some(n=>!Number.isFinite(n))||b.some(n=>!Number.isFinite(n)))return 0;
+    return Math.round((Date.UTC(b[0],b[1]-1,b[2])-Date.UTC(a[0],a[1]-1,a[2]))/86400000);
+  };
+  const dayShift=(isoDate,offsetDays)=>{
+    const parts=String(isoDate||'').split('-').map(Number);
+    if(parts.length!==3||parts.some(n=>!Number.isFinite(n)))return '';
+    return new Date(Date.UTC(parts[0],parts[1]-1,parts[2]+Number(offsetDays||0),12)).toISOString().slice(0,10);
+  };
+  if(!rawText)return{hasDate:false,isRange:false,date:null,note:'',cleanText:'',days:0,durationDays:0,range:null};
+  let str=String(rawText);
+  const now=new Date(),curYear=now.getFullYear();
+  const flexible=window.ShortcutDate?.parse(str,now);
+  const isoToStamp=iso=>{const [y,m,d]=iso.split('-').map(Number);return new Date(y,m-1,d,12).toISOString()};
+  const prettyDay=iso=>window.ShortcutDate?.formatDate?window.ShortcutDate.formatDate(iso):iso;
+  const rangeInfo=(startIso,endIso,cleanText)=>{
+    const days=dayGap(startIso,endIso);
+    return{hasDate:true,isRange:true,date:isoToStamp(startIso),note:`Periode: ${prettyDay(startIso)} – ${prettyDay(endIso)}`,cleanText,days,durationDays:0,range:{start:startIso,end:endIso,dates:Array.from({length:Math.max(0,days)},(_,i)=>dayShift(startIso,i))}};
+  };
+  if(flexible?.kind==='single'){
+    const duration=durationOf(flexible.cleanText);
+    return{hasDate:true,isRange:false,date:isoToStamp(flexible.start),note:'',cleanText:duration.cleanText,days:duration.days,durationDays:duration.days,range:null};
+  }
+  // "20-23/11" — singkatan rentang hari/bulan tetap memakai bulan pada pasangan terakhir.
+  const rangeMatch=str.match(/\b(\d{1,2})-(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/);
+  if(rangeMatch){
+    const d1=parseInt(rangeMatch[1],10),d2=parseInt(rangeMatch[2],10),m=parseInt(rangeMatch[3],10);
+    let y=rangeMatch[4]?parseInt(rangeMatch[4],10):curYear;
+    if(y<100)y+=2000;
+    const startIso=`${y}-${String(m).padStart(2,'0')}-${String(d1).padStart(2,'0')}`;
+    const endIso=`${y}-${String(m).padStart(2,'0')}-${String(d2).padStart(2,'0')}`;
+    if(dayGap(startIso,endIso)>0)return rangeInfo(startIso,endIso,str.replace(rangeMatch[0],'').replace(/\s+/g,' ').trim());
+  }
+  if(flexible?.kind==='range')return rangeInfo(flexible.start,flexible.end,flexible.cleanText);
+  const singleMatch=str.match(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/);
+  if(singleMatch){
+    const d=parseInt(singleMatch[1],10),m=parseInt(singleMatch[2],10);
+    let y=singleMatch[3]?parseInt(singleMatch[3],10):curYear;
+    if(y<100)y+=2000;
+    const duration=durationOf(str.replace(singleMatch[0],'').replace(/\s+/g,' ').trim());
+    return{hasDate:true,isRange:false,date:new Date(y,m-1,d,12,0,0).toISOString(),note:'',cleanText:duration.cleanText,days:duration.days,durationDays:duration.days,range:null};
+  }
+  const duration=durationOf(str);
+  return{hasDate:false,isRange:false,date:null,note:'',cleanText:duration.cleanText,days:0,durationDays:duration.days,range:null};
+}
 function txDateLabel(iso){
   const d=new Date(iso||'');
   if(Number.isNaN(d.getTime()))return '';
@@ -2929,7 +2990,6 @@ function parseCsvDateValue(dateStr, timeStr){
   if(!isNaN(parsed)) return new Date(parsed).toISOString();
   return new Date().toISOString();
 }
-
 function parseInput(input){
   const raw=String(input||'').trim();
   if(!raw)return{ok:false,msg:'Input masih kosong.'};
@@ -2969,7 +3029,7 @@ function parseInput(input){
   const dateInfo=parseDateInfo(rawWork);
   let parsedDate=dateInfo.hasDate?dateInfo.date:null;
   let parsedDateNote=dateInfo.note||'';
-  if(dateInfo.hasDate){rawWork=dateInfo.cleanText}
+  if(dateInfo.hasDate||dateInfo.durationDays>0){rawWork=dateInfo.cleanText}
   const matchingSTSession=isST&&stMonthLabel?getSTSessions().find(s=>s.status==='active'&&String(s.label||'').toLowerCase().startsWith(stMonthLabel.toLowerCase())):null;
   const scMatch=matchShortcut(rawWork,getSC());
   if(scMatch){
@@ -3028,6 +3088,21 @@ function parseInput(input){
   const mentionedPocketId=!isST&&!isExplicitPersonal?(prefixPocketId||explicitBudgetPocket(rawWork)):null;
   const finalPocketId = targetPocketId !== undefined ? targetPocketId : (isST && stPocket ? stPocket.id : (mentionedPocketId||null));
   const item=tx({title:depositIntent?stMonthLabel:userTitle,amount,type,category,icon:icon(category,type),rawInput:raw,note:parsedDateNote,source:isST?'st':'personal',pocketId:finalPocketId,stSessionId:stDepositSessionId,reimburseStatus:(isST&&type==='expense')?'pending':null,createdAt:parsedDate||new Date().toISOString()});
+  const splitDays=quickSplitDays(dateInfo,userTitle);
+  if(splitDays>1&&amount>0){
+    const amounts=window.ReceiptAnalysis?.splitAmount?window.ReceiptAnalysis.splitAmount(amount,splitDays):[];
+    if(amounts.length>1){
+      const startIso=dateInfo.range&&dateInfo.range.start?dateInfo.range.start:dateInput(parsedDate||new Date());
+      const endIso=isoDayShift(startIso,splitDays);
+      const prettyDay=iso=>window.ShortcutDate?.formatDate?window.ShortcutDate.formatDate(iso):iso;
+      const rangeLabel=`${prettyDay(startIso)} – ${prettyDay(endIso)}`;
+      const splitItems=amounts.map((part,index)=>{
+        const [y,m,d]=isoDayShift(startIso,index).split('-').map(Number);
+        return tx({title:`${userTitle} (${index+1}/${splitDays})`,amount:part,type,category,icon:icon(category,type),rawInput:raw,note:`Periode: ${rangeLabel} · hari ${index+1}/${splitDays}`,source:isST?'st':'personal',pocketId:finalPocketId,stSessionId:stDepositSessionId,reimburseStatus:(isST&&type==='expense')?'pending':null,createdAt:new Date(y,m-1,d,12,0,0,0).toISOString()});
+      });
+      return{ok:true,item:splitItems[0],items:splitItems,split:{days:splitDays,start:startIso,end:endIso,label:rangeLabel,perDay:amounts[0],total:amount},msg:fmt(splitItems[0],false)};
+    }
+  }
   return{ok:true,item,msg:fmt(item,false)};
 }
 function applyFuzzy(input,suggestion){const raw=input.trim();const m=extractAmountMatches(raw);const am=m[0];if(!am)return;const without=(raw.slice(0,am.index)+' '+raw.slice(am.index+am[0].length)).replace(/[+\-]/g,' ').replace(/\s+/g,' ').trim();const tail=without.split(' ').slice(1).join(' ').trim();const correctedInput=`${suggestion} ${am[0]}${tail?' '+tail:''}`;const el=page==='add'?$('focusInput'):$('quickInput');el.value=correctedInput;pratinjau(el.id,el.id==='quickInput'?'quickPreview':'focusPreview')}window.applyFuzzy=applyFuzzy;
@@ -5185,6 +5260,27 @@ async function addFrom(inputId,overrideValue,opts={}){
       r.item.familyAuthorEmail=window.AccountSync?.currentUser?.()?.email||'';
       r.item.updatedAt=new Date().toISOString();
     }
+    if(Array.isArray(r.items)&&r.items.length>1&&r.split){
+      const previewBoxId=inputId==='quickInput'?'quickPreview':'focusPreview';
+      const baseTitle=r.item.title.replace(/\s*\(\d+\/\d+\)$/,'');
+      r.items.slice(1).forEach(it=>{
+        it.pocketId=r.item.pocketId;it.source=r.item.source;it.walletId=r.item.walletId;
+        it.category=r.item.category;it.icon=r.item.icon;it.stSessionId=r.item.stSessionId;it.reimburseStatus=r.item.reimburseStatus;
+        if(r.item.familyLedgerId){it.familyLedgerId=r.item.familyLedgerId;it.familyAuthorEmail=r.item.familyAuthorEmail;it.updatedAt=r.item.updatedAt}
+      });
+      const message=`${baseTitle} · ${r.item.category}\n${r.split.label}\n${r.split.days} transaksi · ${money(r.split.perDay)} per hari\nTotal: ${money(r.split.total)}`;
+      const approved=await confirmBox({title:'Konfirmasi pengeluaran',message,okText:'Oke',cancelText:'Batal',tone:'safe',voiceConfirm:true});
+      if(!approved)return;
+      if(saveTX([...r.items,...getTX()])===false){showShortcutDateError(inputId,'Transaksi belum berhasil disimpan. Coba lagi.');return}
+      if(!(typeof needsAiRefinement==='function'&&needsAiRefinement(val,r.item,fromVoice)))learnCategory(val,r.item.category);
+      learnTitle(val,baseTitle);
+      if(r.item.pocketId&&r.item.pocketId!=='bebas'&&r.item.source!=='st')learnPocket(val,r.item.pocketId);
+      if(el)el.value='';
+      pratinjau(inputId,previewBoxId);
+      render();
+      toast(`✅ ${r.items.length} transaksi dicatat: ${baseTitle} · ${money(r.split.perDay)}/hari (total ${money(r.split.total)})`);
+      return;
+    }
     const arr=getTX();
     arr.unshift(r.item);
     saveTX(arr);
@@ -5275,14 +5371,15 @@ function pratinjau(inputId,boxId){
     : '';
   const dateLabel=item.createdAt?txDateLabel(item.createdAt):'';
   const dateBadge=dateLabel?` · 📅 ${esc(dateLabel)}`:'';
+  const splitNote=r.split&&r.split.days>1?`<small class="muted" style="display:block;margin-top:3px">🗓 Dipecah ${r.split.days} hari (${esc(r.split.label)}) · ${money(r.split.perDay)}/hari · Total ${money(r.split.total)}</small>`:'';
   if(inputId==='focusInput'){
     box.dataset.type=item.type;
-    box.innerHTML=`<div class="focus-preview-row"><span class="focus-preview-icon">${renderIcon(item.icon)}</span><div class="focus-preview-copy"><small>${item.type==='income'?'↑ Pemasukan':'↓ Pengeluaran'} · ${esc(item.category)}${destBadge}${dateBadge}</small><strong>${esc(item.title)}</strong></div><strong class="focus-preview-amount">${item.type==='income'?'+':'−'} ${money(item.amount)}</strong></div>${storeTip}`;
+    box.innerHTML=`<div class="focus-preview-row"><span class="focus-preview-icon">${renderIcon(item.icon)}</span><div class="focus-preview-copy"><small>${item.type==='income'?'↑ Pemasukan':'↓ Pengeluaran'} · ${esc(item.category)}${destBadge}${dateBadge}</small><strong>${esc(item.title)}</strong></div><strong class="focus-preview-amount">${item.type==='income'?'+':'−'} ${money(item.amount)}</strong></div>${splitNote}${storeTip}`;
   }else{
     box.removeAttribute('data-type');
     const hasKey=!!getGeminiApiKey();
     const aiBtnHtml=hasKey?`<button type="button" class="tag-btn" data-action="ai-fix" data-target="${inputId}" style="margin-left:8px;padding:3px 9px;font-size:11.5px;font-weight:800;border-radius:999px;background:var(--green);color:#fff;border:none;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:4px">✨ Rapikan AI</button>`:'';
-    box.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;gap:6px"><span>${esc(r.msg)}${destBadge}${dateBadge}</span>${aiBtnHtml}</div>${storeTip}`;
+    box.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;gap:6px"><span>${esc(r.msg)}${destBadge}${dateBadge}</span>${aiBtnHtml}</div>${splitNote}${storeTip}`;
   }
 }
 function populatePocketOptions(sel, selectedId, emptyLabel='⚡ Otomatis (sesuai kategori)'){
@@ -6589,6 +6686,13 @@ function scanDateInputValue(value){
 // Nota berdurasi (hotel, sewa/rental): total dipecah rata ke tiap hari, bukan ditumpuk di satu tanggal.
 const SCAN_SPLIT_RE=/hotel|penginapan|inn\b|resort|villa|hostel|homestay|guest|apart|kost|kos\b|kontrakan|kamar|rental|sewa|kendaraan|mobil|motor|travel|tour|wisata|kapal|ferry|cruise|pesiar|paket/i;
 let currentScanSplitRange=null;
+// Catat cepat: hanya pecah kalau penggunanya jelas (hotel/rental/sewa) atau durasi disebut eksplisit.
+function quickSplitDays(dateInfo,label){
+  if(!dateInfo||!dateInfo.hasDate)return 0;
+  if(dateInfo.durationDays>1)return dateInfo.durationDays;
+  if(dateInfo.isRange&&dateInfo.days>1&&SCAN_SPLIT_RE.test(String(label||'')))return dateInfo.days;
+  return 0;
+}
 function scanRangeLabel(range){
   if(!range||!range.start||!range.end)return '';
   const fmt=iso=>new Date(iso).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
