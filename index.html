@@ -1974,7 +1974,7 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
 <script src="./receipt-gallery.js?v=20261021.5"></script>
 <script src="./receipt-backup.js?v=20261021.1"></script>
 <script src="./receipt-analysis.js?v=20261021.1"></script>
-<script src="./shortcut-date.js?v=20261212.1"></script>
+<script src="./shortcut-date.js?v=20261212.2"></script>
 <script src="./account-client.js?v=20261207.2"></script>
 <script>
 (function(){
@@ -2002,7 +2002,7 @@ document.addEventListener('focusout',e=>{
     },100);
   }
 });
-const APP_VERSION='10.26', APP_RELEASE_NOTE='Input suara makin pintar: sebut tanggal relatif (kemarin, kemarin lusa, 3 hari lalu, seminggu lalu) dan nominal otomatis dicatat pada tanggal tersebut.';
+const APP_VERSION='10.27', APP_RELEASE_NOTE='Input suara makin pintar: tanggal relatif otomatis (kemarin, kemarin lusa, 3 hari lalu), dan AI jadi cadangan saat ucapan ambigu dengan konfirmasi sebelum simpan.';
 const KEY_TX='aruskas_transactions_v4_st', KEY_SC='aruskas_shortcuts_v3_fixed', KEY_CATMEM='aruskas_catmem_v1', KEY_POCKETMEM='aruskas_pocketmem_v1', KEY_TITLEMEM='aruskas_titlemem_v1', KEY_THEME='aruskas_theme_mode_v1', KEY_CATDEL='aruskas_deleted_categories_v1', KEY_CATREC='aruskas_category_records_v1', KEY_GEMINI_API='aruskas_gemini_api_key', KEY_POCKETS='aruskas_budget_pockets_v1', KEY_POCKET_TRANSFERS='aruskas_budget_transfers_v1', KEY_FREE_BALANCE_ADJUSTMENTS='aruskas_free_balance_adjustments_v1', KEY_SAVINGS='aruskas_savings_goals_v1', KEY_SHARE_WA='aruskas_share_wa_prefs_v1', KEY_ADD_ACTION='aruskas_add_action_v1', KEY_POCKET_ORDER='aruskas_pocket_order_v1', KEY_FREE_CUSTOM_CONFIG='aruskas_free_custom_config_v1', KEY_HOME_TX_LIMIT='aruskas_home_tx_limit_v1', KEY_HOME_DONUT_RANGE='aruskas_home_donut_range_v1';
 const savingsCore=window.AruskasSavings;
 let savingsFilter='active', selectedSavingsGoalId='', editingSavingsGoalId='', editingSavingsGoalReturn='';
@@ -5595,9 +5595,9 @@ async function callGeminiWithRollingKeys(payload){
 function saveDirectTransaction(txData){
   const cleanTitle=cleanSpeechDuplicates(txData.title||'Transaksi');
   const rawInput=txData.rawInput||cleanTitle;
-  const inputType=detectInputType(rawInput);
+  const inputType=txData.typeLock?null:detectInputType(rawInput);
   const type=inputType||(txData.type==='income'?'income':'expense');
-  let cat=type==='income'?smartInferCat(rawInput,type,getCatList(),getTX()):(txData.category||smartInferCat(cleanTitle,type,getCatList(),getTX()));
+  let cat=(type==='income'&&!txData.typeLock)?smartInferCat(rawInput,type,getCatList(),getTX()):(txData.category||smartInferCat(cleanTitle,type,getCatList(),getTX()));
   cat=activeCategory(cat,type);
   const stPocket=getSTPocket();
   const selectedST=activeInputDestination==='st'||(stPocket&&activeInputDestination===stPocket.id);
@@ -5988,6 +5988,186 @@ async function triggerAiCorrection(inputId){
   }
 }
 
+function voiceIsoDate(date){
+  const d=date instanceof Date?date:new Date(date);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+// Frasa waktu yang belum bisa dipastikan parser lokal (mis. "akhir bulan", "besok", "senin kemarin").
+const VOICE_DATE_HINT_RE=/\b(?:awal|akhir|pertengahan|tengah)\s+(?:bulan|minggu|tahun)\b|\b(?:besok|esok|lusa)\b|\b(?:senin|selasa|rabu|kamis|jumat|jum'at|sabtu|minggu)\s+(?:kemarin|kemaren|lalu|depan)\b|\b(?:minggu|pekan)\s+depan\b|\bbulan\s+depan\b/i;
+
+/**
+ * Kapan parser lokal dianggap tidak cukup yakin sehingga AI dipakai sebagai otak cadangan.
+ * Sengaja konservatif: hanya kasus yang berpotensi salah simpan.
+ */
+function voiceNeedsAiFallback(rawText, parsed){
+  const text=String(rawText||'').trim();
+  if(!text) return {needed:false,reason:''};
+  if(!parsed||!parsed.ok) return {needed:true,reason:'unparsed'};
+  const item=parsed.item||{};
+  if(!(Number(item.amount)>0)) return {needed:true,reason:'no_amount'};
+  const amounts=[...new Set(extractAmountMatches(text).map(m=>parseAmount(m[0])).filter(v=>v>0))];
+  if(amounts.length>1) return {needed:true,reason:'multi_amount'};
+  if(VOICE_DATE_HINT_RE.test(text) && !parseDateInfo(text).hasDate) return {needed:true,reason:'date_unclear'};
+  return {needed:false,reason:''};
+}
+
+/**
+ * AI cadangan: ubah kalimat bebas (boleh berisi beberapa transaksi) menjadi daftar transaksi tervalidasi.
+ * Mengembalikan array kosong bila AI tidak tersedia / jawaban tidak masuk akal.
+ */
+async function aiParseVoiceTransactions(rawText){
+  const cleanInput=cleanSpeechDuplicates(String(rawText||'')).trim();
+  if(!cleanInput) return [];
+  if(!hasConfiguredCustomAi() && !getGeminiApiKey()) return [];
+  const cats=getCatList();
+  const catIdxStr=cats.map((c,i)=>c==='Lainnya'?null:`${i}:${c}`).filter(Boolean).join(',');
+  const today=voiceIsoDate(new Date());
+  const yesterday=voiceIsoDate(new Date(Date.now()-86400000));
+  const systemPrompt=`Ubah ucapan transaksi ID jadi JSON. Bisa lebih dari satu transaksi.
+{"i":[{"n":"nama singkat","a":nominal,"c":idx,"k":"e|i","t":"YYYY-MM-DD|null"}]}
+a=angka penuh(94rb->94000);k=e pengeluaran/i pemasukan;t=tanggal transaksi(hari ini ${today},kemarin ${yesterday}),null bila tidak disebut;Jangan pilih Lainnya untuk pengeluaran.
+c:${catIdxStr}`;
+  const payload={
+    feature:'voice_confirm',
+    systemInstruction:{parts:[{text:systemPrompt}]},
+    contents:[{parts:[{text:cleanInput}]}],
+    generationConfig:{responseMimeType:'application/json',temperature:0.1,maxOutputTokens:260}
+  };
+  const data=await callGeminiWithRollingKeys(payload);
+  const candidateText=data?.candidates?.[0]?.content?.parts?.[0]?.text;
+  if(!candidateText) return [];
+  let cleanJson=String(candidateText).trim();
+  if(cleanJson.startsWith('```')) cleanJson=cleanJson.replace(/^```(?:json)?\s*/i,'').replace(/```\s*$/,'').trim();
+  let raw;
+  try{ raw=JSON.parse(cleanJson); }catch(err){ return []; }
+  const list=Array.isArray(raw?.i)?raw.i:(Array.isArray(raw?.items)?raw.items:(raw&&typeof raw==='object'?[raw]:[]));
+  const now=new Date();
+  const minDay=new Date(now.getFullYear(),now.getMonth(),now.getDate()-400);
+  const maxDay=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,23,59,59,999);
+  const out=[];
+  for(const entry of list.slice(0,6)){
+    if(!entry||typeof entry!=='object') continue;
+    const title=cleanSpeechDuplicates(String(entry.n||entry.title||'')).replace(/\s+/g,' ').trim().slice(0,80);
+    const amount=Math.round(Number(entry.a!==undefined?entry.a:entry.amount)||0);
+    if(!title||!(amount>0)||amount>1e12) continue;
+    const type=(entry.k==='i'||entry.type==='income')?'income':'expense';
+    const rawCat=entry.c!==undefined?entry.c:entry.category;
+    const catByIdx=(typeof rawCat==='number'||/^\d+$/.test(String(rawCat)))?cats[Number(rawCat)]:null;
+    let category=catByIdx||cats.find(c=>norm(c)===norm(String(rawCat||'')))||'';
+    if(!category||(type==='expense'&&category==='Lainnya')){
+      const inferred=smartInferCat(title,type,cats,getTX());
+      if(inferred&&(type!=='expense'||inferred!=='Lainnya')) category=inferred;
+    }
+    category=activeCategory(category||(type==='income'?'Pemasukan':'Lainnya'),type);
+    let date=null;
+    const rawDate=String(entry.t||entry.date||'').trim();
+    if(/^\d{4}-\d{2}-\d{2}$/.test(rawDate)){
+      const [y,m,d]=rawDate.split('-').map(Number);
+      const dt=new Date(y,m-1,d,12,0,0,0);
+      if(dt>=minDay&&dt<=maxDay) date=dt.toISOString();
+    }
+    out.push({title,amount,type,category,date});
+  }
+  return out;
+}
+
+/**
+ * Tampilkan kartu konfirmasi (bisa dijawab "Oke" lewat suara) sebelum transaksi hasil AI disimpan.
+ */
+async function confirmVoiceAiDraft(rawText, items){
+  const list=Array.isArray(items)?items:[];
+  if(!list.length) return {saved:0,declined:false};
+  const total=list.reduce((sum,it)=>sum+(Number(it.amount)||0),0);
+  const lines=list.map((it,idx)=>{
+    const when=it.date?(txDateLabel(it.date)||'hari ini'):'hari ini';
+    return `${idx+1}. ${it.type==='income'?'↑':'↓'} ${it.title}\n   ${it.category} · ${money(it.amount)} · ${when}`;
+  });
+  const spoken=cleanSpeechDuplicates(String(rawText||'')).slice(0,120);
+  const message=`Dari ucapan: "${spoken}"\n\n${lines.join('\n')}${list.length>1?`\n\nTotal: ${money(total)}`:''}`;
+  const approved=await confirmBox({
+    title:list.length>1?`Catat ${list.length} transaksi?`:'Catat transaksi ini?',
+    message,
+    okText:'Oke, catat',
+    cancelText:'Batal',
+    tone:'safe',
+    voiceConfirm:true
+  });
+  if(!approved) return {saved:0,declined:true,total};
+  const saved=[];
+  for(const it of list){
+    const item=saveDirectTransaction({
+      title:it.title,
+      amount:it.amount,
+      type:it.type,
+      category:it.category,
+      note:'Input Suara (AI)',
+      rawInput:'suara: '+String(rawText||''),
+      typeLock:true,
+      createdAt:it.date||undefined
+    });
+    if(item) saved.push(item);
+  }
+  return {saved:saved.length,declined:false,items:saved,total};
+}
+
+/**
+ * Alur tunggal untuk hasil ucapan: parser lokal dulu, AI cadangan + konfirmasi bila ragu.
+ */
+async function handleVoiceTranscript(rawText){
+  const text=String(rawText||'').trim();
+  if(!text) return {handled:false};
+  const targetInputId=page==='add'?'focusInput':'quickInput';
+  const previewBoxId=targetInputId==='quickInput'?'quickPreview':'focusPreview';
+  const input=$(targetInputId);
+  const box=$(previewBoxId);
+  const localParsed=parseInput(text);
+  const fallback=voiceNeedsAiFallback(text,localParsed);
+  if(localParsed.ok&&!fallback.needed){
+    addFrom(targetInputId,text,{fromVoice:true});
+    return {handled:true,path:'local'};
+  }
+  let declined=false;
+  if(fallback.needed&&(hasConfiguredCustomAi()||getGeminiApiKey())){
+    if(box){
+      box.className='pratinjau';
+      box.style.display='block';
+      box.innerHTML='<div style="display:flex;align-items:center;gap:6px"><span>✨</span><span>AI memahami ucapanmu...</span></div>';
+    }
+    try{
+      const aiItems=await aiParseVoiceTransactions(text);
+      if(aiItems.length){
+        const result=await confirmVoiceAiDraft(text,aiItems);
+        if(result.saved){
+          if(input) input.value='';
+          if(box){
+            box.className='pratinjau';
+            box.style.display='block';
+            box.innerHTML=`✨ <strong>Tersimpan via AI:</strong> ${result.saved} transaksi`;
+            setTimeout(()=>{ if(box.textContent.includes('Tersimpan via AI:')) box.style.display='none'; },2600);
+          }
+          toast(`✅ Tercatat via AI: ${result.saved} transaksi · ${money(result.total||0)}`);
+          render();
+          return {handled:true,path:'ai',saved:result.saved};
+        }
+        declined=!!result.declined;
+      }
+    }catch(err){
+      console.warn('[ArusKas] AI voice fallback gagal, lanjut parser lokal:',err);
+    }
+  }
+  if(localParsed.ok&&!declined){
+    addFrom(targetInputId,text,{fromVoice:true});
+    return {handled:true,path:'local_fallback'};
+  }
+  if(input){
+    input.value=text;
+    input.focus();
+  }
+  pratinjau(targetInputId,previewBoxId);
+  return {handled:false,path:declined?'declined':'none'};
+}
+
 let recognition=null, isListening=false, voiceStarting=false, voiceUserCancelled=false, voiceSilenceTimer=null, voiceMaxTimer=null, voiceNoticeTimer=null;
 function clearVoiceNoticeTimer(){
   if(voiceNoticeTimer){ clearTimeout(voiceNoticeTimer); voiceNoticeTimer=null; }
@@ -6188,65 +6368,8 @@ function initVoiceInput(){
     if(input) input.value=val;
     if(!val||!val.trim()) return;
 
-    // Smart Hybrid: Prioritaskan parser lokal terlebih dahulu, lalu auto-koreksi mikro AI jika ragu/konflik
-    const trimmedVal = val.trim();
-    const localParsed = parseInput(trimmedVal);
-    if(localParsed.ok){
-      addFrom(targetInputId, trimmedVal, { fromVoice: true });
-      return;
-    }
-
-    // Jika parser lokal belum mengenali kalimat suara, gunakan AI sebagai smart fallback
-    const voiceDate=parseDateInfo(val);
-    const aiText=voiceDate.hasDate?(voiceDate.cleanText||val):val;
-    const apiKey=getGeminiApiKey();
-    if(apiKey || hasConfiguredCustomAi()){
-      const box=$(page==='add'?'focusPreview':'quickPreview');
-      if(box){
-        box.className='pratinjau';
-        box.style.display='block';
-        box.innerHTML='<div style="display:flex;align-items:center;gap:6px"><span>✨</span><span>Merapikan teks suara dengan AI...</span></div>';
-      }
-      try{
-        const aiRes=await aiCorrectTransactionText(aiText, apiKey);
-        if(aiRes && aiRes.title && (Number(aiRes.amount)>0)){
-          const cleanTitle=cleanSpeechDuplicates(aiRes.title);
-          const cleanAmount=Number(aiRes.amount)||0;
-          const inputType=detectInputType(aiText);
-          const cleanType=inputType||(aiRes.type==='income'?'income':'expense');
-          let cleanCat=inputType==='income'?smartInferCat(aiText,cleanType,getCatList(),getTX()):(aiRes.category||smartInferCat(cleanTitle,cleanType,getCatList(),getTX()));
-          cleanCat=activeCategory(cleanCat,cleanType);
-
-          saveDirectTransaction({
-            title:cleanTitle,
-            amount:cleanAmount,
-            type:cleanType,
-            category:cleanCat,
-            pocketId:aiRes.pocketId,
-            note:aiRes.note||'Input Suara (AI)',
-            rawInput:'suara: '+val,
-            source:aiRes.source==='st'?'st':'personal',
-            createdAt:voiceDate.hasDate?voiceDate.date:undefined
-          });
-          setInputDestination('auto');
-          if(input) input.value='';
-          if(box){
-            box.className='pratinjau';
-            box.innerHTML=`✨ <strong>Tersimpan via AI:</strong> ${esc(cleanTitle)} • ${money(cleanAmount)} (${esc(cleanCat)})${voiceDate.hasDate?` · 📅 ${esc(txDateLabel(voiceDate.date)||'hari ini')}`:''}`;
-            setTimeout(()=>{ box.style.display='none'; }, 2000);
-          }
-          return;
-        }
-      }catch(aiErr){
-        console.warn('[ArusKas] Gemini voice auto-cleanup error (fallback to local):', aiErr);
-      }
-    }
-
-    if(input){
-      input.value=trimmedVal;
-      input.focus();
-    }
-    pratinjau(targetInputId, targetInputId==='quickInput'?'quickPreview':'focusPreview');
+    // Smart Hybrid: parser lokal dulu; bila ragu, AI jadi otak cadangan dan hasilnya dikonfirmasi dulu.
+    await handleVoiceTranscript(val.trim());
   };
 
   return rec;
@@ -9458,6 +9581,7 @@ if(typeof window!=='undefined'){
   window.savePockets=savePockets;
   window.parseInput=parseInput;
   window.addFrom=addFrom;
+  window.aruskasVoice={handleVoiceTranscript,voiceNeedsAiFallback,aiParseVoiceTransactions,confirmVoiceAiDraft,txDateLabel,parseDateInfo,voiceIsoDate};
   window.setInputDestination=setInputDestination;
   window.renderDestinationChips=renderDestinationChips;
   window.getTX=getTX;

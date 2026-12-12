@@ -110,11 +110,11 @@
     add(/\b(?:tadi\s+(?:pagi|siang|sore|subuh)|(?:pagi|siang|sore|malam)\s+ini)\b/, () => shiftDays(now, 0));
     add(/\b(?:hari\s+ini|tadi|barusan|baru\s+saja)\b/, () => shiftDays(now, 0));
     add(/\b(\d{1,3})\s+hari\s+(?:(?:yang|yg)\s+)?(?:lalu|kemarin|ke\s+belakang)\b/, m => shiftDays(now, -Math.min(Number(m[1]) || 1, 365)));
-    add(/\b(?:seminggu|sepekan)\s+(?:yang\s+|yg\s+)?lalu\b/, () => shiftDays(now, -7));
-    add(/\b(?:minggu|pekan)\s+(?:yang\s+|yg\s+)?lalu\b/, () => shiftDays(now, -7));
-    add(/\b(\d{1,2})\s+(?:minggu|pekan)\s+(?:(?:yang|yg)\s+)?lalu\b/, m => shiftDays(now, -Math.min(Number(m[1]) || 1, 52) * 7));
-    add(/\b(?:bulan|bln)\s+(?:yang\s+|yg\s+)?lalu\b/, () => shiftMonths(now, -1));
-    add(/\b(\d{1,2})\s+(?:bulan|bln)\s+(?:(?:yang|yg)\s+)?lalu\b/, m => shiftMonths(now, -Math.min(Number(m[1]) || 1, 24)));
+    add(/\b(?:seminggu|sepekan)\s+(?:yang\s+|yg\s+)?(?:lalu|kemarin|kemaren)\b/, () => shiftDays(now, -7));
+    add(/\b(?:minggu|pekan)\s+(?:yang\s+|yg\s+)?(?:lalu|kemarin|kemaren)\b/, () => shiftDays(now, -7));
+    add(/\b(\d{1,2})\s+(?:minggu|pekan)\s+(?:(?:yang|yg)\s+)?(?:lalu|kemarin|kemaren)\b/, m => shiftDays(now, -Math.min(Number(m[1]) || 1, 52) * 7));
+    add(/\b(?:bulan|bln)\s+(?:yang\s+|yg\s+)?(?:lalu|kemarin|kemaren)\b/, () => shiftMonths(now, -1));
+    add(/\b(\d{1,2})\s+(?:bulan|bln)\s+(?:(?:yang|yg)\s+)?(?:lalu|kemarin|kemaren)\b/, m => shiftMonths(now, -Math.min(Number(m[1]) || 1, 24)));
 
     if (!candidates.length) return null;
     candidates.sort((a, b) => (a.index - b.index) || (b.length - a.length));
