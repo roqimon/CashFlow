@@ -1792,7 +1792,7 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
 <div class="modal" id="receiptShareFallbackModal" aria-hidden="true"><div class="sheet receipt-share-fallback-sheet" role="dialog" aria-modal="true" aria-labelledby="receiptShareFallbackTitle"><div class="row"><h3 id="receiptShareFallbackTitle" style="margin:0">Simpan foto untuk WhatsApp</h3><button class="icon-btn" id="receiptShareFallbackClose" type="button" aria-label="Tutup">×</button></div><p class="muted">Perangkat ini belum bisa membagikan semua foto langsung. Unduh tiap foto, lalu lampirkan dari WhatsApp.</p><div id="receiptShareFallbackList"></div><label class="receipt-share-fallback-text">Pesan yang akan dikirim<textarea id="receiptShareFallbackText" readonly rows="4"></textarea></label><button class="primary" id="receiptShareFallbackWhatsApp" type="button">Buka WhatsApp dengan pesan</button></div></div>
 <div class="modal" id="photoChoiceModal" aria-hidden="true"><div class="sheet" role="dialog" aria-modal="true" style="max-width:380px;text-align:center;border-radius:26px;padding:22px 18px"><div style="width:52px;height:52px;border-radius:50%;background:#eaf6ef;color:var(--green);font-size:26px;display:grid;place-items:center;margin:0 auto 12px">📷</div><h3 style="margin:0 0 6px;font-size:18px">Pilih Sumber Nota</h3><p class="muted" style="margin:0 0 18px;font-size:12.5px;line-height:1.4">Ambil foto struk dengan kamera, atau pilih foto/PDF nota (rental mobil, tiket kapal) dari perangkat.</p><div style="display:grid;gap:10px"><button class="primary" id="btnTakePhoto" type="button" style="min-height:48px;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px"><span>📸</span><span>Ambil Foto (Kamera Langsung)</span></button><button class="ghost" id="btnPickGallery" type="button" style="min-height:48px;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--surface2);border:1px solid var(--line)"><span>🖼️</span><span>Pilih dari Galeri / PDF</span></button><button class="ghost" id="btnCancelPhotoChoice" type="button" style="min-height:42px;font-size:13px;font-weight:700">Batal</button></div></div></div>
 <div class="modal" id="voiceNoticeModal" aria-hidden="true"><div class="sheet" role="dialog" aria-modal="true" style="max-width:390px;text-align:center;border-radius:26px;padding:22px 18px"><div style="width:52px;height:52px;border-radius:50%;background:#eaf6ef;color:var(--green);font-size:26px;display:grid;place-items:center;margin:0 auto 12px">🎙️</div><h3 style="margin:0 0 6px;font-size:18px">Fitur Suara di HP</h3><p class="muted" style="margin:0 0 16px;font-size:12.5px;line-height:1.45">Browser HP membatasi akses mikrofon web pada jaringan <strong>HTTP lokal</strong>. Untuk mencatat dengan suara:</p><div style="display:grid;gap:10px;text-align:left"><div style="background:var(--surface2);border:1px solid var(--line);border-radius:16px;padding:12px"><strong style="display:block;font-size:13px;color:var(--ink);margin-bottom:3px">1. Gunakan Dikte Keyboard HP (Paling Praktis)</strong><span class="muted" style="font-size:12px;line-height:1.35;display:block">Ketuk kotak input teks, lalu tekan tombol <strong>Mikrofon (🎙️)</strong> pada keyboard bawaan HP Anda.</span></div><div style="background:var(--surface2);border:1px solid var(--line);border-radius:16px;padding:12px"><strong style="display:block;font-size:13px;color:var(--ink);margin-bottom:3px">2. Buka Versi Resmi HTTPS</strong><span class="muted" style="font-size:12px;line-height:1.35;display:block">Buka web resmi ber-HTTPS di mana izin mikrofon diizinkan penuh oleh Google Chrome.</span><a href="https://kas.bpservice.web.id/" target="_blank" rel="noopener" class="primary" style="display:inline-flex;align-items:center;justify-content:center;margin-top:8px;padding:8px 14px;border-radius:999px;font-size:12px;text-decoration:none">Buka https://kas.bpservice.web.id/ ↗</a></div></div><div class="dialog-actions" style="margin-top:16px"><button class="primary" id="voiceNoticeClose" type="button" style="width:100%;min-height:44px">Saya Mengerti</button></div></div></div>
-<div class="modal" id="scanModal" aria-hidden="true"><div class="sheet" role="dialog" aria-modal="true" style="max-width:440px"><div class="row"><h3 style="margin:0">Catat dari Nota</h3><button class="icon-btn" data-action="close-scan-modal" type="button">×</button></div><div style="margin:10px 0;text-align:center"><img id="scanPreviewImg" src="" alt="Pratinjau Nota" style="max-height:160px;max-width:100%;border-radius:14px;border:1px solid var(--line);object-fit:contain;background:var(--surface2)"></div><div id="scanStatusBox" class="pratinjau" style="margin-bottom:12px;display:block"></div><button class="ghost" id="scanAiRetryBtn" type="button" hidden style="width:100%;margin:0 0 10px;min-height:42px;font-weight:800">🤖 Baca ulang dengan AI</button><input type="hidden" id="scanApiKeyInput"><button type="button" id="scanAnalyzeBtn" style="display:none"></button><div class="form-grid" id="scanManualSection"><label class="wide">Pos Anggaran<select id="scanManualPocketSelect" style="width:100%"></select></label><label>Keterangan / Toko<input id="scanManualTitle" placeholder="Contoh: Indomaret, Makan Siang" autocomplete="off"></label><label>Nominal<input id="scanManualAmount" inputmode="numeric" placeholder="Contoh: 45.000" autocomplete="off"></label><label class="wide">Tanggal nota<input id="scanManualDate" type="date"></label><label class="wide">Kategori<select id="scanManualCategory"></select></label></div><div class="dialog-actions" style="margin-top:14px"><button class="ghost" data-action="close-scan-modal" type="button">Batal</button><button class="primary" id="scanManualSaveBtn" type="button">Simpan Transaksi</button></div></div></div>
+<div class="modal" id="scanModal" aria-hidden="true"><div class="sheet" role="dialog" aria-modal="true" style="max-width:440px"><div class="row"><h3 style="margin:0">Catat dari Nota</h3><button class="icon-btn" data-action="close-scan-modal" type="button">×</button></div><div style="margin:10px 0;text-align:center"><img id="scanPreviewImg" src="" alt="Pratinjau Nota" style="max-height:160px;max-width:100%;border-radius:14px;border:1px solid var(--line);object-fit:contain;background:var(--surface2)"></div><div id="scanStatusBox" class="pratinjau" style="margin-bottom:12px;display:block"></div><button class="ghost" id="scanAiRetryBtn" type="button" hidden style="width:100%;margin:0 0 10px;min-height:42px;font-weight:800">🤖 Baca ulang dengan AI</button><input type="hidden" id="scanApiKeyInput"><button type="button" id="scanAnalyzeBtn" style="display:none"></button><div class="form-grid" id="scanManualSection"><label class="wide">Pos Anggaran<select id="scanManualPocketSelect" style="width:100%"></select></label><label>Keterangan / Toko<input id="scanManualTitle" placeholder="Contoh: Indomaret, Makan Siang" autocomplete="off"></label><label>Nominal<input id="scanManualAmount" inputmode="numeric" placeholder="Contoh: 45.000" autocomplete="off"></label><label class="wide">Tanggal nota<input id="scanManualDate" type="date"></label><label class="wide" id="scanSplitRow" hidden><span style="display:flex;align-items:center;gap:8px;font-weight:800"><input type="checkbox" id="scanSplitToggle" style="width:18px;height:18px;margin:0;flex:0 0 auto"><span id="scanSplitLabel">Pecah per hari</span></span></label><label class="wide">Kategori<select id="scanManualCategory"></select></label></div><div class="dialog-actions" style="margin-top:14px"><button class="ghost" data-action="close-scan-modal" type="button">Batal</button><button class="primary" id="scanManualSaveBtn" type="button">Simpan Transaksi</button></div></div></div>
 <div class="modal" id="aiUsageModal" aria-hidden="true"><div class="sheet" role="dialog" aria-modal="true" style="max-width:460px"><div class="row"><div><h3 style="margin:0">Pengeluaran & Beban Token AI</h3><p id="aiUsageSub" class="muted" style="margin:3px 0 0;font-size:11.5px">Memuat data pemakaian...</p></div><button class="icon-btn" data-action="close-ai-usage" type="button" aria-label="Tutup">×</button></div><div id="aiUsageBody" style="margin-top:10px;display:grid;gap:10px;max-height:65vh;overflow-y:auto"></div><div class="dialog-actions" style="margin-top:12px"><button class="ghost" data-action="probe-ai-usage" id="aiUsageProbeBtn" type="button">⚡ Uji Beban Token</button><button class="primary" data-action="close-ai-usage" type="button">Tutup</button></div></div></div>
 <div class="modal" id="onboardingModal" aria-hidden="true">
   <div class="sheet sweep-sheet" role="dialog" aria-modal="true" aria-labelledby="onboardingModalTitle" style="max-width:440px">
@@ -1975,7 +1975,7 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
 <script src="./receipt-pdf-render.js?v=20261212.2"></script>
 <script src="./receipt-gallery.js?v=20261021.5"></script>
 <script src="./receipt-backup.js?v=20261021.1"></script>
-<script src="./receipt-analysis.js?v=20261021.1"></script>
+<script src="./receipt-analysis.js?v=20261212.1"></script>
 <script src="./shortcut-date.js?v=20261212.2"></script>
 <script src="./account-client.js?v=20261207.2"></script>
 <script>
@@ -2004,7 +2004,7 @@ document.addEventListener('focusout',e=>{
     },100);
   }
 });
-const APP_VERSION='10.30', APP_RELEASE_NOTE='Pembaca PDF nota dipercepat dan lebih tahan gagal: worker pdf.js dari server sendiri (aman untuk CSP), plus batas waktu agar tidak menggantung.';
+const APP_VERSION='10.31', APP_RELEASE_NOTE='Nota berdurasi (hotel, rental, sewa) otomatis dipecah per hari: 20–23 Nov dihitung 3 malam, total dibagi rata ke tiap tanggal.';
 const KEY_TX='aruskas_transactions_v4_st', KEY_SC='aruskas_shortcuts_v3_fixed', KEY_CATMEM='aruskas_catmem_v1', KEY_POCKETMEM='aruskas_pocketmem_v1', KEY_TITLEMEM='aruskas_titlemem_v1', KEY_THEME='aruskas_theme_mode_v1', KEY_CATDEL='aruskas_deleted_categories_v1', KEY_CATREC='aruskas_category_records_v1', KEY_GEMINI_API='aruskas_gemini_api_key', KEY_POCKETS='aruskas_budget_pockets_v1', KEY_POCKET_TRANSFERS='aruskas_budget_transfers_v1', KEY_FREE_BALANCE_ADJUSTMENTS='aruskas_free_balance_adjustments_v1', KEY_SAVINGS='aruskas_savings_goals_v1', KEY_SHARE_WA='aruskas_share_wa_prefs_v1', KEY_ADD_ACTION='aruskas_add_action_v1', KEY_POCKET_ORDER='aruskas_pocket_order_v1', KEY_FREE_CUSTOM_CONFIG='aruskas_free_custom_config_v1', KEY_HOME_TX_LIMIT='aruskas_home_tx_limit_v1', KEY_HOME_DONUT_RANGE='aruskas_home_donut_range_v1';
 const savingsCore=window.AruskasSavings;
 let savingsFilter='active', selectedSavingsGoalId='', editingSavingsGoalId='', editingSavingsGoalReturn='';
@@ -6518,6 +6518,7 @@ async function handleReceiptFileSelected(file){
   currentReceiptFile=file;
   currentReceiptUploadedAt=new Date();
   receiptScanCompleted=false;
+  setScanSplitRange(null);
   setScanRetryVisible(false);
   if($('scanManualTitle'))$('scanManualTitle').value='';
   if($('scanManualAmount'))$('scanManualAmount').value='';
@@ -6585,6 +6586,37 @@ function scanDateInputValue(value){
   const iso=text.match(/^(\d{4})-(\d{2})-(\d{2})/);
   return iso?`${iso[1]}-${iso[2]}-${iso[3]}`:'';
 }
+// Nota berdurasi (hotel, sewa/rental): total dipecah rata ke tiap hari, bukan ditumpuk di satu tanggal.
+const SCAN_SPLIT_RE=/hotel|penginapan|inn\b|resort|villa|hostel|homestay|guest|apart|kost|kos\b|kontrakan|kamar|rental|sewa|kendaraan|mobil|motor|travel|tour|wisata|kapal|ferry|cruise|pesiar|paket/i;
+let currentScanSplitRange=null;
+function scanRangeLabel(range){
+  if(!range||!range.start||!range.end)return '';
+  const fmt=iso=>new Date(iso).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
+  return `${fmt(range.start)} – ${fmt(range.end)}`;
+}
+function scanSplitParts(range,total){
+  if(!range||range.days<2)return null;
+  const amounts=window.ReceiptAnalysis.splitAmount(total,range.days);
+  if(!amounts.length)return null;
+  return amounts.map((amount,i)=>({amount,createdAt:range.dates[i],index:i+1,days:range.days}));
+}
+function scanSplitRangeFor(parsed,analysis,uploadedAt){
+  if(!window.ReceiptAnalysis||!analysis||analysis.mode!=='total')return null;
+  const range=window.ReceiptAnalysis.receiptRange(parsed&&parsed.receiptDate,parsed&&parsed.receiptDateEnd,parsed&&parsed.printedDays,uploadedAt||new Date());
+  if(!range||range.days<2)return null;
+  const printed=Number(parsed&&parsed.printedDays);
+  if(Number.isSafeInteger(printed)&&printed>1)return range;
+  const label=String(analysis.merchant||'')+' '+String((analysis.items[0]&&analysis.items[0].title)||'');
+  return SCAN_SPLIT_RE.test(label)?range:null;
+}
+function setScanSplitRange(range){
+  currentScanSplitRange=(range&&range.days>1)?range:null;
+  const row=$('scanSplitRow'),toggle=$('scanSplitToggle'),label=$('scanSplitLabel');
+  if(!row||!toggle)return;
+  if(!currentScanSplitRange){row.hidden=true;toggle.checked=false;if(label)label.textContent='Pecah per hari';return}
+  row.hidden=false;toggle.checked=true;
+  if(label)label.textContent=`Pecah jadi ${currentScanSplitRange.days} transaksi harian (${scanRangeLabel(currentScanSplitRange)})`;
+}
 function fillScanForm({title,amount,date,category}){
   if($('scanManualTitle')&&title)$('scanManualTitle').value=String(title).slice(0,100);
   if($('scanManualAmount')&&amount)$('scanManualAmount').value=formatThousands(amount);
@@ -6637,6 +6669,7 @@ async function executePdfReceiptScan(file,options){
     if(result&&result.ok&&result.total&&result.total.value>0){
       const title=String(result.title||'').trim()||pdfFallbackTitle(file);
       fillScanForm({title,amount:result.total.value,date:result.date||dateInput(currentReceiptUploadedAt||new Date()),category:smartInferCat(title,'expense',getCatList(),getTX())});
+      setScanSplitRange(null);
       setStatus(`📄 <strong>PDF terbaca.</strong> Nominal <strong>${money(result.total.value)}</strong><small class="muted" style="display:block;margin-top:2px">Baris: “${esc((result.total.label||'').slice(0,80))}”</small><small class="muted" style="display:block;margin-top:4px">Periksa judul, kategori, dan tanggal, lalu tekan Simpan Transaksi.</small>`);
       setScanRetryVisible(pdfScanAiReady());
       return;
@@ -6661,7 +6694,9 @@ async function executePdfReceiptScan(file,options){
     const title=String(analysis.merchant||'').trim()||pdfFallbackTitle(file);
     const category=String(parsed.category||'').trim()||smartInferCat(title,parsed.type==='income'?'income':'expense',getCatList(),getTX());
     fillScanForm({title,amount,date:scanDateInputValue(window.ReceiptAnalysis.receiptDate(parsed.receiptDate,currentReceiptUploadedAt||new Date())),category});
-    setStatus(`🤖 <strong>AI berhasil membaca PDF.</strong> Nominal <strong>${money(amount)}</strong><small class="muted" style="display:block;margin-top:2px">${esc(title)}</small><small class="muted" style="display:block;margin-top:4px">Periksa lalu tekan Simpan Transaksi.</small>`);
+    const pdfSplitRange=scanSplitRangeFor(parsed,analysis,currentReceiptUploadedAt||new Date());
+    setScanSplitRange(pdfSplitRange);
+    setStatus(`🤖 <strong>AI berhasil membaca PDF.</strong> Nominal <strong>${money(amount)}</strong><small class="muted" style="display:block;margin-top:2px">${esc(title)}</small>${pdfSplitRange?`<small class="muted" style="display:block;margin-top:2px">Terdeteksi ${pdfSplitRange.days} hari (${scanRangeLabel(pdfSplitRange)}). Centang “Pecah per hari” untuk membagi nominalnya.</small>`:''}<small class="muted" style="display:block;margin-top:4px">Periksa lalu tekan Simpan Transaksi.</small>`);
     setScanRetryVisible(true);
   }catch(error){
     console.warn('[ArusKas] PDF gagal dibaca AI:',error);
@@ -6688,8 +6723,8 @@ async function requestReceiptAiAnalysis(file, options){
     ? 'Dokumen bisa berupa invoice/nota digital atau tiket (rental mobil, tiket kapal/ferry, travel, hotel). Untuk invoice: t=GRAND TOTAL/total bayar akhir setelah dikurangi DP (bukan subtotal, bukan DP, bukan admin/PPN), m=nama perusahaan penyedia. Untuk tiket: t=total bayar akhir, m=nama operator atau rute. r=[] bila rincian baris tidak menjumlah persis ke total.'
     : '';
   const systemPrompt=
-    'Ekstrak nota ID ke JSON:{"m":"str","d":"YYYY-MM-DD|null","t":num|null,"k":"e|i","c":idx,"r":[{"n":"str","a":num,"c":idx}]}\n'+
-    'm=nama toko/penerima;d=tgl cetak DD/MM/YYYY->YYYY-MM-DD(null jika kabur);t=total bayar akhir;c=kategori dominan isi belanja di foto(jangan pakai Lainnya);r=produk harga akhir baris(abaikan subtotal/tunai/kembali/pajak/diskon,[] jika kabur).Untuk toko ritel/Indomaret/Alfamart, lihat isi barang di struk(beras/gula/minyak->Dapur;kopi/permen/snack->Jajan;sabun/tisu/deterjen->Kebutuhan Rumah).\n'+
+    'Ekstrak nota ID ke JSON:{"m":"str","d":"YYYY-MM-DD|null","d2":"YYYY-MM-DD|null","n":num|null,"t":num|null,"k":"e|i","c":idx,"r":[{"n":"str","a":num,"c":idx}]}\n'+
+    'm=nama toko/penerima;d=tgl cetak DD/MM/YYYY->YYYY-MM-DD(null jika kabur);d2=tgl selesai bila nota menyebut dua tanggal(hotel:check-out,sewa/rental:mulai->selesai),selain itu null;n=jumlah malam/hari yang tertulis bila tgl selesai tidak ada(null jika tidak ada);t=total bayar akhir;c=kategori dominan isi belanja di foto(jangan pakai Lainnya);r=produk harga akhir baris(abaikan subtotal/tunai/kembali/pajak/diskon,[] jika kabur).Untuk toko ritel/Indomaret/Alfamart, lihat isi barang di struk(beras/gula/minyak->Dapur;kopi/permen/snack->Jajan;sabun/tisu/deterjen->Kebutuhan Rumah).\n'+
     (docHint?docHint+'\n':'')+
     'c:'+catIdxStr;
   const base64Data=await compressImage(file, opts.maxDimension||720, opts.quality||0.65);
@@ -6722,6 +6757,8 @@ async function requestReceiptAiAnalysis(file, options){
   const parsed=rawParsed.m!==undefined||rawParsed.t!==undefined||rawParsed.r!==undefined?{
     merchant: rawParsed.m||rawParsed.merchant||'Nota',
     receiptDate: rawParsed.d!==undefined?rawParsed.d:(rawParsed.receiptDate||null),
+    receiptDateEnd: rawParsed.d2!==undefined?rawParsed.d2:(rawParsed.receiptDateEnd||null),
+    printedDays: rawParsed.n!==undefined?rawParsed.n:(rawParsed.printedDays??null),
     total: rawParsed.t!==undefined?rawParsed.t:rawParsed.total,
     type: (rawParsed.k==='i'||rawParsed.type==='income')?'income':'expense',
     category: mapCat(rawParsed.c!==undefined?rawParsed.c:rawParsed.category),
@@ -6758,9 +6795,11 @@ async function executeReceiptAiScan(file, apiKey, options){
     if(selectionToken!==receiptSelectionToken||archiveFile!==currentReceiptFile)return;
 
     const pendingItems=[];
-    const nowIso=window.ReceiptAnalysis.receiptDate(parsed.receiptDate,currentReceiptUploadedAt||new Date());
+    const uploadAt=currentReceiptUploadedAt||new Date();
+    const nowIso=window.ReceiptAnalysis.receiptDate(parsed.receiptDate,uploadAt);
+    const splitRange=scanSplitRangeFor(parsed,analysis,uploadAt);
     let countSaved=0, firstSaved=null;
-    analysis.items.forEach(it=>{
+    analysis.items.forEach((it,itemIndex)=>{
       const rawTitle=String(it.title||'Nota').trim();
       const cleanTitle=sanitizeBankNotificationText(rawTitle);
       const amount=Number(it.amount)||0;
@@ -6774,22 +6813,29 @@ async function executeReceiptAiScan(file, apiKey, options){
       const chosenPocketId=$('scanManualPocketSelect')?.value||(activeInputDestination&&activeInputDestination!=='auto'&&activeInputDestination!=='st'?activeInputDestination:'');
       const itemNote='Foto Struk · '+analysis.merchant;
       const itemPocketId=chosenPocketId==='bebas'?'bebas':(chosenPocketId||null);
+      const splitParts=(splitRange&&itemIndex===0)?scanSplitParts(splitRange,amount):null;
+      const rows=splitParts||[{amount,createdAt:nowIso,index:0,days:0}];
 
-      const newItem=tx({
-        title:cleanTitle||'Transaksi',
-        amount:amount,
-        type:type,
-        category:cat,
-        icon:catIcon,
-        note:itemNote,
-        source:'personal',
-        pocketId:itemPocketId,
-        rawInput:'foto: '+cleanTitle,
-        createdAt:nowIso
+      rows.forEach(row=>{
+        const baseTitle=cleanTitle||'Transaksi';
+        const rowTitle=row.days?`${baseTitle} (${row.index}/${row.days})`:baseTitle;
+        const rowNote=row.days?`${itemNote} · ${scanRangeLabel(splitRange)} · hari ${row.index}/${row.days}`:itemNote;
+        const newItem=tx({
+          title:rowTitle.slice(0,100),
+          amount:row.amount,
+          type:type,
+          category:cat,
+          icon:catIcon,
+          note:rowNote,
+          source:'personal',
+          pocketId:itemPocketId,
+          rawInput:'foto: '+baseTitle,
+          createdAt:row.createdAt
+        });
+        pendingItems.push(newItem);
+        if(!firstSaved) firstSaved=newItem;
+        countSaved++;
       });
-      pendingItems.push(newItem);
-      if(!firstSaved) firstSaved=newItem;
-      countSaved++;
     });
 
     if(countSaved>0){
@@ -6798,10 +6844,11 @@ async function executeReceiptAiScan(file, apiKey, options){
       currentReceiptFile=null;
       receiptScanCompleted=true;
       pendingItems.forEach(item=>{
+        const learnedTitle=String(item.title||'').replace(/\s*\(\d+\/\d+\)$/,'');
         if(!(typeof needsAiRefinement==='function' && needsAiRefinement(item.rawInput||item.title, item, false))){
-          learnCategory(item.title,item.category);
+          learnCategory(learnedTitle,item.category);
         }
-        learnTitle(item.title,item.title);
+        learnTitle(learnedTitle,learnedTitle);
       });
       const suspectReceiptItems = pendingItems.filter(item => typeof needsAiRefinement==='function' && needsAiRefinement(item.rawInput||item.title, item, false));
       if(suspectReceiptItems.length && typeof aiRefineBatchTransactions==='function'){
@@ -6813,7 +6860,7 @@ async function executeReceiptAiScan(file, apiKey, options){
         if($('scanManualAmount')) $('scanManualAmount').value=formatThousands(firstSaved.amount);
         if($('scanManualCategory')) $('scanManualCategory').value=firstSaved.category;
       }
-      toast(`✅ Berhasil dicatat: ${firstSaved.title} (${money(parsed.total || firstSaved.amount)})`);
+      toast((pendingItems.length>1&&splitRange)?`✅ ${pendingItems.length} transaksi dicatat: ${analysis.merchant} ${money(parsed.total||firstSaved.amount)} · ${splitRange.days} hari × ${money(firstSaved.amount)}`:`✅ Berhasil dicatat: ${firstSaved.title} (${money(parsed.total || firstSaved.amount)})`);
       closeModalLayer('scanModal');
     } else {
       throw new Error('Nominal transaksi dalam struk tidak terbaca.');
@@ -6853,28 +6900,37 @@ async function saveScanManualTransaction(){
   const type=inferType(titleVal);
   const chosenPocketId=$('scanManualPocketSelect')?.value||(activeInputDestination&&activeInputDestination!=='auto'&&activeInputDestination!=='st'?activeInputDestination:'');
   const targetPocketId=chosenPocketId==='bebas'?'bebas':(chosenPocketId||defaultTransactionPocket({type,category:catVal,title:titleVal,source:'personal'}));
-  const item=tx({
-    title:titleVal,
-    amount:amountVal,
-    type:type,
-    category:catVal,
-    icon:icon(catVal,type),
-    note:'Foto Struk',
-    source:'personal',
-    pocketId:targetPocketId,
-    rawInput:'foto: '+titleVal,
-    createdAt:window.ReceiptAnalysis.receiptDate($('scanManualDate')?.value,currentReceiptUploadedAt||new Date())
+  const manualSplitRange=($('scanSplitToggle')?.checked&&currentScanSplitRange&&currentScanSplitRange.days>1)?currentScanSplitRange:null;
+  const manualSplitParts=manualSplitRange?scanSplitParts(manualSplitRange,amountVal):null;
+  const manualRows=manualSplitParts||[{amount:amountVal,createdAt:window.ReceiptAnalysis.receiptDate($('scanManualDate')?.value,currentReceiptUploadedAt||new Date()),index:0,days:0}];
+  const items=manualRows.map(row=>{
+    const rowTitle=row.days?`${titleVal} (${row.index}/${row.days})`:titleVal;
+    const rowNote=row.days?`Foto Struk · ${scanRangeLabel(manualSplitRange)} · hari ${row.index}/${row.days}`:'Foto Struk';
+    return tx({
+      title:rowTitle.slice(0,100),
+      amount:row.amount,
+      type:type,
+      category:catVal,
+      icon:icon(catVal,type),
+      note:rowNote,
+      source:'personal',
+      pocketId:targetPocketId,
+      rawInput:'foto: '+titleVal,
+      createdAt:row.createdAt
+    });
   });
+  const item=items[0];
   receiptSaveInProgress=true;
   $('scanManualSaveBtn').disabled=true;
   try{
-    const saved=await saveReceiptWithChoice([item],currentReceiptFile);
+    const saved=await saveReceiptWithChoice(items,currentReceiptFile);
     currentReceiptFile=null;
     receiptScanCompleted=true;
     receiptSelectionToken++;
+    setScanSplitRange(null);
     render();
     closeModalLayer('scanModal');
-    toast(`✅ Berhasil dicatat: ${item.title} (${money(item.amount)})`);
+    toast((items.length>1&&manualSplitRange)?`✅ ${items.length} transaksi dicatat: ${titleVal} ${money(amountVal)} · ${manualSplitRange.days} hari × ${money(item.amount)}`:`✅ Berhasil dicatat: ${item.title} (${money(item.amount)})`);
   }catch(error){
     alert(error.message||'Transaksi belum berhasil disimpan.');
   }finally{

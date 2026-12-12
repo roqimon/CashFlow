@@ -27,3 +27,40 @@ test('rejects an unverified subtotal as a complete receipt', () => {
   const result = ReceiptAnalysis.chooseTransactions({merchant:'Toko',items:[{title:'Roti',amount:8000}]}, ['Makan']);
   assert.equal(result.mode, 'manual');
 });
+
+test('reads a hotel stay as nights, not calendar days (20-23 Nov = 3 malam)', () => {
+  const upload = new Date('2026-12-12T08:00:00+07:00');
+  const range = ReceiptAnalysis.receiptRange('2026-11-20', '2026-11-23', null, upload);
+  assert.equal(range.days, 3);
+  assert.deepEqual(range.dates, ['2026-11-20T12:00:00.000Z', '2026-11-21T12:00:00.000Z', '2026-11-22T12:00:00.000Z']);
+  assert.equal(range.end, '2026-11-23T12:00:00.000Z');
+});
+
+test('uses the printed night count when the checkout date is missing', () => {
+  const upload = new Date('2026-12-12T08:00:00+07:00');
+  const range = ReceiptAnalysis.receiptRange('20/11/2026', null, 3, upload);
+  assert.equal(range.days, 3);
+  assert.equal(range.dates.length, 3);
+});
+
+test('ignores ranges that are not a real multi-day stay', () => {
+  const upload = new Date('2026-12-12T08:00:00+07:00');
+  assert.equal(ReceiptAnalysis.receiptRange('2026-11-20', '2026-11-20', null, upload), null);
+  assert.equal(ReceiptAnalysis.receiptRange('2026-11-23', '2026-11-20', null, upload), null);
+  assert.equal(ReceiptAnalysis.receiptRange('2026-11-20', null, 1, upload), null);
+  assert.equal(ReceiptAnalysis.receiptRange('2027-02-20', '2027-02-23', null, upload), null);
+  assert.equal(ReceiptAnalysis.receiptRange('2026-11-20', '2027-06-23', null, upload), null);
+});
+
+test('splits a total evenly and keeps the sum exact', () => {
+  const parts = ReceiptAnalysis.splitAmount(1000000, 3);
+  assert.deepEqual(parts, [333334, 333333, 333333]);
+  assert.equal(parts.reduce((sum, part) => sum + part, 0), 1000000);
+  assert.deepEqual(ReceiptAnalysis.splitAmount(1000, 3), [334, 333, 333]);
+});
+
+test('refuses splits that would create empty rows', () => {
+  assert.deepEqual(ReceiptAnalysis.splitAmount(100, 1), []);
+  assert.deepEqual(ReceiptAnalysis.splitAmount(2, 3), []);
+  assert.deepEqual(ReceiptAnalysis.splitAmount(0, 3), []);
+});
