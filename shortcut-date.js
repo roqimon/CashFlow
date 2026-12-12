@@ -23,7 +23,9 @@
 
   function spokenNumbers(text) {
     const re = new RegExp(`\\b(?:${numberWordPattern})(?:\\s+(?:${numberWordPattern}))*\\b`, 'gi');
-    return String(text).replace(re, phrase => {
+    return String(text).replace(re, (phrase, offset, whole) => {
+      // "94 ribu" sudah berupa nominal bertulis angka: jangan diubah jadi "94 1000".
+      if (/\d[\s.,]*$/.test(String(whole || '').slice(0, offset))) return phrase;
       const tokens = phrase.toLowerCase().split(/\s+/);
       let total = 0, sub = 0, current = 0, recognized = false;
       for (const token of tokens) {
@@ -69,6 +71,57 @@
     return `${String(date.getFullYear()).padStart(4, '0')}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
   }
 
+  function noon(now) {
+    return new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12, 0, 0, 0);
+  }
+
+  function shiftDays(now, days) {
+    const date = noon(now);
+    date.setDate(date.getDate() + days);
+    return date;
+  }
+
+  function shiftMonths(now, months) {
+    const base = noon(now);
+    const target = new Date(base.getFullYear(), base.getMonth() + months, 1, 12, 0, 0, 0);
+    const lastDay = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+    target.setDate(Math.min(base.getDate(), lastDay));
+    return target;
+  }
+
+  /**
+   * Relative spoken dates used constantly in voice notes: "kemarin", "kemarin lusa",
+   * "tadi", "tiga hari lalu", "seminggu lalu". Returns the earliest (then longest) match.
+   */
+  function matchRelativeDate(text, now) {
+    const source = String(text || '').toLowerCase();
+    const candidates = [];
+    const add = (re, dateFactory) => {
+      const match = source.match(re);
+      if (!match) return;
+      const date = dateFactory(match);
+      if (!date || Number.isNaN(date.getTime())) return;
+      candidates.push({ index: match.index, length: match[0].length, date });
+    };
+
+    add(/\b(?:kemarin|kemaren|kmrn|kmaren|kmarin)\s+(?:lusa|dulu)\b/, () => shiftDays(now, -2));
+    add(/\b(?:kemarin|kemaren|kmrn|kmaren|kmarin)\b/, () => shiftDays(now, -1));
+    add(/\b(?:semalam|tadi\s+malam)\b/, () => shiftDays(now, -1));
+    add(/\b(?:tadi\s+(?:pagi|siang|sore|subuh)|(?:pagi|siang|sore|malam)\s+ini)\b/, () => shiftDays(now, 0));
+    add(/\b(?:hari\s+ini|tadi|barusan|baru\s+saja)\b/, () => shiftDays(now, 0));
+    add(/\b(\d{1,3})\s+hari\s+(?:(?:yang|yg)\s+)?(?:lalu|kemarin|ke\s+belakang)\b/, m => shiftDays(now, -Math.min(Number(m[1]) || 1, 365)));
+    add(/\b(?:seminggu|sepekan)\s+(?:yang\s+|yg\s+)?lalu\b/, () => shiftDays(now, -7));
+    add(/\b(?:minggu|pekan)\s+(?:yang\s+|yg\s+)?lalu\b/, () => shiftDays(now, -7));
+    add(/\b(\d{1,2})\s+(?:minggu|pekan)\s+(?:(?:yang|yg)\s+)?lalu\b/, m => shiftDays(now, -Math.min(Number(m[1]) || 1, 52) * 7));
+    add(/\b(?:bulan|bln)\s+(?:yang\s+|yg\s+)?lalu\b/, () => shiftMonths(now, -1));
+    add(/\b(\d{1,2})\s+(?:bulan|bln)\s+(?:(?:yang|yg)\s+)?lalu\b/, m => shiftMonths(now, -Math.min(Number(m[1]) || 1, 24)));
+
+    if (!candidates.length) return null;
+    candidates.sort((a, b) => (a.index - b.index) || (b.length - a.length));
+    return candidates[0];
+  }
+
+
   function cleanText(text, start, end) {
     return `${text.slice(0, start)} ${text.slice(end)}`
       .replace(/\b(?:dari\s+)?(?:tanggal|tgl)\b/gi, ' ')
@@ -101,6 +154,12 @@
     if (!text) return { kind: 'none', start: null, end: null, dates: [], cleanText: '', error: null };
     const yearNow = now.getFullYear(), monthNow = now.getMonth() + 1;
     let match;
+
+    // Relative spoken dates ("kemarin", "3 hari lalu", "seminggu lalu") win over absolute formats.
+    const relative = matchRelativeDate(text, now);
+    if (relative) {
+      return result('single', text, relative.index, relative.index + relative.length, relative.date);
+    }
 
     // Numeric day/month ranges such as 1/10-4/10/2025 or 1/10/2025 sampai 4/10/2025.
     match = text.match(new RegExp(`\\b(\\d{1,2})\\/(\\d{1,2})(?:\\/(\\d{2,4}))?\\s*(?:${rangeSeparatorPattern}|[-–—])\\s*(\\d{1,2})\\/(\\d{1,2})(?:\\/(\\d{2,4}))?\\b`, 'i'));
