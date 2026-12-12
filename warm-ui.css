@@ -276,7 +276,18 @@ body { background: var(--app-bg) !important; }
 .receipt-gallery-fields{display:grid;gap:8px;grid-template-columns:1fr;min-width:0}
 .receipt-gallery-fields select,.receipt-gallery-fields input{height:40px!important;border-radius:12px!important;font-size:12px!important}
 .receipt-gallery-grid{display:grid;grid-template-columns:1fr;gap:9px;min-width:0}
-.receipt-gallery-item{display:flex;align-items:center;gap:6px;min-width:0;border:1px solid var(--line);border-radius:15px;background:var(--surface);padding:6px}
+.receipt-gallery-item{display:flex;align-items:center;gap:8px;min-width:0;border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:8px;transition:border-color .2s cubic-bezier(.22,1,.36,1),background .2s cubic-bezier(.22,1,.36,1),transform .16s ease,box-shadow .2s ease;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.receipt-gallery-item:active{transform:scale(.985)}
+.receipt-gallery-item.is-selected{border-color:var(--green);background:rgba(31,138,91,.06);box-shadow:0 4px 14px rgba(31,138,91,.10)}
+.receipt-gallery-check{width:22px;height:22px;flex:none;border-radius:999px;border:1.5px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#fff;background:var(--surface);transition:transform .2s cubic-bezier(.22,1,.36,1),background .18s ease,border-color .18s ease}
+.receipt-gallery-item.is-selected .receipt-gallery-check{background:var(--green);border-color:var(--green);transform:scale(1.06)}
+.receipt-gallery-bulk-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;padding:10px 12px;border-radius:16px;background:var(--surface2);border:1px solid var(--line);box-shadow:0 6px 18px rgba(17,37,27,.05);animation:receiptBarIn .22s cubic-bezier(.22,1,.36,1)}
+.receipt-gallery-bulk-bar[hidden]{display:none!important}
+.receipt-gallery-bulk-bar span{font-size:12.5px;font-weight:800;color:var(--ink);letter-spacing:-.01em}
+.receipt-gallery-bulk-actions{display:flex;align-items:center;gap:6px}
+.receipt-gallery-bulk-actions button{min-height:34px;padding:6px 13px;font-size:12px;font-weight:700;border-radius:999px;transition:transform .12s ease,opacity .15s ease}
+.receipt-gallery-bulk-actions button:active{transform:scale(.96)}
+@keyframes receiptBarIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 .receipt-gallery-open{display:flex;align-items:center;gap:10px;min-width:0;flex:1;border:0;background:none;text-align:left;color:var(--ink);padding:0;cursor:pointer}
 .receipt-gallery-open img{width:70px;height:70px;flex:none;object-fit:cover;border-radius:10px;background:var(--surface2)}
 .receipt-gallery-item-info{display:grid;gap:3px;min-width:0}
