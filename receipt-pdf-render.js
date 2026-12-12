@@ -4,7 +4,6 @@
   const LIB_URL = './vendor/pdf.min.js?v=20261212.1';
   const WORKER_URL = './vendor/pdf.worker.min.js?v=20261212.1';
   let libPromise = null;
-  let workerUrl = null;
 
   function injectScript(src) {
     return new Promise((resolve, reject) => {
@@ -27,18 +26,9 @@
       await injectScript(LIB_URL);
       const lib = root.pdfjsLib;
       if (!lib) throw new Error('Pustaka pembaca PDF tidak tersedia.');
-      try {
-        const res = await fetch(WORKER_URL);
-        if (res.ok) {
-          const code = await res.text();
-          if (!workerUrl) workerUrl = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
-          lib.GlobalWorkerOptions.workerSrc = workerUrl;
-        } else {
-          lib.GlobalWorkerOptions.workerSrc = WORKER_URL;
-        }
-      } catch (error) {
-        lib.GlobalWorkerOptions.workerSrc = WORKER_URL;
-      }
+      // URL same-origin: CSP `script-src 'self'` (ST app) memblokir worker blob:,
+      // jadi jangan memakai createObjectURL untuk workerSrc.
+      lib.GlobalWorkerOptions.workerSrc = WORKER_URL;
       return lib;
     })().catch(error => { libPromise = null; throw error; });
     return libPromise;
@@ -50,8 +40,23 @@
     throw new Error('Berkas PDF tidak bisa dibaca.');
   }
 
+  function withTimeout(promise, ms, message) {
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error(message)), ms);
+      promise.then(
+        value => { clearTimeout(timer); resolve(value); },
+        error => { clearTimeout(timer); reject(error); }
+      );
+    });
+  }
+
   async function renderPages(file, options) {
     const settings = options || {};
+    const timeoutMs = Number(settings.timeoutMs) || 20000;
+    return withTimeout(renderPagesInner(file, settings), timeoutMs, 'Halaman PDF terlalu lama diproses.');
+  }
+
+  async function renderPagesInner(file, settings) {
     const maxPages = Math.max(1, Math.min(5, Number(settings.maxPages) || 2));
     const maxWidth = Number(settings.maxWidth) || 1500;
     const quality = Number(settings.quality) || 0.85;
