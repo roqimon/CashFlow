@@ -5,3 +5,12 @@ node_modules/
 .DS_Store
 Thumbs.db
 .superpowers/
+
+# Artefak debug / dump lokal (bukan bagian aplikasi)
+dom.html
+ss.png
+screenshot_edge.png
+cashflow-dashboard-concept.png
+hotel haromi 1
+outputs/
+icons/*-preview.png
