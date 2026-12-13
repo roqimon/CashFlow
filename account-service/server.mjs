@@ -122,7 +122,8 @@ async function limitRequest(req, purpose, email = '') {
     await client.query('DELETE FROM cashflow_auth_attempts WHERE attempted_at < $1', [cutoff]);
     for (const subject of subjects) {
       const count = await client.query('SELECT count(*)::int AS n FROM cashflow_auth_attempts WHERE subject_hash = $1 AND attempted_at >= $2', [subject, cutoff]);
-      if (count.rows[0].n >= (purpose === 'login' ? 20 : 5)) {
+      const limit = purpose === 'login' ? 20 : purpose === 'ingest' ? 300 : 5;
+      if (count.rows[0].n >= limit) {
         await client.query('ROLLBACK');
         return false;
       }
@@ -154,13 +155,34 @@ function validateTransaction(raw) {
   const id = String(raw.id || '');
   const title = String(raw.title || '');
   const amount = Number(raw.amount);
-  if (!id || id.length > 120 || !title || title.length > 300 || !Number.isSafeInteger(amount) || amount < 0 || !['income', 'expense'].includes(raw.type)) return null;
+  if (!id || id.length > 120) return null;
+  if (!title || title.length > 300) return null;
+  if (!Number.isSafeInteger(amount) || amount < 0 || amount > 1e15) return null;
+  if (!['income', 'expense'].includes(raw.type)) return null;
   const payload = JSON.stringify(raw);
   if (payload.length > 32000) return null;
   const updatedAt = raw.updatedAt ? new Date(raw.updatedAt) : null;
   if (updatedAt && !Number.isFinite(updatedAt.getTime())) return null;
-  if (updatedAt && updatedAt.getTime() > Date.now() + 5 * 60 * 1000) return null;
-  return { id, payload: JSON.parse(payload), updatedAt: updatedAt?.toISOString() || null };
+  // Jam perangkat yang maju tidak boleh menghentikan sinkronisasi: cukup dipatok ke sekarang.
+  const safeUpdatedAt = updatedAt ? new Date(Math.min(updatedAt.getTime(), Date.now())) : null;
+  return { id, payload: JSON.parse(payload), updatedAt: safeUpdatedAt ? safeUpdatedAt.toISOString() : null };
+}
+
+function rejectReason(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return 'format transaksi tidak dikenali';
+  const id = String(raw.id || '');
+  if (!id || id.length > 120) return 'id transaksi kosong atau terlalu panjang';
+  const title = String(raw.title || '');
+  if (!title || title.length > 300) return 'judul kosong atau melebihi 300 karakter';
+  const amount = Number(raw.amount);
+  if (!Number.isSafeInteger(amount)) return 'nominal bukan bilangan bulat aman';
+  if (amount < 0) return 'nominal negatif';
+  if (amount > 1e15) return 'nominal terlalu besar (maks 1 kuadriliun)';
+  if (!['income', 'expense'].includes(raw.type)) return 'tipe harus income atau expense';
+  if (JSON.stringify(raw).length > 32000) return 'data transaksi terlalu besar';
+  const updatedAt = raw.updatedAt ? new Date(raw.updatedAt) : null;
+  if (updatedAt && !Number.isFinite(updatedAt.getTime())) return 'tanggal update tidak valid';
+  return 'tidak valid';
 }
 const DUMMY_PASSWORD_HASH = await passwordHash('cashflow-invalid-account-password');
 
@@ -253,6 +275,22 @@ async function callUpstreamAi({ messages, max_tokens = 400, temperature = 0.1, r
     }
   }
   throw Object.assign(lastErr || new Error('Semua penyedia AI gagal merespons.'), { status: 502 });
+}
+
+const AI_DAILY_CALL_LIMIT = Number(process.env.AI_DAILY_CALL_LIMIT || 400);
+const AI_DAILY_COST_IDR_LIMIT = Number(process.env.AI_DAILY_COST_IDR || 0);
+
+async function aiQuotaExceeded(accountId) {
+  const { rows } = await pool.query(
+    `SELECT count(*)::int AS calls, coalesce(sum(cost_idr), 0)::float8 AS cost_idr
+     FROM cashflow_ai_usage
+     WHERE account_id = $1 AND (created_at AT TIME ZONE 'Asia/Jakarta')::date = (now() AT TIME ZONE 'Asia/Jakarta')::date`,
+    [accountId]
+  );
+  const usage = rows[0] || { calls: 0, cost_idr: 0 };
+  if (AI_DAILY_CALL_LIMIT > 0 && usage.calls >= AI_DAILY_CALL_LIMIT) return true;
+  if (AI_DAILY_COST_IDR_LIMIT > 0 && Number(usage.cost_idr) >= AI_DAILY_COST_IDR_LIMIT) return true;
+  return false;
 }
 
 const IDR_PER_USD = Number(process.env.IDR_PER_USD || 16000);
@@ -521,7 +559,7 @@ function receiptPathFor(accountId, receiptId, mimeType) {
   const dir = path.join(RECEIPT_STORAGE_DIR, String(accountId));
   return { dir, filePath: path.join(dir, `${receiptId}.${ext}`) };
 }
-async function syncGet(accountId, res) {
+async function syncGet(accountId, res, extra = {}) {
   const { rows } = await pool.query(
     `SELECT transaction_id, payload, is_deleted, client_updated_at, revision
      FROM cashflow_transactions WHERE account_id = $1 ORDER BY server_updated_at DESC LIMIT 50000`, [accountId]
@@ -534,7 +572,8 @@ async function syncGet(accountId, res) {
     transactions: rows.filter(row => !row.is_deleted).map(row => ({ id: row.transaction_id, transaction: row.payload, revision: Number(row.revision), updatedAt: row.client_updated_at?.toISOString() || null })),
     deletedIds: rows.filter(row => row.is_deleted).map(row => row.transaction_id),
     documents: docs.rows.filter(row => !row.is_deleted).map(row => ({ key: row.document_key, value: row.payload, revision: Number(row.revision), updatedAt: row.client_updated_at?.toISOString() || null })),
-    deletedDocumentKeys: docs.rows.filter(row => row.is_deleted).map(row => row.document_key)
+    deletedDocumentKeys: docs.rows.filter(row => row.is_deleted).map(row => row.document_key),
+    ...extra
   });
 }
 async function syncPost(accountId, data, res) {
@@ -544,11 +583,19 @@ async function syncPost(accountId, data, res) {
   const deletedDocumentKeys = Array.isArray(data.deletedDocumentKeys) ? data.deletedDocumentKeys : [];
   if (incoming.length > MAX_BATCH || deletedIds.length > MAX_BATCH) throw Object.assign(new Error(`Maksimal ${MAX_BATCH} transaksi per sinkronisasi.`), { status: 413 });
   if (documents.length > DOCUMENT_KEYS.size || deletedDocumentKeys.length > DOCUMENT_KEYS.size) throw Object.assign(new Error('Jumlah data akun tidak valid.'), { status: 413 });
-  const records = incoming.map(validateTransaction);
-  if (records.some(item => !item)) throw Object.assign(new Error('Ada transaksi dengan format yang tidak valid.'), { status: 400 });
-  if (deletedIds.some(id => typeof id !== 'string' || !id || id.length > 120)) throw Object.assign(new Error('ID transaksi yang dihapus tidak valid.'), { status: 400 });
-  if (documents.some(doc => !doc || !DOCUMENT_KEYS.has(doc.key) || JSON.stringify(doc.value).length > 256000 || (doc.updatedAt && !Number.isFinite(new Date(doc.updatedAt).getTime())))) throw Object.assign(new Error('Ada pengaturan akun dengan format yang tidak valid.'), { status: 400 });
-  if (deletedDocumentKeys.some(key => !DOCUMENT_KEYS.has(key))) throw Object.assign(new Error('Kunci data akun yang dihapus tidak valid.'), { status: 400 });
+  // Satu baris bermasalah tidak boleh menghentikan seluruh sinkronisasi.
+  const rejected = [];
+  const records = [];
+  for (const raw of incoming) {
+    const ok = validateTransaction(raw);
+    if (ok) records.push(ok);
+    else rejected.push({ id: String(raw?.id || '').slice(0, 120), reason: rejectReason(raw) });
+  }
+  const validDeletedIds = deletedIds.filter(id => typeof id === 'string' && id && id.length <= 120);
+  if (validDeletedIds.length !== deletedIds.length) rejected.push({ id: '', reason: 'ada ID transaksi hapus yang tidak valid dan dilewati' });
+  const validDocuments = documents.filter(doc => doc && DOCUMENT_KEYS.has(doc.key) && JSON.stringify(doc.value).length <= 256000 && (!doc.updatedAt || Number.isFinite(new Date(doc.updatedAt).getTime())));
+  if (validDocuments.length !== documents.length) rejected.push({ id: '', reason: 'ada pengaturan akun tidak valid yang dilewati' });
+  const validDeletedDocKeys = deletedDocumentKeys.filter(key => DOCUMENT_KEYS.has(key));
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
@@ -567,16 +614,16 @@ async function syncPost(accountId, data, res) {
         [accountId, row.id, JSON.stringify(row.payload), row.updatedAt]
       );
     }
-    if (deletedIds.length) {
+    if (validDeletedIds.length) {
       await client.query(
         `INSERT INTO cashflow_transactions(account_id, transaction_id, payload, is_deleted)
          SELECT $1, ids.id, NULL, true FROM unnest($2::text[]) AS ids(id)
          ON CONFLICT (account_id, transaction_id) DO UPDATE SET payload = NULL, is_deleted = true,
            client_updated_at = NULL, server_updated_at = now(), revision = cashflow_transactions.revision + 1
-         WHERE cashflow_transactions.is_deleted = false`, [accountId, [...new Set(deletedIds)]]
+         WHERE cashflow_transactions.is_deleted = false`, [accountId, [...new Set(validDeletedIds)]]
       );
     }
-    for (const doc of documents) {
+    for (const doc of validDocuments) {
       await client.query(
         `INSERT INTO cashflow_documents(account_id, document_key, payload, client_updated_at)
          VALUES ($1, $2, $3::jsonb, $4)
@@ -589,13 +636,13 @@ async function syncPost(accountId, data, res) {
         [accountId, doc.key, JSON.stringify(doc.value), doc.updatedAt || null]
       );
     }
-    if (deletedDocumentKeys.length) {
+    if (validDeletedDocKeys.length) {
       await client.query(
         `INSERT INTO cashflow_documents(account_id, document_key, payload, is_deleted)
          SELECT $1, ids.id, NULL, true FROM unnest($2::text[]) AS ids(id)
          ON CONFLICT (account_id, document_key) DO UPDATE SET payload = NULL, is_deleted = true,
            client_updated_at = NULL, server_updated_at = now(), revision = cashflow_documents.revision + 1
-         WHERE cashflow_documents.is_deleted = false`, [accountId, [...new Set(deletedDocumentKeys)]]
+         WHERE cashflow_documents.is_deleted = false`, [accountId, [...new Set(validDeletedDocKeys)]]
       );
     }
     await client.query('COMMIT');
@@ -603,7 +650,7 @@ async function syncPost(accountId, data, res) {
     await client.query('ROLLBACK').catch(() => {});
     throw error;
   } finally { client.release(); }
-  await syncGet(accountId, res);
+  await syncGet(accountId, res, rejected.length ? { rejected } : {});
 }
 
 let extraSchemaReady = null;
@@ -876,22 +923,31 @@ async function handle(req, res) {
         [tokenHash(rawToken)]
       );
       if (!rows[0]) return json(res, 401, { error: 'Token webhook tidak valid atau telah dicabut.' });
+      if (!await limitRequest(req, 'ingest', tokenHash(rawToken))) return json(res, 429, { error: 'Terlalu banyak pesan. Coba lagi nanti.' });
       const rawParsed = parseIndonesianIngestText(data.text);
       if (!rawParsed) return json(res, 400, { error: 'Format pesan belum terbaca. Contoh: "makan siang 25rb".' });
       const accountId = rows[0].account_id;
       const authorEmail = rows[0].email;
       const parsed = await refineIngestedTransactionWithAi(accountId, rawParsed, data.text);
+      // Idempotensi: ID diturunkan dari isi pesan (bukan acak), sehingga retry HTTP
+      // atau notifikasi ganda tidak menghasilkan transaksi kedua.
+      const externalId = String(data.external_id || req.headers['idempotency-key'] || '').trim().slice(0, 200);
+      const idemSeed = externalId
+        ? `ext:${externalId}`
+        : ['txt', rawParsed.rawInput || data.text, rawParsed.amount, rawParsed.type, Math.floor(Date.now() / 600000)].join('|');
+      parsed.id = 'wh-' + sha256(idemSeed).slice(0, 24);
       const family = data.shareToFamily ? await getAccountFamilyInfo(accountId) : null;
       if (family) {
         parsed.familyLedgerId = family.id;
         parsed.familyAuthorEmail = authorEmail;
       }
-      await pool.query(
+      const inserted = await pool.query(
         `INSERT INTO cashflow_transactions(account_id, transaction_id, payload, client_updated_at)
          VALUES ($1, $2, $3::jsonb, $4)
          ON CONFLICT (account_id, transaction_id) DO NOTHING`,
         [accountId, parsed.id, JSON.stringify(parsed), parsed.updatedAt]
       );
+      const duplicate = !inserted.rowCount;
       if (family) {
         await pool.query(
           `INSERT INTO cashflow_family_transactions(ledger_id, transaction_id, author_account_id, author_email, payload, client_updated_at)
@@ -900,7 +956,7 @@ async function handle(req, res) {
           [family.id, parsed.id, accountId, authorEmail, JSON.stringify(parsed), parsed.updatedAt]
         );
       }
-      return json(res, 200, { ok: true, transaction: parsed });
+      return json(res, 200, { ok: true, duplicate, transaction: parsed });
     }
     if (req.method === 'POST') requireSameOrigin(req);
     if (route === 'ingest-token') {
@@ -1023,6 +1079,7 @@ async function handle(req, res) {
       if (!account) return json(res, 401, { error: 'Silakan masuk akun untuk menggunakan fitur AI.' });
       const data = await bodyJson(req);
       if (!Array.isArray(data.messages) || !data.messages.length) return json(res, 400, { error: 'Permintaan AI tidak valid.' });
+      if (await aiQuotaExceeded(account.id)) return json(res, 429, { error: 'Kuota AI harian akun ini sudah habis. Coba lagi besok.' });
       const result = await callUpstreamAi({
         messages: data.messages,
         max_tokens: data.max_tokens,
@@ -1095,6 +1152,7 @@ async function handle(req, res) {
       const account = await currentAccount(req);
       if (!account) return json(res, 401, { error: 'Silakan masuk akun untuk menjalankan pemeriksaan AI.' });
       const data = await bodyJson(req);
+      if (await aiQuotaExceeded(account.id)) return json(res, 429, { error: 'Kuota AI harian akun ini sudah habis. Coba lagi besok.' });
       const result = await runScreeningForAccount(account.id, {
         trigger: 'manual',
         scope: data.scope === 'recent' ? 'recent' : 'suspects'

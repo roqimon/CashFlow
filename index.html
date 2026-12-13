@@ -1246,12 +1246,16 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
           <div class="settings-card-head">
             <span class="settings-card-icon" style="background:#eaf8f4;color:var(--green)">📥</span>
             <div style="flex:1;min-width:0">
-              <strong style="font-size:14px;color:var(--ink);display:block">Cadangan Data (CSV)</strong>
-              <small class="muted" style="font-size:11.5px">Unduh atau pulihkan transaksi.</small>
+              <strong style="font-size:14px;color:var(--ink);display:block">Cadangan Data</strong>
+              <small class="muted" style="font-size:11.5px">JSON = cadangan lengkap (disarankan). CSV = laporan.</small>
             </div>
           </div>
           <div class="settings-backup-actions">
-            <button class="primary" data-action="export-csv" type="button">Unduh CSV</button>
+            <button class="primary" data-action="export-json" type="button">Unduh JSON</button>
+            <button class="ghost" data-action="import-json" type="button">Pulihkan JSON</button>
+          </div>
+          <div class="settings-backup-actions" style="margin-top:6px">
+            <button class="ghost" data-action="export-csv" type="button">Unduh CSV</button>
             <button class="ghost" data-action="import-csv" type="button">Pulihkan CSV</button>
           </div>
         </section>
@@ -1441,6 +1445,7 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
 <input type="file" id="galleryFileInput" accept="image/*,application/pdf" style="position:fixed;top:-9999px;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none">
 <input type="file" id="receiptFileInput" accept="image/*,application/pdf" style="position:fixed;top:-9999px;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none">
 <input type="file" id="importCsvFileInput" accept=".csv,text/csv,application/vnd.ms-excel" style="display:none">
+<input type="file" id="importJsonFileInput" accept=".json,application/json" style="display:none">
 <div class="modal" id="categoryModal" aria-hidden="true"><div class="sheet category-sheet" role="dialog" aria-modal="true" aria-labelledby="categoryEditTitle"><div class="row"><div><h3 id="categoryEditTitle" style="margin:0">Kategori</h3><p id="categoryEditSubtitle" class="muted" style="margin:3px 0 0;font-size:12px">Isi nama kategori, ikon, tipe, kode, dan catatan.</p></div><button class="icon-btn" id="categoryEditClose" type="button">×</button></div><input type="hidden" id="catEditOld"><div class="form-grid" style="margin-top:12px"><label>Kode<input id="catEditCode" placeholder="Kode pintasan (opsional)" autocomplete="off"></label><label>Nama kategori<input id="catEditName" placeholder="Nama kategori" autocomplete="off"></label><label>Ikon<input id="catEditIcon" maxlength="3" placeholder="🔑" autocomplete="off"></label><label>Tipe<select id="catEditType"><option value="expense">Pengeluaran</option><option value="income">Pemasukan</option></select></label><label class="wide">Catatan<input id="catEditNote" placeholder="Opsional" autocomplete="off"></label></div><div class="emoji-picker cat-edit-picker" id="catEditIconPicker"></div><div class="dialog-actions"><button class="ghost" id="categoryEditCancel" type="button">Batal</button><button class="primary" id="categoryEditSave" type="button">Simpan</button></div></div></div>
 
 <div class="modal" id="homeDonutRangeModal" aria-hidden="true">
@@ -1977,7 +1982,7 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
 <script src="./receipt-backup.js?v=20261021.1"></script>
 <script src="./receipt-analysis.js?v=20261212.1"></script>
 <script src="./shortcut-date.js?v=20261212.2"></script>
-<script src="./account-client.js?v=20261207.2"></script>
+<script src="./account-client.js?v=20261213.1"></script>
 <script>
 (function(){
 'use strict';
@@ -2004,7 +2009,7 @@ document.addEventListener('focusout',e=>{
     },100);
   }
 });
-const APP_VERSION='10.33', APP_RELEASE_NOTE='Nota hasil AI kini tampil sebagai baris yang bisa diedit (keterangan, nominal, tanggal, kategori, pos) sebelum disimpan, dan nota berdurasi otomatis dipecah per malam.';
+const APP_VERSION='10.34', APP_RELEASE_NOTE='Keamanan data: penyimpanan yang gagal tidak lagi dilaporkan sebagai sukses, data rusak tidak ditimpa, cadangan JSON bisa dipulihkan, dan data dinas (ST) diarsipkan bukan dihapus.';
 const KEY_TX='aruskas_transactions_v4_st', KEY_SC='aruskas_shortcuts_v3_fixed', KEY_CATMEM='aruskas_catmem_v1', KEY_POCKETMEM='aruskas_pocketmem_v1', KEY_TITLEMEM='aruskas_titlemem_v1', KEY_THEME='aruskas_theme_mode_v1', KEY_CATDEL='aruskas_deleted_categories_v1', KEY_CATREC='aruskas_category_records_v1', KEY_GEMINI_API='aruskas_gemini_api_key', KEY_POCKETS='aruskas_budget_pockets_v1', KEY_POCKET_TRANSFERS='aruskas_budget_transfers_v1', KEY_FREE_BALANCE_ADJUSTMENTS='aruskas_free_balance_adjustments_v1', KEY_SAVINGS='aruskas_savings_goals_v1', KEY_SHARE_WA='aruskas_share_wa_prefs_v1', KEY_ADD_ACTION='aruskas_add_action_v1', KEY_POCKET_ORDER='aruskas_pocket_order_v1', KEY_FREE_CUSTOM_CONFIG='aruskas_free_custom_config_v1', KEY_HOME_TX_LIMIT='aruskas_home_tx_limit_v1', KEY_HOME_DONUT_RANGE='aruskas_home_donut_range_v1';
 const savingsCore=window.AruskasSavings;
 let savingsFilter='active', selectedSavingsGoalId='', editingSavingsGoalId='', editingSavingsGoalReturn='';
@@ -2563,9 +2568,9 @@ const defaultShortcuts=[sc({code:'kopi',title:'Kopi Kenangan',category:'Makan',t
 function id(){return (crypto.randomUUID&&crypto.randomUUID())||Date.now()+'-'+Math.random().toString(16).slice(2)}
 function at(days,h,m){const d=new Date();d.setDate(d.getDate()+days);d.setHours(h,m,0,0);return d.toISOString()}
 function sc(o={}){const amt=parseAmount(o.amount)||Number(o.amount)||0;return {id:o.id||id(),code:norm(o.code),title:o.title||'Transaksi',category:o.category||'Lainnya',type:o.type||'expense',icon:o.icon||icon(o.category,o.type),amount:amt,note:o.note||o.comment||'',targetPocketId:Object.hasOwn(o,'targetPocketId')?o.targetPocketId:'auto',showHome:o.showHome!==false}}
-function tx(o){const type=o.type||'expense', category=o.category||(type==='income'?'Pemasukan':'Lainnya'), source='personal';const pocketId=type==='income'?'bebas':(o.pocketId!==undefined?o.pocketId:null);return {id:o.id||id(),title:o.title||'Transaksi',amount:Number(o.amount)||0,type,category,icon:o.icon||icon(category,type),note:o.note||'',rawInput:o.rawInput||'',shortcutCode:o.shortcutCode||'',source,pocketId,txKind:o.txKind||'normal',walletId:o.walletId||'',toWalletId:o.toWalletId||'',debtPerson:o.debtPerson||'',debtStatus:o.debtStatus||'',settledWalletId:o.settledWalletId||'',settledAt:o.settledAt||null,familyLedgerId:o.familyLedgerId||'',familyAuthorEmail:o.familyAuthorEmail||'',receiptId:o.receiptId||null,aiScreenedAt:o.aiScreenedAt||null,aiPreviousTitle:o.aiPreviousTitle||null,aiPreviousCategory:o.aiPreviousCategory||null,manualEdited:!!o.manualEdited,createdAt:o.createdAt||new Date().toISOString(),updatedAt:o.updatedAt||null}}
+function tx(o){o=o||{};const type=o.type||'expense', category=o.category||(type==='income'?'Pemasukan':'Lainnya'), source=o.source||'personal';const pocketId=type==='income'?'bebas':(o.pocketId!==undefined?o.pocketId:null);const known={id:o.id||id(),title:o.title||'Transaksi',amount:Number(o.amount)||0,type,category,icon:o.icon||icon(category,type),note:o.note||'',rawInput:o.rawInput||'',shortcutCode:o.shortcutCode||'',source,pocketId,txKind:o.txKind||'normal',walletId:o.walletId||'',toWalletId:o.toWalletId||'',debtPerson:o.debtPerson||'',debtStatus:o.debtStatus||'',settledWalletId:o.settledWalletId||'',settledAt:o.settledAt||null,familyLedgerId:o.familyLedgerId||'',familyAuthorEmail:o.familyAuthorEmail||'',receiptId:o.receiptId||null,aiScreenedAt:o.aiScreenedAt||null,aiPreviousTitle:o.aiPreviousTitle||null,aiPreviousCategory:o.aiPreviousCategory||null,manualEdited:!!o.manualEdited,createdAt:o.createdAt||new Date().toISOString(),updatedAt:o.updatedAt||null};for(const k of Object.keys(o)){if(!Object.hasOwn(known,k)&&o[k]!==undefined&&o[k]!==null)known[k]=o[k]}return known}
 const sample=[tx({title:'Kopi Kenangan',amount:25000,type:'expense',category:'Makan',icon:'☕',rawInput:'kopi 25',shortcutCode:'kopi',walletId:'wallet-ewallet',createdAt:at(0,9,15)}),tx({title:'Nasi Padang',amount:25000,type:'expense',category:'Makan',icon:'🍽️',rawInput:'nasi padang 25',walletId:'wallet-cash',createdAt:at(0,12,30)}),tx({title:'Gaji Bulanan',amount:5000000,type:'income',category:'Pemasukan',icon:'💰',rawInput:'gaji 5jt',shortcutCode:'gaji',walletId:'wallet-bank',createdAt:at(-1,8,0)}),tx({title:'Tarik Tunai ATM',amount:200000,type:'expense',category:'Lainnya',icon:'⇄',txKind:'transfer',walletId:'wallet-bank',toWalletId:'wallet-cash',createdAt:at(-1,8,30)}),tx({title:'Top Up E-Wallet',amount:200000,type:'expense',category:'Lainnya',icon:'⇄',txKind:'transfer',walletId:'wallet-bank',toWalletId:'wallet-ewallet',createdAt:at(-1,8,45)}),tx({title:'GoFood',amount:23000,type:'expense',category:'Makan',icon:'🍽️',rawInput:'gofood 23',walletId:'wallet-ewallet',createdAt:at(-1,13,45)}),tx({title:'Gojek',amount:18000,type:'expense',category:'Transport',icon:'🚙',rawInput:'gojek 18',walletId:'wallet-ewallet',createdAt:at(-1,17,12)}),tx({title:'Beli Bensin',amount:50000,type:'expense',category:'Transport',icon:'⛽',rawInput:'bensin 50',shortcutCode:'bensin',walletId:'wallet-cash',createdAt:at(-5,10,20)}),tx({title:'Belanja Bulanan',amount:320000,type:'expense',category:'Belanja',icon:'🛍️',rawInput:'belanja bulanan 320',walletId:'wallet-bank',createdAt:at(-8,15,20)})];
-function boot(){const curSc=getSC();const legacyCodes=['api','server','jurnal','honor'];const hasLegacySc=curSc.some(s=>legacyCodes.includes(norm(s.code))||/honor/i.test(s.title));if(localStorage.getItem(KEY_SC)===null&&!localStorage.getItem('aruskas_cleared'))saveSC(defaultShortcuts);else if(hasLegacySc){const cleaned=curSc.filter(s=>!legacyCodes.includes(norm(s.code))&&!/honor/i.test(s.title));saveSC(cleaned);}try{localStorage.removeItem('aruskas_st_sessions_v1');localStorage.removeItem('aruskas_st_mode');localStorage.removeItem('aruskas_receipt_destination');const rawTx=JSON.parse(localStorage.getItem(KEY_TX)||'[]');if(Array.isArray(rawTx)&&rawTx.some(t=>t&&(t.source==='st'||t.stSessionId||t.updFlag))){localStorage.setItem(KEY_TX,JSON.stringify(rawTx.filter(t=>t&&t.source!=='st'&&!t.stSessionId&&!t.updFlag)));}}catch(e){}const curTx=getTX();const isUserLoggedIn=!!(localStorage.getItem('aruskas_account_cache_v1'));if(!curTx.length&&!localStorage.getItem('aruskas_cleared')&&!isUserLoggedIn)saveTX(sample);else if(curTx.some(t=>['honor','api','server','jurnal'].includes(t.shortcutCode)||/honor 3jt|api 50|server 120|jurnal 250/i.test(t.rawInput)||/honor proyek/i.test(t.title))){const cleanedTx=curTx.filter(t=>!['honor','api','server','jurnal'].includes(t.shortcutCode)&&!/honor 3jt|api 50|server 120|jurnal 250/i.test(t.rawInput)&&!/honor proyek/i.test(t.title));saveTX(cleanedTx.length?cleanedTx:sample);}const memT=getTitleMem();if(memT&&memT['siang']&&/udang/i.test(memT['siang'])){delete memT['siang'];localStorage.setItem(KEY_TITLEMEM,JSON.stringify(memT))}const curTxns=getTX();let txDirty=false;curTxns.forEach(t=>{if(/siang/i.test(t.rawInput)&&/udang/i.test(t.title)){t.title='Siang';t.category='Makan';t.icon='🍽️';txDirty=true}});if(txDirty)saveTX(curTxns);if($('rangeStart'))$('rangeStart').value=dateInput(startMonth(new Date()));if($('rangeEnd'))$('rangeEnd').value=dateInput(new Date());if($('txRangeStart'))$('txRangeStart').value=dateInput(startMonth(new Date()));if($('txRangeEnd'))$('txRangeEnd').value=dateInput(new Date());try{const cm=getCatMem();let d=false;Object.keys(cm).forEach(k=>{if(cm[k]==="Lainnya"||INDONESIAN_STOPWORDS.has(k)){delete cm[k];d=true}});if(d)localStorage.setItem(KEY_CATMEM,JSON.stringify(cm));}catch(e){};buildFuzzyCache();bootFixCatMem();try{const cm2=getCatMem();let d2=false;Object.keys(cm2).forEach(k=>{if(cm2[k]==="Lainnya"||INDONESIAN_STOPWORDS.has(k)){delete cm2[k];d2=true}});if(d2)localStorage.setItem(KEY_CATMEM,JSON.stringify(cm2));}catch(e){};buildCatOptions();populateCatSelect($('manCategory'));populateCatSelect($('scCategory'));initCatSelect($('manCategory'),'manCategoryNew','manType','manIcon');initCatSelect($('scCategory'),'scCategoryNew','scType','scIcon');}
+function boot(){const curSc=getSC();const legacyCodes=['api','server','jurnal','honor'];const hasLegacySc=curSc.some(s=>legacyCodes.includes(norm(s.code))||/honor/i.test(s.title));if(localStorage.getItem(KEY_SC)===null&&!localStorage.getItem('aruskas_cleared'))saveSC(defaultShortcuts);else if(hasLegacySc){const cleaned=curSc.filter(s=>!legacyCodes.includes(norm(s.code))&&!/honor/i.test(s.title));saveSC(cleaned);}try{const stRaw=JSON.parse(localStorage.getItem(KEY_TX)||'[]');if(Array.isArray(stRaw)){const stRows=stRaw.filter(t=>t&&(t.source==='st'||t.stSessionId||t.updFlag));if(stRows.length){try{const prevRaw=JSON.parse(localStorage.getItem(KEY_TX_ARCHIVE)||'[]');const prev=Array.isArray(prevRaw)?prevRaw:[];const seen=new Set(prev.map(r=>r&&r.id));localStorage.setItem(KEY_TX_ARCHIVE,JSON.stringify(prev.concat(stRows.filter(r=>!seen.has(r&&r.id)))))}catch(_){}localStorage.setItem(KEY_TX,JSON.stringify(stRaw.filter(t=>!(t&&(t.source==='st'||t.stSessionId||t.updFlag)))));invalidateTxCache()}}['aruskas_st_sessions_v1','aruskas_st_mode','aruskas_receipt_destination'].forEach(k=>localStorage.removeItem(k))}catch(e){}const curTx=getTX();const isUserLoggedIn=!!(localStorage.getItem('aruskas_account_cache_v1'));if(!curTx.length&&!localStorage.getItem('aruskas_cleared')&&!isUserLoggedIn)localStorage.setItem('aruskas_cleared','1');else if(curTx.some(t=>['honor','api','server','jurnal'].includes(t.shortcutCode)||/honor 3jt|api 50|server 120|jurnal 250/i.test(t.rawInput)||/honor proyek/i.test(t.title))){const cleanedTx=curTx.filter(t=>!['honor','api','server','jurnal'].includes(t.shortcutCode)&&!/honor 3jt|api 50|server 120|jurnal 250/i.test(t.rawInput)&&!/honor proyek/i.test(t.title));saveTX(cleanedTx);}const memT=getTitleMem();if(memT&&memT['siang']&&/udang/i.test(memT['siang'])){delete memT['siang'];localStorage.setItem(KEY_TITLEMEM,JSON.stringify(memT))}const curTxns=getTX();let txDirty=false;curTxns.forEach(t=>{if(/siang/i.test(t.rawInput)&&/udang/i.test(t.title)){t.title='Siang';t.category='Makan';t.icon='🍽️';txDirty=true}});if(txDirty)saveTX(curTxns);if($('rangeStart'))$('rangeStart').value=dateInput(startMonth(new Date()));if($('rangeEnd'))$('rangeEnd').value=dateInput(new Date());if($('txRangeStart'))$('txRangeStart').value=dateInput(startMonth(new Date()));if($('txRangeEnd'))$('txRangeEnd').value=dateInput(new Date());try{const cm=getCatMem();let d=false;Object.keys(cm).forEach(k=>{if(cm[k]==="Lainnya"||INDONESIAN_STOPWORDS.has(k)){delete cm[k];d=true}});if(d)localStorage.setItem(KEY_CATMEM,JSON.stringify(cm));}catch(e){};buildFuzzyCache();bootFixCatMem();try{const cm2=getCatMem();let d2=false;Object.keys(cm2).forEach(k=>{if(cm2[k]==="Lainnya"||INDONESIAN_STOPWORDS.has(k)){delete cm2[k];d2=true}});if(d2)localStorage.setItem(KEY_CATMEM,JSON.stringify(cm2));}catch(e){};buildCatOptions();populateCatSelect($('manCategory'));populateCatSelect($('scCategory'));initCatSelect($('manCategory'),'manCategoryNew','manType','manIcon');initCatSelect($('scCategory'),'scCategoryNew','scType','scIcon');}
 function getDeletedCats(){try{return new Set(JSON.parse(localStorage.getItem(KEY_CATDEL)||'[]'))}catch{return new Set}}
 function saveDeletedCats(set){localStorage.setItem(KEY_CATDEL,JSON.stringify([...set].filter(Boolean).sort()))}
 function isCatDeleted(cat){return getDeletedCats().has(String(cat||'').trim())}
@@ -2624,9 +2629,78 @@ function title(x){return String(x||'').trim().replace(/\s+/g,' ').split(' ').fil
 function icon(cat,type){const rec=findCatRecord(cat);if(rec&&rec.icon)return rec.icon;if(catMeta[cat])return catMeta[cat][0];const n=String(cat||'').toLowerCase();if(type==='income')return '＋';const emojiMap=[['dapur','🛒'],['pasar','🛒'],['makan','🍽️'],['food','🍽️'],['jajan','☕'],['nongkrong','☕'],['snack','🍿'],['kopi','☕'],['coffee','☕'],['teh','🍵'],['transport','⛽'],['transportasi','⛽'],['bensin','⛽'],['ojol','🛵'],['grab','🛵'],['gojek','🛵'],['taxi','🚕'],['belanja','🛍️'],['pakaian','🛍️'],['baju','👕'],['rumah','🏠'],['kos','🏠'],['kost','🏠'],['utilitas','💡'],['tagihan','💡'],['listrik','💡'],['air','💧'],['gas','🔥'],['internet','🌐'],['wifi','📶'],['digital','🌐'],['anak','🎓'],['pendidikan','🎓'],['sekolah','🏫'],['spp','🎓'],['kesehatan','💊'],['dokter','🩺'],['obat','💊'],['sosial','🤲'],['sedekah','🤲'],['infaq','🤲'],['zakat','🤲'],['hiburan','🎟️'],['hobi','🎟️'],['nonton','🎬'],['game','🎮'],['cicilan','💳'],['finansial','💳'],['kredit','💳'],['investasi','📈'],['saham','📊'],['crypto','🪙'],['emas','🥇'],['gaji','💼'],['usaha','🏪'],['jualan','🏪'],['pemasukan','💰'],['bonus','🎁'],['thr','🧧'],['honor','💵'],['masuk','+'],['income','+'],['lainnya','📦']];for(const[key,emoji]of emojiMap){if(n.includes(key))return emoji}return '•'}
 function renderIcon(icon,cls=''){const asset=window.AruskasIcons?.assetFor(icon);return asset?`<img class="category-svg ${esc(cls)}" src="${asset}" alt="">`:`<span class="${esc(cls)}">${esc(icon||'•')}</span>`}
 function color(cat){const name=String(cat||'').toLowerCase();if(/gaji|pemasukan|honor|bonus|fee|masuk/.test(name))return '#e6eddf';const tones=['#f8e1d2','#fbebd6','#e8ecdf','#f4dfd8','#f6e8dc'];return tones[Array.from(name).reduce((a,c)=>a+c.charCodeAt(0),0)%tones.length]}
-function getTX(){try{const raw=localStorage.getItem(KEY_TX);const arr=raw?JSON.parse(raw):[];if(!arr.length){const old=localStorage.getItem('aruskas_transactions_v3_fixed');const oldArr=old?JSON.parse(old):[];if(oldArr.length){console.log('[ArusKas] Migrating '+oldArr.length+' transactions from v3');const migrated=oldArr.map(o=>tx({...o,source:'personal',reimburseStatus:null,stSessionId:null,updFlag:false}));saveTX(migrated);return migrated}console.log('[ArusKas] No transactions found');return[]}console.log('[ArusKas] Loaded '+arr.length+' transactions');return arr.map(tx)}catch(e){console.error('[ArusKas] getTX error:',e);return[]}} function saveTX(a){try{localStorage.setItem(KEY_TX,JSON.stringify(a));console.log('[ArusKas] Saved '+a.length+' transactions');window.AccountSync?.transactionsChanged();return true}catch(e){console.error('[ArusKas] saveTX error:',e);return false}}
+const KEY_TX_CORRUPT='aruskas_transactions_corrupt_v1', KEY_TX_ARCHIVE='aruskas_transactions_st_archive_v1';
+let TX_CACHE=null,TX_CORRUPT=null,TX_SAVE_FAILED=false,storageAlertShown=false;
+function invalidateTxCache(){TX_CACHE=null}
+function notifyStorageFull(){
+  TX_SAVE_FAILED=true;
+  if(storageAlertShown)return;
+  storageAlertShown=true;
+  setTimeout(()=>{toast('⚠️ Penyimpanan perangkat penuh. Perubahan terakhir BELUM tersimpan — unduh cadangan lalu kosongkan ruang.',{label:'Cadangan',onClick:()=>navigate('settings')})},300);
+}
+function notifyTxCorrupt(){
+  if(window.__txCorruptNotified)return;
+  window.__txCorruptNotified=true;
+  setTimeout(()=>{toast('⚠️ Data transaksi di perangkat ini rusak dan belum ditimpa.',{label:'Pulihkan',onClick:()=>recoverCorruptTransactions()})},700);
+}
+async function recoverCorruptTransactions(){
+  const raw=(TX_CORRUPT&&TX_CORRUPT.raw)||localStorage.getItem(KEY_TX_CORRUPT)||'';
+  const fromServer=await confirmBox({title:'Data transaksi rusak',message:'Berkas transaksi di perangkat ini tidak bisa dibaca. Pilih "Pulihkan dari akun" untuk menarik salinan dari server, atau "Unduh mentah" untuk menyimpan berkas rusaknya.',okText:'Pulihkan dari akun',cancelText:'Unduh mentah',tone:'safe'});
+  if(fromServer){
+    try{
+      if(!window.AccountSync?.isSignedIn?.())throw new Error('Masuk akun dulu untuk memulihkan dari server.');
+      TX_CORRUPT=null;TX_SAVE_FAILED=false;
+      localStorage.setItem('aruskas_sync_pending_transactions_v1','false');
+      localStorage.setItem('aruskas_sync_deleted_v1','[]');
+      await window.AccountSync.syncNow();
+      toast('✅ Data transaksi dipulihkan dari akun.');
+    }catch(error){toast('Gagal memulihkan: '+(error.message||error))}
+    return;
+  }
+  try{downloadFile(raw,'aruskas_transactions_corrupt_'+dateInput(new Date())+'.json','application/json');toast('Berkas mentah diunduh.')}catch(error){toast('Gagal mengunduh berkas.')}
+}
+window.recoverCorruptTransactions=recoverCorruptTransactions;
+function getTX(){
+  if(TX_CACHE)return TX_CACHE;
+  let raw=null;
+  try{raw=localStorage.getItem(KEY_TX)}catch(error){console.error('[ArusKas] Storage tidak terbaca:',error);TX_CACHE=[];return TX_CACHE}
+  if(raw===null||raw===''){TX_CACHE=[];return TX_CACHE}
+  let arr;
+  try{arr=JSON.parse(raw)}catch(error){arr=null}
+  if(!Array.isArray(arr)){
+    TX_CORRUPT={raw,at:new Date().toISOString()};
+    try{localStorage.setItem(KEY_TX_CORRUPT,raw)}catch(_){}
+    console.error('[ArusKas] Data transaksi rusak; salinan mentah disimpan di '+KEY_TX_CORRUPT);
+    notifyTxCorrupt();
+    TX_CACHE=[];return TX_CACHE;
+  }
+  if(!arr.length&&!localStorage.getItem('aruskas_cleared')){
+    const old=localStorage.getItem('aruskas_transactions_v3_fixed');
+    let oldArr=[];
+    try{oldArr=old?JSON.parse(old):[]}catch(_){oldArr=[]}
+    if(Array.isArray(oldArr)&&oldArr.length){
+      const migrated=oldArr.map(o=>tx({...o,source:o.source||'personal',reimburseStatus:null,stSessionId:null,updFlag:false}));
+      saveTX(migrated);return migrated;
+    }
+  }
+  TX_CACHE=arr.map(tx);
+  return TX_CACHE;
+}
+function saveTX(a){
+  const list=Array.isArray(a)?a:[];
+  if(TX_CORRUPT){console.error('[ArusKas] Penyimpanan ditolak: data lama rusak dan belum dipulihkan.');notifyTxCorrupt();return false}
+  let json;
+  try{json=JSON.stringify(list)}catch(error){console.error('[ArusKas] Gagal serialisasi transaksi:',error);return false}
+  try{localStorage.setItem(KEY_TX,json)}catch(error){console.error('[ArusKas] saveTX error:',error);notifyStorageFull();return false}
+  try{if(localStorage.getItem(KEY_TX)!==json){notifyStorageFull();return false}}catch(_){}
+  TX_SAVE_FAILED=false;
+  TX_CACHE=list.map(tx);
+  window.AccountSync?.transactionsChanged();
+  return true;
+}
+window.invalidateTxCache=invalidateTxCache;
 function getSTBalance(){const arr=getTX(),st=arr.filter(t=>t.source==='st');const deposit=st.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);const expense=st.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);const pending=st.filter(t=>t.type==='expense'&&t.reimburseStatus==='pending').reduce((s,t)=>s+t.amount,0);const reimbursed=st.filter(t=>t.type==='expense'&&t.reimburseStatus==='reimbursed').reduce((s,t)=>s+t.amount,0);return{deposit,expense,pending,reimbursed,sisa:deposit-expense,hasST:st.length>0}}
-function markReimbursed(tid,unmark=false){const arr=getTX(),i=arr.findIndex(t=>t.id===tid);if(i<0)return;arr[i].reimburseStatus=unmark?'pending':'reimbursed';arr[i].updatedAt=new Date().toISOString();saveTX(arr);render();openTx(tid,false)}function resetKeyword(rawInput,oldCategory){const clean=rawInput.toLowerCase().trim().replace(/^st\s+/,'');const words=clean.split(/\s+/).filter(w=>w.length>1&&!/^\d+$/.test(w)&&!['rb','ribu','jt','juta','k','m'].includes(w));if(!words.length)return;const mem=getCatMem();let removed=[];words.forEach(w=>{if(mem[w]===oldCategory){delete mem[w];removed.push(w)}});localStorage.setItem(KEY_CATMEM,JSON.stringify(mem));FUZZY_CACHE=null;render()}window.markReimbursed=markReimbursed;window.resetKeyword=resetKeyword;
+function markReimbursed(tid,unmark=false){const arr=getTX(),i=arr.findIndex(t=>t.id===tid);if(i<0)return;arr[i].reimburseStatus=unmark?'pending':'reimbursed';arr[i].updatedAt=new Date().toISOString();if(saveTX(arr)===false){toast('⚠️ Status belum tersimpan.');return}render();openTx(tid,false)}function resetKeyword(rawInput,oldCategory){const clean=rawInput.toLowerCase().trim().replace(/^st\s+/,'');const words=clean.split(/\s+/).filter(w=>w.length>1&&!/^\d+$/.test(w)&&!['rb','ribu','jt','juta','k','m'].includes(w));if(!words.length)return;const mem=getCatMem();let removed=[];words.forEach(w=>{if(mem[w]===oldCategory){delete mem[w];removed.push(w)}});localStorage.setItem(KEY_CATMEM,JSON.stringify(mem));FUZZY_CACHE=null;render()}window.markReimbursed=markReimbursed;window.resetKeyword=resetKeyword;
 function quickMoveTxPocket(tid,newPocketId){
   const arr=getTX(),i=arr.findIndex(t=>t.id===tid);
   if(i<0)return;
@@ -2635,7 +2709,7 @@ function quickMoveTxPocket(tid,newPocketId){
   arr[i].manualEdited=true;
   arr[i].updatedAt=new Date().toISOString();
   if(newPocketId&&newPocketId!=='bebas')learnPocket(arr[i].rawInput||arr[i].title,newPocketId);
-  saveTX(arr);
+  if(saveTX(arr)===false){toast('⚠️ Perpindahan pos belum tersimpan.');return}
   render();
   openTx(tid,false);
   const pName=newPocketId==='bebas'?'Uang Bebas':(getPockets().find(p=>p.id===newPocketId)?.name||'Otomatis');
@@ -5175,7 +5249,7 @@ async function addFrom(inputId,overrideValue,opts={}){
         if(box){box.className='pratinjau bad';box.innerHTML='❌ Tidak ada transaksi valid yang terdeteksi.'}
         return
       }
-      const arr=getTX();
+      const arr=[...getTX()];
       const stPocket=getSTPocket();
       const batchRefinables=[];
       batch.items.forEach(item=>{
@@ -5193,7 +5267,11 @@ async function addFrom(inputId,overrideValue,opts={}){
         }
         learnTitle(item.rawInput||item.title,item.title);
       });
-      saveTX(arr);
+      if(saveTX(arr)===false){
+        const failBox=$(inputId==='quickInput'?'quickPreview':'focusPreview');
+        if(failBox){failBox.className='pratinjau bad';failBox.textContent='❌ Transaksi belum tersimpan. Periksa ruang penyimpanan perangkat lalu coba lagi.'}
+        return;
+      }
       if(el) el.value='';
       const previewBoxId=inputId==='quickInput'?'quickPreview':'focusPreview';
       pratinjau(inputId,previewBoxId);
@@ -5281,9 +5359,12 @@ async function addFrom(inputId,overrideValue,opts={}){
       toast(`✅ ${r.items.length} transaksi dicatat: ${baseTitle} · ${money(r.split.perDay)}/hari (total ${money(r.split.total)})`);
       return;
     }
-    const arr=getTX();
-    arr.unshift(r.item);
-    saveTX(arr);
+    const arr=[r.item,...getTX()];
+    if(saveTX(arr)===false){
+      const failBox=$(inputId==='quickInput'?'quickPreview':'focusPreview');
+      if(failBox){failBox.className='pratinjau bad';failBox.textContent='❌ Transaksi belum tersimpan. Periksa ruang penyimpanan perangkat lalu coba lagi.'}
+      return;
+    }
     const shouldAiRefine = typeof needsAiRefinement==='function' && needsAiRefinement(val, r.item, fromVoice);
     if(!shouldAiRefine){
       learnCategory(val,r.item.category);
@@ -5437,14 +5518,14 @@ populateCatSelect($('editCategory'),hasCat?t.category:null);populateWalletOption
   }
 });
 syncEditIcon(false);pushLayerHistory('txEdit');updateBackButton()}
-function saveEdit(){let arr=getTX();const i=arr.findIndex(t=>t.id===selectedId);if(i<0)return;const date=$('editDate').value||dateInput(new Date()), time=$('editTime').value||'00:00';const createdAt=new Date(date+'T'+time+':00').toISOString();const old=arr[i];const catVal=getCatVal($('editCategory'),'editCategoryNew')||old.category;restoreCategory(catVal);const keywordRaw=$('editKeyword').value.trim();const editPocketVal=$('editPocketSelect')?.value||null;const editWalletVal=$('editWalletSelect')?$('editWalletSelect').value:(old.walletId||'');arr[i]=tx({...old,title:$('editTitle').value,amount:Number($('editAmount').value.replace(/\D/g,''))||parseAmount($('editAmount').value)||old.amount,type:$('editType').value,category:catVal,icon:$('editIcon').value,note:$('editNote').value,source:'personal',pocketId:editPocketVal,walletId:editWalletVal,aiPreviousTitle:null,aiPreviousCategory:null,manualEdited:true,rawInput:keywordRaw||old.rawInput,createdAt,updatedAt:new Date().toISOString()});saveTX(arr);const rawSrc=keywordRaw||old.rawInput||old.title;const newTitle=$('editTitle').value.trim();// Belajar kata kunci dari input asli → kategori + title baru
+function saveEdit(){let arr=getTX();const i=arr.findIndex(t=>t.id===selectedId);if(i<0)return;const date=$('editDate').value||dateInput(new Date()), time=$('editTime').value||'00:00';const createdAt=new Date(date+'T'+time+':00').toISOString();const old=arr[i];const catVal=getCatVal($('editCategory'),'editCategoryNew')||old.category;restoreCategory(catVal);const keywordRaw=$('editKeyword').value.trim();const editPocketVal=$('editPocketSelect')?.value||null;const editWalletVal=$('editWalletSelect')?$('editWalletSelect').value:(old.walletId||'');arr[i]=tx({...old,title:$('editTitle').value,amount:Number($('editAmount').value.replace(/\D/g,''))||parseAmount($('editAmount').value)||old.amount,type:$('editType').value,category:catVal,icon:$('editIcon').value,note:$('editNote').value,source:'personal',pocketId:editPocketVal,walletId:editWalletVal,aiPreviousTitle:null,aiPreviousCategory:null,manualEdited:true,rawInput:keywordRaw||old.rawInput,createdAt,updatedAt:new Date().toISOString()});if(saveTX(arr)===false){toast('⚠️ Perubahan belum tersimpan.');return}const rawSrc=keywordRaw||old.rawInput||old.title;const newTitle=$('editTitle').value.trim();// Belajar kata kunci dari input asli → kategori + title baru
 learnCategory(rawSrc,catVal);
 learnTitle(rawSrc,newTitle||arr[i].title);
 // Belajar dari judul baru juga
 learnCategory(newTitle||arr[i].title,catVal);
 if(editPocketVal)learnPocket(rawSrc||newTitle||arr[i].title,editPocketVal);
 render();openTx(selectedId,false);replaceLayerHistory('txModal')}
-function duplicateTx(){const t=getTX().find(x=>x.id===selectedId);if(!t)return;const copy=tx({...t,id:id(),receiptId:null,createdAt:new Date().toISOString(),updatedAt:null,title:t.title+' salinan'});saveTX([copy,...getTX()]);closeModalLayer('txModal');render()}async function deleteTx(){const t=getTX().find(x=>x.id===selectedId);if(!t)return;const ok=await confirmBox({title:'Hapus transaksi?',message:`Transaksi "${t.title}" akan dihapus permanen dari daftar.`,okText:'Hapus',tone:'danger'});if(!ok)return;saveTX(getTX().filter(x=>x.id!==selectedId));closeModalLayer('txModal');render()}
+function duplicateTx(){const t=getTX().find(x=>x.id===selectedId);if(!t)return;const copy=tx({...t,id:id(),receiptId:null,createdAt:new Date().toISOString(),updatedAt:null,title:t.title+' salinan'});if(saveTX([copy,...getTX()])===false){toast('⚠️ Salinan belum tersimpan.');return}closeModalLayer('txModal');render()}async function deleteTx(){const t=getTX().find(x=>x.id===selectedId);if(!t)return;const ok=await confirmBox({title:'Hapus transaksi?',message:`Transaksi "${t.title}" akan dihapus permanen dari daftar.`,okText:'Hapus',tone:'danger'});if(!ok)return;if(saveTX(getTX().filter(x=>x.id!==selectedId))===false){toast('⚠️ Transaksi belum terhapus.');return}closeModalLayer('txModal');render()}
 async function deleteReceiptPhoto(receiptId){await window.ReceiptStore.remove(receiptId);window.AccountSync?.deleteReceipt?.(receiptId);saveTX(window.unlinkReceipt(getTX(),receiptId));render()}
 function openPocketTransactions(pocketId){const r=calculateHomeDonutRange(),type=pocketId==='bebas'?'all':'expense';setTxRange(r.start,r.end);txFilter={type,search:'',category:'',pocket:pocketId,start:null,end:null,source:'all',session:null};$('txSearch').value='';document.querySelectorAll('#typeFilter button').forEach(b=>b.classList.toggle('active',b.dataset.type===type));document.querySelectorAll('#sourceFilter button').forEach(b=>b.classList.toggle('active',b.dataset.source==='all'));navigate('transactions')}
 function navPocket(pocketId){openPocketTransactions(pocketId)}
@@ -5478,7 +5559,7 @@ function downloadFile(content, fileName, contentType) {
   }
 }
 async function exportData(format){
-  const data={transactions:getTX(),shortcuts:getSC(),categories:getCatRecords(),pockets:getPockets(),pocketTransfers:getPocketTransfers(),freeBalanceAdjustments:getFreeBalanceAdjustments(),savings:getSavings(),exportedAt:new Date().toISOString()};
+  const data={transactions:getTX(),shortcuts:getSC(),categories:getCatRecords(),pockets:getPockets(),pocketTransfers:getPocketTransfers(),freeBalanceAdjustments:getFreeBalanceAdjustments(),savings:getSavings(),stArchive:(()=>{try{const a=JSON.parse(localStorage.getItem(KEY_TX_ARCHIVE)||'[]');return Array.isArray(a)?a:[]}catch(_){return[]}})(),exportedAt:new Date().toISOString()};
   const dStr=dateInput(new Date());
   if(format==='json'){
     try{
@@ -5504,6 +5585,7 @@ let toastTimer=null;
 function toast(msg,action){
   const el=$('toast');
   if(!el||!msg)return;
+  if(TX_SAVE_FAILED&&/^\s*✅/.test(String(msg))){msg='⚠️ Gagal menyimpan — perubahan ini belum tersimpan.';action=null}
   if(toastTimer)clearTimeout(toastTimer);
   el.innerHTML='';
   const span=document.createElement('span');
@@ -5720,9 +5802,8 @@ function saveDirectTransaction(txData){
     rawInput,
     createdAt:txData.createdAt||new Date().toISOString()
   });
-  const arr=getTX();
-  arr.unshift(item);
-  saveTX(arr);
+  const arr=[item,...getTX()];
+  if(saveTX(arr)===false){toast('⚠️ Transaksi belum tersimpan. Periksa ruang penyimpanan perangkat.');return null}
   learnCategory(cleanTitle,cat);
   learnTitle(cleanTitle,item.title);
   render();
@@ -5845,7 +5926,7 @@ async function aiRefineSavedTransaction(txId, rawText, item, previewBoxId){
       arr[idx].aiScreenedAt = new Date().toISOString();
     }
     arr[idx].updatedAt = new Date().toISOString();
-    saveTX(arr);
+    if(saveTX(arr)===false)return null;
     learnCategory(nextTitle, nextCat);
     learnTitle(cleanInput, nextTitle);
     if(typeof learnPocket === 'function' && nextPocketId && nextPocketId !== 'bebas'){
@@ -5957,7 +6038,7 @@ async function aiRefineBatchTransactions(items, previewBoxId){
       updatedCount++;
     }
     if(updatedCount > 0){
-      saveTX(allTx);
+      if(saveTX(allTx)===false){toast('⚠️ Koreksi AI belum tersimpan.');return}
       render();
       const box = previewBoxId ? $(previewBoxId) : null;
       if(box){
@@ -7283,6 +7364,62 @@ async function importCsvData(file){
 }
 
 
+async function importData(file){
+  try{
+    if(!file)return;
+    if(file.size>25*1024*1024){alert('Berkas cadangan terlalu besar (maksimal 25 MB).');return}
+    let payload;
+    try{payload=JSON.parse(await file.text())}catch(error){alert('Berkas cadangan tidak bisa dibaca (JSON tidak valid).');return}
+    const txList=Array.isArray(payload?.transactions)?payload.transactions:[];
+    if(!txList.length&&!payload?.shortcuts&&!payload?.pockets){
+      alert('Berkas ini tidak berisi data ArusKas yang dikenali.');return;
+    }
+    const ok=await confirmBox({title:'Pulihkan dari cadangan?',message:`Cadangan berisi ${txList.length} transaksi. Transaksi yang sudah ada di perangkat TIDAK dihapus — hanya digabungkan.`,okText:'Pulihkan',tone:'safe'});
+    if(!ok)return;
+    const map=new Map(getTX().map(t=>[String(t.id),t]));
+    let added=0,skipped=0;
+    for(const raw of txList){
+      if(!raw||typeof raw!=='object'){skipped++;continue}
+      const amount=Number(raw.amount);
+      if(!raw.id||!Number.isFinite(amount)||amount<0){skipped++;continue}
+      if(map.has(String(raw.id)))continue;
+      map.set(String(raw.id),tx(raw));added++;
+    }
+    const merged=[...map.values()].sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+    if(saveTX(merged)===false){alert('Gagal menyimpan hasil pemulihan. Periksa ruang penyimpanan perangkat.');return}
+    // Dokumen pendukung hanya diisi bila perangkat ini belum punya (mis. pemulihan di HP baru).
+    const docPlan=[
+      ['shortcuts',()=>getSC().length,list=>saveSC(list)],
+      ['categories',()=>getCatRecords().length,list=>saveCatRecords(list)],
+      ['pockets',()=>getPockets().length,list=>savePockets(list)],
+      ['pocketTransfers',()=>getPocketTransfers().length,list=>savePocketTransfers(list)],
+      ['freeBalanceAdjustments',()=>getFreeBalanceAdjustments().length,list=>saveFreeBalanceAdjustments(list)]
+    ];
+    for(const [key,countFn,saveFn] of docPlan){
+      const list=Array.isArray(payload?.[key])?payload[key]:[];
+      if(!list.length||countFn()>0)continue;
+      try{saveFn(list)}catch(error){console.warn('[ArusKas] Gagal memulihkan '+key,error)}
+    }
+    if(payload?.savings&&typeof payload.savings==='object'){
+      try{const current=getSavings();if(!current||!Array.isArray(current.goals)||!current.goals.length)saveSavings(payload.savings)}catch(error){console.warn('[ArusKas] Gagal memulihkan tabungan',error)}
+    }
+    if(Array.isArray(payload?.stArchive)&&payload.stArchive.length){
+      try{
+        const prevRaw=JSON.parse(localStorage.getItem(KEY_TX_ARCHIVE)||'[]');
+        const prev=Array.isArray(prevRaw)?prevRaw:[];
+        const seen=new Set(prev.map(r=>r&&r.id));
+        localStorage.setItem(KEY_TX_ARCHIVE,JSON.stringify(prev.concat(payload.stArchive.filter(r=>!seen.has(r&&r.id)))));
+      }catch(error){}
+    }
+    if(Array.isArray(payload?.recurringBills)){try{const cur=window.AruskasID?.getRecurringBills?.()||[];if(!cur.length)window.AruskasID?.saveRecurringBills?.(payload.recurringBills)}catch(error){}}
+    render();
+    alert(`Pemulihan selesai. ${added} transaksi ditambahkan${skipped?`, ${skipped} baris dilewati karena tidak valid`:''}.`);
+  }catch(error){
+    console.error('[ArusKas] JSON restore error:',error);
+    alert('Gagal memulihkan cadangan: '+(error.message||error));
+  }
+}
+
 function getHomeDonutRangeConfig(){
   try{
     const raw=localStorage.getItem(KEY_HOME_DONUT_RANGE);
@@ -7579,7 +7716,7 @@ function saveManual(){
   const item=tx({title:$('manTitle').value||'Transaksi',amount:Number($('manAmount').value.replace(/\D/g,''))||parseAmount($('manAmount').value)||0,type:$('manType').value,category:catVal,icon:$('manIcon').value,note:$('manNote').value,rawInput:'manual',source:'personal',pocketId:manPocketVal||undefined,walletId:manWalletVal,manualEdited:true,createdAt});
   if(!item.amount){toast('Nominal belum valid. Isi angka lebih dari 0.');$('manAmount')?.focus();return}
   if(!manPocketVal)item.pocketId=manualTransactionPocket(item);
-  saveTX([item,...getTX()]);
+  if(saveTX([item,...getTX()])===false){toast('⚠️ Transaksi belum tersimpan. Periksa ruang penyimpanan perangkat.');return}
   learnCategory($('manTitle').value||'manual',item.category);
   closeModalLayer('manualModal');
   $('manTitle').value='';$('manAmount').value='';$('manCategory').value='';$('manCategoryNew').style.display='none';$('manCategoryNew').value='';$('manIcon').value='';$('manNote').value='';
@@ -7874,7 +8011,7 @@ async function bulkDeleteCategories(){
         t.updatedAt=new Date().toISOString();
       }
     });
-    saveTX(txns);
+    if(saveTX(txns)===false){toast('⚠️ Perubahan kategori belum tersimpan.');return}
   }
 
   if(scCount){
@@ -7907,7 +8044,7 @@ function exitSelectMode(){selectMode=false;selectSet.clear();render();updateSele
 function updateSelectUI(){const count=selectSet.size;['homeSelCount','txSelCount'].forEach(id=>{const el=$(id);if(el)el.textContent=count+' dipilih'});['homeBulkBar','txBulkBar'].forEach(id=>{const el=$(id);if(el)el.classList.toggle('show',selectMode)});const homeBtn=$('homeToggleSelectBtn');if(homeBtn)homeBtn.textContent=selectMode?'Selesai':'Pilih';const txBtn=$('txToggleSelectBtn');if(txBtn)txBtn.textContent=selectMode?'Selesai':'Pilih Transaksi';document.querySelectorAll('.tx-item').forEach(el=>{const selected=selectSet.has(el.dataset.txId);el.classList.toggle('selectable',selectMode);el.classList.toggle('selected',selected);const cb=el.querySelector('.tx-cb');if(cb)cb.checked=selected});updateBackButton();}
 function toggleSelectAllVisible(){const listId=page==='transactions'?'txList':'homeTxList';const container=$(listId);if(!container)return;const items=container.querySelectorAll('[data-tx-id]');const allIds=Array.from(items).map(el=>el.dataset.txId).filter(Boolean);if(!allIds.length)return;const allSelected=allIds.every(id=>selectSet.has(id));if(allSelected){allIds.forEach(id=>selectSet.delete(id))}else{allIds.forEach(id=>selectSet.add(id))}updateSelectUI();}
 async function deleteCategory(cat){cat=String(cat||'').trim();if(!cat)return;if(cat==='Lainnya'){toast('Kategori Lainnya tidak bisa dihapus karena dipakai sebagai kategori cadangan.');return}const txns=getTX(),scs=getSC(),txCount=txns.filter(t=>t.category===cat).length,scCount=scs.filter(s=>s.category===cat).length;const msg=(txCount||scCount)?`Kategori "${cat}" akan disembunyikan. ${txCount} transaksi dan ${scCount} pintasan dipindahkan ke kategori Lainnya. Data transaksi tidak dihapus.`:`Kategori "${cat}" akan disembunyikan dari daftar kategori.`;const ok=await confirmBox({title:'Hapus kategori?',message:msg,okText:'Hapus',tone:'danger'});if(!ok)return;const mem=getCatMem();Object.keys(mem).forEach(k=>{if(mem[k]===cat)delete mem[k]});localStorage.setItem(KEY_CATMEM,JSON.stringify(mem));txns.forEach(t=>{if(t.category===cat){t.category='Lainnya';t.icon=icon('Lainnya',t.type);t.updatedAt=new Date().toISOString()}});saveTX(txns);scs.forEach(s=>{if(s.category===cat){s.category='Lainnya';s.icon=icon('Lainnya',s.type)}});saveSC(scs);removeCatRecord(cat);hideCategory(cat);FUZZY_CACHE=null;buildCatOptions();populateCatSelect($('manCategory'));populateCatSelect($('scCategory'));render();toast('Kategori dihapus. Transaksi tetap aman.')}
-async function bulkDelete(){if(!selectSet.size){alert("Pilih minimal satu transaksi terlebih dahulu.");return}const total=selectSet.size;const ok=await confirmBox({title:`Hapus ${total} transaksi?`,message:"Transaksi yang dipilih akan dihapus permanen.",okText:"Hapus",tone:"danger"});if(!ok)return;const arr=getTX().filter(t=>!selectSet.has(t.id));saveTX(arr);exitSelectMode();render();}
+async function bulkDelete(){if(!selectSet.size){alert("Pilih minimal satu transaksi terlebih dahulu.");return}const total=selectSet.size;const ok=await confirmBox({title:`Hapus ${total} transaksi?`,message:"Transaksi yang dipilih akan dihapus permanen.",okText:"Hapus",tone:"danger"});if(!ok)return;const arr=getTX().filter(t=>!selectSet.has(t.id));if(saveTX(arr)===false){toast('⚠️ Penghapusan belum tersimpan.');return}exitSelectMode();render();}
 document.addEventListener('touchstart',e=>{const txBtn=e.target.closest('.tx-item[data-tx-id]');if(!txBtn||selectMode)return;longPressTimer=setTimeout(()=>{suppressTxClick=true;startSelectMode();selectSet.add(txBtn.dataset.txId);updateSelectUI();setTimeout(()=>suppressTxClick=false,320);},450)},{passive:true});
 document.addEventListener('touchend',()=>{clearTimeout(longPressTimer)},{passive:true});
 document.addEventListener('touchmove',()=>{clearTimeout(longPressTimer)},{passive:true});
@@ -8264,7 +8401,7 @@ if(a==='toggle-clear-all'){
   if($('clearToggleAllBtn')) $('clearToggleAllBtn').textContent = allChecked ? 'Pilih Semua' : 'Batal Pilih Semua';
   updateClearSummary();
 }
-if(a==='close-scan-modal'){cancelReceiptScan();}if(a==='finish-voice'){if(voiceSilenceTimer)clearTimeout(voiceSilenceTimer);if(voiceMaxTimer)clearTimeout(voiceMaxTimer);if(recognition){try{recognition.stop()}catch(e){}}}if(a==='cancel-voice'){cancelVoiceSession();}if(a==='import-csv'){$('importCsvFileInput')?.click();}if(a==='install-pwa'){if(deferredInstallPrompt){deferredInstallPrompt.prompt();deferredInstallPrompt.userChoice.finally(()=>{deferredInstallPrompt=null;const b=document.getElementById('installBtn');if(b)b.style.display='none';updateNativeHint()})}}if(a==='ai-fix'){const tid=escBtn.dataset.target||(page==='add'?'focusInput':'quickInput');triggerAiCorrection(tid);return;}
+if(a==='close-scan-modal'){cancelReceiptScan();}if(a==='finish-voice'){if(voiceSilenceTimer)clearTimeout(voiceSilenceTimer);if(voiceMaxTimer)clearTimeout(voiceMaxTimer);if(recognition){try{recognition.stop()}catch(e){}}}if(a==='cancel-voice'){cancelVoiceSession();}if(a==='import-csv'){$('importCsvFileInput')?.click();}if(a==='import-json'){$('importJsonFileInput')?.click();}if(a==='install-pwa'){if(deferredInstallPrompt){deferredInstallPrompt.prompt();deferredInstallPrompt.userChoice.finally(()=>{deferredInstallPrompt=null;const b=document.getElementById('installBtn');if(b)b.style.display='none';updateNativeHint()})}}if(a==='ai-fix'){const tid=escBtn.dataset.target||(page==='add'?'focusInput':'quickInput');triggerAiCorrection(tid);return;}
 if(a==='force-update'){
   try{
     sessionStorage.setItem('aruskas_just_updated','1');
@@ -8551,6 +8688,7 @@ $('scanDraftList')?.addEventListener('input', e=>{
   refreshScanDraftSummary();
 });
 $('importCsvFileInput')?.addEventListener('change', e=>{if(e.target.files&&e.target.files[0]){importCsvData(e.target.files[0]);e.target.value='';}});
+$('importJsonFileInput')?.addEventListener('change', e=>{if(e.target.files&&e.target.files[0]){importData(e.target.files[0]);e.target.value='';}});
 $('geminiApiKeyInput')?.addEventListener('input', e=>setGeminiApiKey(e.target.value));
 $('geminiApiKeyInput')?.addEventListener('change', e=>setGeminiApiKey(e.target.value));
 function checkUpdateNotice(){
@@ -8981,7 +9119,7 @@ async function runLocalAiExpenseRevision(){
     updatedCount++;
   }
   if(updatedCount > 0){
-    saveTX(allTx);
+    if(saveTX(allTx)===false){toast('⚠️ Koreksi AI belum tersimpan.');return}
     render();
   }
   return { checkedCount: candidates.length, updatedCount };
@@ -9037,7 +9175,7 @@ function undoAiTransaction(tid){
   const prevTitle=old.aiPreviousTitle||old.title;
   const prevCat=old.aiPreviousCategory||old.category;
   arr[i]=tx({...old,title:prevTitle,category:prevCat,icon:icon(prevCat,old.type),aiPreviousTitle:null,aiPreviousCategory:null,manualEdited:true,updatedAt:new Date().toISOString()});
-  saveTX(arr);
+  if(saveTX(arr)===false){toast('⚠️ Pembatalan koreksi AI belum tersimpan.');return}
   learnCategory(prevTitle,prevCat);
   render();
   openTx(tid,false);
@@ -9686,7 +9824,7 @@ function settleDebtTransaction(txId){
   if(idx<0)return;
   const old=arr[idx];
   arr[idx]=tx({...old,debtStatus:'settled',settledWalletId:old.walletId||(window.AruskasID?.getWallets()[0]?.id||''),settledAt:new Date().toISOString(),updatedAt:new Date().toISOString()});
-  saveTX(arr);
+  if(saveTX(arr)===false){toast('⚠️ Status lunas belum tersimpan.');return}
   render();
   if($('debtModal')?.classList.contains('active'))renderDebtModalList();
   if($('txModal')?.classList.contains('active'))openTx(txId,false);
@@ -9724,7 +9862,7 @@ function payRecurringBill(billId){
   const cycle=getPaydayCycle(new Date(),getPaydaySetting());
   const cKey=window.AruskasID.cycleKeyFromDate(cycle.start);
   const item=tx({title:b.title,amount:b.amount,type:'expense',category:b.category||'Tagihan & Utilitas',icon:b.icon||'💡',note:'Tagihan rutin bulanan',walletId:b.walletId||window.AruskasID.getWallets()[0]?.id||'',pocketId:manualTransactionPocket({type:'expense',category:b.category,title:b.title}),rawInput:'tagihan: '+b.title});
-  saveTX([item,...getTX()]);
+  if(saveTX([item,...getTX()])===false){toast('⚠️ Tagihan belum tersimpan. Periksa ruang penyimpanan perangkat.');return}
   b.lastPaidCycleKey=cKey;
   window.AruskasID.saveRecurringBills(bills);
   render();
@@ -9736,7 +9874,7 @@ function saveTransferRecord(fromId,toId,amount,note){
   if(!amount||amount<=0){toast('Nominal pindah saldo belum valid.');return false}
   const fromName=getWalletDisplayName(fromId), toName=getWalletDisplayName(toId);
   const item=tx({title:`Transfer: ${fromName} → ${toName}`,amount,type:'expense',category:'Transfer Saldo',icon:'⇄',note:note||'Pindah saldo antar dompet',txKind:'transfer',walletId:fromId,toWalletId:toId,pocketId:'bebas',rawInput:'transfer'});
-  saveTX([item,...getTX()]);
+  if(saveTX([item,...getTX()])===false){toast('⚠️ Pindah saldo belum tersimpan. Periksa ruang penyimpanan perangkat.');return false}
   render();
   toast(`⇄ Tersimpan: ${money(amount)} (${fromName} → ${toName})`);
   return true;
@@ -9748,7 +9886,7 @@ function saveDebtRecord({kind,person,amount,walletId,dateStr,note}){
   const isRec=kind==='receivable';
   const createdAt=dateStr?new Date(`${dateStr}T12:00:00`).toISOString():new Date().toISOString();
   const item=tx({title:`${isRec?'Piutang':'Hutang'}: ${cleanPerson}`,amount,type:isRec?'expense':'income',category:'Hutang & Piutang',icon:'🤝',note:note||'',txKind:isRec?'receivable':'debt',debtPerson:cleanPerson,debtStatus:'open',walletId:walletId||'',pocketId:'bebas',rawInput:'hutang',createdAt});
-  saveTX([item,...getTX()]);
+  if(saveTX([item,...getTX()])===false){toast('⚠️ Hutang/piutang belum tersimpan. Periksa ruang penyimpanan perangkat.');return false}
   render();
   toast(`🤝 Tercatat: ${item.title} (${money(amount)})`);
   return true;
@@ -10016,6 +10154,7 @@ if(typeof window!=='undefined'){
   window.renderDestinationChips=renderDestinationChips;
   window.getTX=getTX;
   window.saveAruskasTransactions=saveTX;
+  window.importAruskasBackup=importData;
   window.refreshAruskas=()=>render();
   window.navPocket=navPocket;
   window.quickMoveTxPocket=quickMoveTxPocket;

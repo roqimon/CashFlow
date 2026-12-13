@@ -128,7 +128,7 @@
       localStorage.setItem(TX_KEY,'[]');
       localStorage.setItem(PENDING_DOCS,'{}');localStorage.setItem(PENDING_TX,'false');localStorage.setItem(PENDING_DELETED,'[]');localStorage.setItem(KNOWN_IDS,'[]');
       if(snapshot){for(const doc of snapshot.docs||[])localStorage.setItem(doc.key,JSON.stringify(doc.value));localStorage.setItem(TX_KEY,JSON.stringify(snapshot.transactions||[]));writeJson(PENDING_DOCS,snapshot.pendingDocs||{});writeJson(PENDING_TX,!!snapshot.pendingTransactions);writeJson(PENDING_DELETED,snapshot.deletedIds||[]);writeJson(KNOWN_IDS,snapshot.knownIds||[])}
-    }finally{setApply(false)}}
+    }finally{setApply(false);root.invalidateTxCache?.()}}
     localStorage.setItem(OWNER_KEY,nextId);
   }
   function rememberUser(value){user={id:value.id,email:value.email};writeJson(USER_KEY,user);renderUser()}
@@ -171,7 +171,13 @@
     const pending=readJson(PENDING_DOCS,{});
     let transactions;
     if(merge){
-      for(const item of incoming){const prior=byId.get(String(item.id));if(!prior||(item.updatedAt&&(!prior.updatedAt||item.updatedAt>=prior.updatedAt)))byId.set(String(item.id),item)}
+      let overwritten=0;
+      for(const item of incoming){
+        const prior=byId.get(String(item.id));
+        if(prior&&(String(prior.title)!==String(item.title)||Number(prior.amount)!==Number(item.amount)||String(prior.category)!==String(item.category)))overwritten++;
+        if(!prior||(item.updatedAt&&(!prior.updatedAt||item.updatedAt>=prior.updatedAt)))byId.set(String(item.id),item);
+      }
+      window.__lastSyncOverwritten=overwritten;
       transactions=[...byId.values()].filter(item=>!deleted.has(String(item.id)));
     }
     if(!merge)transactions=incoming.filter(item=>!deleted.has(String(item.id)));
@@ -218,13 +224,21 @@
         const pending=readJson(PENDING_DOCS,{});for(const [key,value] of Object.entries(sentDocs))if(pending[key]===value)delete pending[key];writeJson(PENDING_DOCS,pending);
       }
       const preserveDocs=Object.keys(readJson(PENDING_DOCS,{}));
+      const rejected=Array.isArray(remote?.rejected)?remote.rejected:[];
       applyRemote(remote,{merge:true,preserveDocs});
       retry=!!(readJson(PENDING_TX,false)||readJson(PENDING_DELETED,[]).length||Object.keys(readJson(PENDING_DOCS,{})).length);
       const count=(remote.transactions||[]).length;
+      const overwritten=Number(window.__lastSyncOverwritten)||0;
       if(root.ReceiptStore)await syncReceipts().catch(()=>{});
       await syncFamilyLedger().catch(()=>{});
       await refreshAiStatus().catch(()=>{});
-      setMessage(`Tersinkron · ${count.toLocaleString('id-ID')} transaksi · ${new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}`,'success');
+      if(rejected.length){
+        setMessage(`Tersinkron, tetapi ${rejected.length} transaksi ditolak server: ${rejected[0].reason}. Transaksi lain tetap aman.`,'error');
+      }else if(overwritten>0){
+        setMessage(`Tersinkron · ${count.toLocaleString('id-ID')} transaksi · ${overwritten} di antaranya diperbarui dari perangkat lain.`,'warning');
+      }else{
+        setMessage(`Tersinkron · ${count.toLocaleString('id-ID')} transaksi · ${new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}`,'success');
+      }
     }finally{busy=false;renderUser();if(retry)queueSync()}
   }
   function blobToBase64(blob){

@@ -15,16 +15,20 @@ assert.ok(html.includes('class="shortcut-item category-manage-item'), 'renderCat
 assert.ok(html.includes('typeLabel'), 'renderCatManager displays type label (Pemasukan / Pengeluaran)');
 console.log('✔ Category Manager visual styling verified');
 
-// --- Test 2: Backup Section is CSV Only (JSON Removed from Settings) ---
-console.log('--- Test 2: Backup Section is CSV Only ---');
+// --- Test 2: Backup Section (CSV + JSON lengkap) ---
+// Sejak audit 13 Des 2026 (temuan H-05/M-05) cadangan JSON dikembalikan: restore CSV
+// kehilangan walletId, pocketId, dan metadata ST sehingga saldo dompet bergeser.
+// CSV tetap dipertahankan sebagai laporan yang bisa dibuka di spreadsheet.
+console.log('--- Test 2: Backup Section (CSV + JSON) ---');
 assert.ok(html.includes('data-action="export-csv"'), 'Export CSV button exists in settings');
 assert.ok(html.includes('data-action="import-csv"'), 'Import CSV button exists in settings');
-assert.ok(!html.includes('data-action="export-json"'), 'Export JSON button must be removed from settings');
-assert.ok(!html.includes('data-action="import-json"'), 'Import JSON button must be removed from settings');
-assert.ok(!html.includes('importJsonFileInput'), 'importJsonFileInput must be removed');
+assert.ok(html.includes('data-action="export-json"'), 'Export JSON (cadangan lengkap) tersedia');
+assert.ok(html.includes('data-action="import-json"'), 'Import JSON (pemulihan lengkap) tersedia');
+assert.ok(html.includes('importJsonFileInput'), 'importJsonFileInput tersedia');
+assert.ok(html.includes('async function importData('), 'handler importData didefinisikan');
 assert.ok(html.includes('importCsvFileInput'), 'importCsvFileInput file input exists');
 assert.ok(html.includes('accept=".csv,text/csv,application/vnd.ms-excel"'), 'File input strictly accepts CSV formats');
-console.log('✔ CSV only backup UI verified');
+console.log('✔ Backup UI (CSV + JSON) verified');
 
 // --- Test 3: CSV Parser and Date Parsing Functionality ---
 console.log('--- Test 3: CSV Parser and Date Parsing Logic ---');
