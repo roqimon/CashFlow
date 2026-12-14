@@ -2009,7 +2009,7 @@ document.addEventListener('focusout',e=>{
     },100);
   }
 });
-const APP_VERSION='10.34', APP_RELEASE_NOTE='Keamanan data: penyimpanan yang gagal tidak lagi dilaporkan sebagai sukses, data rusak tidak ditimpa, cadangan JSON bisa dipulihkan, dan data dinas (ST) diarsipkan bukan dihapus.';
+const APP_VERSION='10.35', APP_RELEASE_NOTE='Penyedia pembacaan otomatis pindah ke glm-5.3-flash (Sumopod); uji beban token di Pengaturan kini memakai 512 token agar tidak terpotong.';
 const KEY_TX='aruskas_transactions_v4_st', KEY_SC='aruskas_shortcuts_v3_fixed', KEY_CATMEM='aruskas_catmem_v1', KEY_POCKETMEM='aruskas_pocketmem_v1', KEY_TITLEMEM='aruskas_titlemem_v1', KEY_THEME='aruskas_theme_mode_v1', KEY_CATDEL='aruskas_deleted_categories_v1', KEY_CATREC='aruskas_category_records_v1', KEY_GEMINI_API='aruskas_gemini_api_key', KEY_POCKETS='aruskas_budget_pockets_v1', KEY_POCKET_TRANSFERS='aruskas_budget_transfers_v1', KEY_FREE_BALANCE_ADJUSTMENTS='aruskas_free_balance_adjustments_v1', KEY_SAVINGS='aruskas_savings_goals_v1', KEY_SHARE_WA='aruskas_share_wa_prefs_v1', KEY_ADD_ACTION='aruskas_add_action_v1', KEY_POCKET_ORDER='aruskas_pocket_order_v1', KEY_FREE_CUSTOM_CONFIG='aruskas_free_custom_config_v1', KEY_HOME_TX_LIMIT='aruskas_home_tx_limit_v1', KEY_HOME_DONUT_RANGE='aruskas_home_donut_range_v1';
 const savingsCore=window.AruskasSavings;
 let savingsFilter='active', selectedSavingsGoalId='', editingSavingsGoalId='', editingSavingsGoalReturn='';
@@ -9227,7 +9227,7 @@ async function probeAiUsage(){
         {role:'system',content:'Koreksi typo/suara nama transaksi ID(tanpa nominal)&pilih idx c.JSON:{"n":"str","c":idx}\nc:0:Makan,1:Transportasi,2:Lainnya'},
         {role:'user',content:'bebeem spbu'}
       ],
-      max_tokens:40,
+      max_tokens:512,
       temperature:0.1,
       response_format:{type:'json_object'}
     });
