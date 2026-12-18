@@ -1887,3 +1887,10 @@ html[data-theme="dark"], body[data-theme="dark"] { --muted: #cdb8ad; }
 .settings-group-title { font-size: 11.5px; }
 .home-pocket-numbers > span > span { font-size: 11px; }
 .home-pocket-numbers strong { font-size: 11px; }
+
+/* v10.43: native feel mobile */
+button, a, [role="button"], select, summary, .settings-row, .tx-item, .home-pocket-card, .destination-chip, .report-donut-legend-item { touch-action: manipulation; }
+.screen { scroll-padding-bottom: calc(140px + env(safe-area-inset-bottom, 0px)); }
+@media (prefers-reduced-motion: reduce) {
+  .page.active { animation: none !important; }
+}
