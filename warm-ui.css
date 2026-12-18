@@ -1973,3 +1973,19 @@ body.app-locked { overflow: hidden; }
 .page[data-page="report"] .period-control { gap: 4px !important; max-width: 100%; grid-template-columns: 44px minmax(0, 1fr) 44px !important; }
 .page[data-page="report"] .period-main { min-width: 0; }
 .page[data-page="report"] .period-main .select-shell { min-width: 0 !important; width: 100% !important; }
+
+/* v10.50: daftar arsip nota jadi baris bersih tanpa kartu ganda */
+#receiptGalleryResults { gap: 0; }
+#receiptGalleryResults .receipt-gallery-item { border: 0; border-radius: 0; background: transparent; padding: 11px 0; gap: 12px; align-items: center; border-bottom: 1px solid var(--line); }
+#receiptGalleryResults .receipt-gallery-item:last-child { border-bottom: 0; padding-bottom: 4px; }
+#receiptGalleryResults .receipt-gallery-item:first-child { padding-top: 4px; }
+#receiptGalleryResults .receipt-gallery-item.is-selected { background: rgba(31,138,91,.06); border-radius: 14px; padding-left: 8px; padding-right: 8px; border-bottom-color: transparent; }
+#receiptGalleryResults .receipt-gallery-open { gap: 12px; align-items: center; }
+#receiptGalleryResults .receipt-gallery-open img { width: 64px; height: 64px; border-radius: 12px; }
+#receiptGalleryResults .receipt-gallery-item-info { gap: 3px; flex: 1 1 auto; min-width: 0; }
+#receiptGalleryResults .receipt-gallery-item-info strong { font-size: 13.5px; line-height: 1.3; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+#receiptGalleryResults .receipt-gallery-item-info small { font-size: 11.5px; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.receipt-gallery-chip { flex: none; padding: 5px 9px; border-radius: 999px; background: var(--surface2); color: var(--muted); font-size: 10.5px; font-weight: 800; white-space: nowrap; }
+.receipt-gallery-chip.is-linked { background: rgba(31,138,91,.12); color: var(--green2); }
+.receipt-gallery-card .receipt-gallery-help { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 11.5px; }
+@media (min-width: 700px) { #receiptGalleryResults { column-gap: 16px; } }

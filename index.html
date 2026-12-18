@@ -821,7 +821,7 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
       color: var(--green, #1f8a5b);
     }
   </style>
-  <link rel="stylesheet" href="./warm-ui.css?v=20261218.14" />
+  <link rel="stylesheet" href="./warm-ui.css?v=20261218.15" />
 </head>
 <body>
 <div id="lockScreen" class="lock-screen" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-label="Kunci aplikasi">
@@ -2191,7 +2191,7 @@ document.addEventListener('focusout',e=>{
   }
 });
 document.addEventListener('focusin',e=>{const el=e.target;if(!el||!el.matches||!el.matches('input:not([type=checkbox]):not([type=radio]),textarea,select'))return;setTimeout(()=>{if(document.activeElement!==el)return;try{const r=el.getBoundingClientRect();const vh=window.visualViewport?window.visualViewport.height:window.innerHeight;if(r.bottom>vh-10)el.scrollIntoView({block:'center',behavior:'smooth'});}catch(_){}},280);});
-const APP_VERSION='10.49', APP_RELEASE_NOTE='Laporan dirapikan: mode kosong anggaran, label selisih jelas, aksi PDF & WhatsApp sejajar, arsip nota ringkas, judul tidak berulang.';
+const APP_VERSION='10.50', APP_RELEASE_NOTE='Daftar arsip nota dirapikan: baris tanpa kartu ganda, meta seragam, chip jumlah transaksi, judul maksimal dua baris.';
 const KEY_TX='aruskas_transactions_v4_st', KEY_SC='aruskas_shortcuts_v3_fixed', KEY_CATMEM='aruskas_catmem_v1', KEY_POCKETMEM='aruskas_pocketmem_v1', KEY_TITLEMEM='aruskas_titlemem_v1', KEY_THEME='aruskas_theme_mode_v1', KEY_CATDEL='aruskas_deleted_categories_v1', KEY_CATREC='aruskas_category_records_v1', KEY_GEMINI_API='aruskas_gemini_api_key', KEY_POCKETS='aruskas_budget_pockets_v1', KEY_POCKET_TRANSFERS='aruskas_budget_transfers_v1', KEY_FREE_BALANCE_ADJUSTMENTS='aruskas_free_balance_adjustments_v1', KEY_SAVINGS='aruskas_savings_goals_v1', KEY_SHARE_WA='aruskas_share_wa_prefs_v1', KEY_ADD_ACTION='aruskas_add_action_v1', KEY_POCKET_ORDER='aruskas_pocket_order_v1', KEY_FREE_CUSTOM_CONFIG='aruskas_free_custom_config_v1', KEY_HOME_TX_LIMIT='aruskas_home_tx_limit_v1', KEY_HOME_DONUT_RANGE='aruskas_home_donut_range_v1';
 const savingsCore=window.AruskasSavings;
 let savingsFilter='active', selectedSavingsGoalId='', editingSavingsGoalId='', editingSavingsGoalReturn='';
@@ -5394,10 +5394,12 @@ async function renderReceiptGallery(transactions=getTX()){
   else{grid.innerHTML=visible.map(item=>{
     const url=URL.createObjectURL(item.blob);receiptGalleryUrls.push(url);
     const date=new Date(item.capturedAt).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
-    const info=item.transactionCount?item.transactionCount+' transaksi':(item.categoryNames||[]).join(', ')||'Foto nota';
+    const cats=(item.categoryNames||[]).filter(Boolean).join(', ');
+    const meta=date+(cats?' · '+cats:'');
+    const chip=item.transactionCount?`<span class="receipt-gallery-chip is-linked">${item.transactionCount} transaksi</span>`:`<span class="receipt-gallery-chip">Tanpa transaksi</span>`;
     const isPdf=item.blob.type==='application/pdf'||item.mimeType==='application/pdf';
     const selected=receiptSelectMode&&receiptSelectSet.has(item.id);
-    return `<article class="receipt-gallery-item${selected?' is-selected':''}"><button type="button" class="receipt-gallery-open" data-receipt-open="${esc(item.id)}">${receiptSelectMode?`<span class="receipt-gallery-check" aria-hidden="true">${selected?'✓':''}</span>`:''}${isPdf?'<span class="receipt-pdf-preview" aria-label="PDF nota">📄 PDF</span>':`<img src="${url}" alt="Foto nota ${esc(item.displayTitle)}">`}<span class="receipt-gallery-item-info"><strong>${esc(item.displayTitle)}</strong><small>${esc(date)} · ${esc(info)}</small></span></button></article>`;
+    return `<article class="receipt-gallery-item${selected?' is-selected':''}"><button type="button" class="receipt-gallery-open" data-receipt-open="${esc(item.id)}">${receiptSelectMode?`<span class="receipt-gallery-check" aria-hidden="true">${selected?'✓':''}</span>`:''}${isPdf?'<span class="receipt-pdf-preview" aria-label="PDF nota">📄 PDF</span>':`<img src="${url}" alt="Foto nota ${esc(item.displayTitle)}">`}<span class="receipt-gallery-item-info"><strong>${esc(item.displayTitle)}</strong><small>${esc(meta)}</small></span>${chip}</button></article>`;
   }).join('')}
 }
 async function openReceiptPhoto(receiptId){
