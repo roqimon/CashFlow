@@ -1908,3 +1908,9 @@ button, a, [role="button"], select, summary, .settings-row, .tx-item, .home-pock
 .install-card-btn { width: 100%; min-height: 44px; border-radius: 999px; font-size: 13px; }
 .install-help-steps { margin: 14px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 1.45; color: var(--ink); }
 @media (min-width: 981px) { .install-card { display: none !important; } }
+
+/* v10.45: hilangkan padding bawah ganda di HP (page + screen) */
+@media (max-width: 980px) {
+  .page[data-page], .page[data-page].active { padding-bottom: 0 !important; }
+  .screen { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important; }
+}
