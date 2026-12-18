@@ -1858,3 +1858,20 @@ html[data-theme="dark"], body[data-theme="dark"] { --muted: #cdb8ad; }
   .page[data-page="settings"].active .settings-wrap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; max-width: 1080px !important; }
   .settings-wrap .settings-account-card { grid-column: 1 / -1; }
 }
+
+/* Re-audit polish: teks sekunder minimum 11.5–12px */
+.balance small, .home-cash-copy small, .page[data-page="home"] .home-wallets-head small { font-size: 12px !important; }
+.daily-guidance-label, .daily-safe-note, .home-safe-status { font-size: 11.5px !important; }
+.home-spending-details summary small,
+.page[data-page="home"] .home-spending-content > .text-btn,
+.page[data-page="home"] .home-recent-head .text-btn,
+.page[data-page="home"] .budget-home-head .text-btn,
+.page[data-page="home"] .home-savings-heading .text-btn,
+.page[data-page="home"] .home-quick .row .text-btn,
+.home-wallets-actions .text-btn { font-size: 12px !important; }
+.page[data-page="transactions"] .period-tabs button,
+.page[data-page="report"] .period-tabs button { font-size: 12px !important; }
+.report-eyebrow { font-size: 10.5px; }
+.report-budget-card p, .receipt-gallery-help, .receipt-gallery-count { font-size: 12px !important; }
+.breakdown-card-title span { font-size: 11.5px !important; }
+.settings-group-title { font-size: 11.5px; }
