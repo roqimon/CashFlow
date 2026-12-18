@@ -821,7 +821,7 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
       color: var(--green, #1f8a5b);
     }
   </style>
-  <link rel="stylesheet" href="./warm-ui.css?v=20261218.12" />
+  <link rel="stylesheet" href="./warm-ui.css?v=20261218.13" />
 </head>
 <body>
 <div id="lockScreen" class="lock-screen" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-label="Kunci aplikasi">
@@ -1015,7 +1015,7 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
           </form>
         </section>
       </section>
-      <section class="page" data-page="report"><section class="card report-period-card clean-period-card"><div class="seg period-tabs" id="periodSeg"><button data-period="daily" type="button">Hari</button><button data-period="weekly" type="button">Minggu</button><button class="active" data-period="monthly" type="button">Bulan</button><button data-period="yearly" type="button">Tahun</button><button data-period="range" type="button">Rentang</button></div><div id="periodControl" class="period-control"><button class="period-step" data-period-step="-1" type="button" aria-label="Periode sebelumnya">‹</button><div class="period-main"><select id="periodSelect"></select><div id="rangeBox" class="range-box" style="display:none"><input type="hidden" id="rangeStart"><input type="hidden" id="rangeEnd"><button class="report-range-trigger" id="reportCalendarToggle" type="button" aria-expanded="false" aria-controls="reportCalendarPanel"><span class="report-range-icon" aria-hidden="true">▦</span><span class="report-range-copy"><strong id="reportRangeSelectedLabel">Pilih rentang tanggal</strong><small id="reportRangeHint">Ketuk untuk mengatur laporan</small></span><span class="report-range-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></span></button><div class="report-range-calendar" id="reportCalendarPanel" hidden><div class="report-calendar-shortcuts"><button type="button" data-report-calendar-shortcut="7d">7 hari</button><button type="button" data-report-calendar-shortcut="30d">30 hari</button><button type="button" data-report-calendar-shortcut="this-month">Bulan ini</button></div><div class="report-calendar-heading"><button type="button" data-report-calendar-nav="-1" aria-label="Bulan sebelumnya">‹</button><strong id="reportCalendarMonthLabel"></strong><button type="button" data-report-calendar-nav="1" aria-label="Bulan berikutnya">›</button></div><div class="savings-calendar-weekdays" aria-hidden="true"><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span></div><div class="savings-calendar-grid" id="reportCalendarGrid" role="grid" aria-label="Pilih rentang tanggal laporan"></div><div class="report-calendar-footer"><span id="reportCalendarSelectionHint">Pilih tanggal awal</span><button type="button" data-report-calendar-shortcut="this-month">Bulan ini</button></div></div></div></div><button class="period-step" data-period-step="1" type="button" aria-label="Periode berikutnya">›</button></div><div class="report-summary"><article class="mini-box"><span>Pemasukan</span><strong id="reportIncome">Rp 0</strong></article><article class="mini-box"><span>Pengeluaran</span><strong id="reportExpense">Rp 0</strong></article><div class="report-net-row"><span>Saldo periode ini</span><strong id="reportNet">Rp 0</strong></div></div></section><section class="card report-chart-card clean-report-card"><div class="report-header-row"><div><h2 style="margin:0">Laporan Arus Kas</h2><p class="muted" id="reportLabel" style="margin:2px 0 0;font-size:12px">Hari ini</p></div><div class="seg report-type-seg" id="reportTypeSeg"><button class="active" data-rtype="expense" type="button">Pengeluaran</button><button data-rtype="income" type="button">Pemasukan</button></div></div><div class="chart-stage" id="chartStage"></div><p class="muted chart-hint" style="font-size:11.5px">Sentuh bagian donat atau rincian kategori untuk melihat transaksi.</p><button id="shareWaBtn" class="primary" type="button" style="width:100%;margin-top:10px;min-height:46px;display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#25D366,#128C7E);font-size:13.5px;font-weight:800;border:0;border-radius:999px;box-shadow:0 8px 20px rgba(37,211,102,.28)"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" style="display:inline-block;vertical-align:middle;flex-shrink:0"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2zm0 18.15c-1.52 0-3-.41-4.3-1.18l-.31-.18-3.19.84.85-3.11-.2-.32a8.163 8.163 0 0 1-1.25-4.29c0-4.52 3.68-8.2 8.2-8.2 2.19 0 4.25.85 5.8 2.4 1.55 1.55 2.4 3.61 2.4 5.8 0 4.52-3.68 8.24-8.2 8.24zm4.49-6.16c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43s-.56-1.34-.76-1.84c-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.44.06-.66.31-.23.25-.88.86-.88 2.1 0 1.24.9 2.45 1.03 2.61.12.17 1.77 2.7 4.28 3.79.6.26 1.07.41 1.43.53.6.19 1.15.16 1.58.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.28z"/></svg><span>Kirim Laporan Keluarga via WhatsApp</span></button></section><div class="section-head"><div><h2>Rincian Kategori</h2><p>Berdasarkan periode aktif</p></div></div><section class="breakdown" id="breakdown"></section></section>
+      <section class="page" data-page="report"><section class="card report-period-card clean-period-card"><div class="seg period-tabs" id="periodSeg"><button data-period="daily" type="button">Hari</button><button data-period="weekly" type="button">Minggu</button><button class="active" data-period="monthly" type="button">Bulan</button><button data-period="yearly" type="button">Tahun</button><button data-period="range" type="button">Rentang</button></div><div id="periodControl" class="period-control"><button class="period-step" data-period-step="-1" type="button" aria-label="Periode sebelumnya">‹</button><div class="period-main"><select id="periodSelect"></select><div id="rangeBox" class="range-box" style="display:none"><input type="hidden" id="rangeStart"><input type="hidden" id="rangeEnd"><button class="report-range-trigger" id="reportCalendarToggle" type="button" aria-expanded="false" aria-controls="reportCalendarPanel"><span class="report-range-icon" aria-hidden="true">▦</span><span class="report-range-copy"><strong id="reportRangeSelectedLabel">Pilih rentang tanggal</strong><small id="reportRangeHint">Ketuk untuk mengatur laporan</small></span><span class="report-range-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></span></button><div class="report-range-calendar" id="reportCalendarPanel" hidden><div class="report-calendar-shortcuts"><button type="button" data-report-calendar-shortcut="7d">7 hari</button><button type="button" data-report-calendar-shortcut="30d">30 hari</button><button type="button" data-report-calendar-shortcut="this-month">Bulan ini</button></div><div class="report-calendar-heading"><button type="button" data-report-calendar-nav="-1" aria-label="Bulan sebelumnya">‹</button><strong id="reportCalendarMonthLabel"></strong><button type="button" data-report-calendar-nav="1" aria-label="Bulan berikutnya">›</button></div><div class="savings-calendar-weekdays" aria-hidden="true"><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span></div><div class="savings-calendar-grid" id="reportCalendarGrid" role="grid" aria-label="Pilih rentang tanggal laporan"></div><div class="report-calendar-footer"><span id="reportCalendarSelectionHint">Pilih tanggal awal</span><button type="button" data-report-calendar-shortcut="this-month">Bulan ini</button></div></div></div></div><button class="period-step" data-period-step="1" type="button" aria-label="Periode berikutnya">›</button></div><div class="report-summary"><article class="mini-box"><span>Pemasukan</span><strong id="reportIncome">Rp 0</strong></article><article class="mini-box"><span>Pengeluaran</span><strong id="reportExpense">Rp 0</strong></article><div class="report-net-row"><span>Saldo periode ini</span><strong id="reportNet">Rp 0</strong></div></div><button class="ghost report-pdf-btn" type="button" data-action="export-report-pdf">Unduh laporan PDF</button></section><section class="card report-chart-card clean-report-card"><div class="report-header-row"><div><h2 style="margin:0">Laporan Arus Kas</h2><p class="muted" id="reportLabel" style="margin:2px 0 0;font-size:12px">Hari ini</p></div><div class="seg report-type-seg" id="reportTypeSeg"><button class="active" data-rtype="expense" type="button">Pengeluaran</button><button data-rtype="income" type="button">Pemasukan</button></div></div><div class="chart-stage" id="chartStage"></div><p class="muted chart-hint" style="font-size:11.5px">Sentuh bagian donat atau rincian kategori untuk melihat transaksi.</p><button id="shareWaBtn" class="primary" type="button" style="width:100%;margin-top:10px;min-height:46px;display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#25D366,#128C7E);font-size:13.5px;font-weight:800;border:0;border-radius:999px;box-shadow:0 8px 20px rgba(37,211,102,.28)"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" style="display:inline-block;vertical-align:middle;flex-shrink:0"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2zm0 18.15c-1.52 0-3-.41-4.3-1.18l-.31-.18-3.19.84.85-3.11-.2-.32a8.163 8.163 0 0 1-1.25-4.29c0-4.52 3.68-8.2 8.2-8.2 2.19 0 4.25.85 5.8 2.4 1.55 1.55 2.4 3.61 2.4 5.8 0 4.52-3.68 8.24-8.2 8.24zm4.49-6.16c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43s-.56-1.34-.76-1.84c-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.44.06-.66.31-.23.25-.88.86-.88 2.1 0 1.24.9 2.45 1.03 2.61.12.17 1.77 2.7 4.28 3.79.6.26 1.07.41 1.43.53.6.19 1.15.16 1.58.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.28z"/></svg><span>Kirim Laporan Keluarga via WhatsApp</span></button></section><div class="section-head"><div><h2>Rincian Kategori</h2><p>Berdasarkan periode aktif</p></div></div><section class="breakdown" id="breakdown"></section></section>
             <section class="page" data-page="settings" data-legacy-page="shortcut">
         <div class="settings-wrap">
           <section class="card settings-card settings-account-card" style="margin-top:0">
@@ -1041,6 +1041,18 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
               <button class="install-card-close" type="button" data-action="dismiss-install" aria-label="Tutup sementara">×</button>
             </div>
             <button class="primary install-card-btn" type="button" data-action="install-app" id="installCardBtn">Pasang</button>
+          </section>
+
+          <section class="card backup-reminder-card" id="backupCard" hidden aria-label="Pengingat cadangan data">
+            <div class="backup-reminder-head">
+              <span class="backup-reminder-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="m7.5 10 4.5 4.5 4.5-4.5"/><path d="M4 19.5h16"/></svg></span>
+              <div class="backup-reminder-text">
+                <strong>Cadangkan data</strong>
+                <span id="backupCardSub">Data hanya tersimpan di HP ini.</span>
+              </div>
+              <button class="backup-reminder-close" type="button" data-action="backup-dismiss" aria-label="Nanti saja">×</button>
+            </div>
+            <button class="primary backup-reminder-btn" type="button" data-action="quick-backup">Unduh cadangan (JSON)</button>
           </section>
 
           <div class="settings-group" role="group" aria-labelledby="settingsGroupUang">
@@ -1138,6 +1150,18 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
                 <span class="settings-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.6"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/><circle cx="12" cy="15.4" r="1.2"/></svg></span>
                 <span class="settings-row-text"><span class="settings-row-title">Kunci aplikasi</span><span class="settings-row-sub">PIN atau sidik jari saat membuka</span></span>
                 <span class="settings-row-value" id="appLockLabel">Mati</span>
+                <span class="settings-row-chev" aria-hidden="true">›</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="settings-group" role="group" aria-labelledby="settingsGroupPengingat">
+            <div class="settings-group-title" id="settingsGroupPengingat">PENGINGAT</div>
+            <div class="settings-list">
+              <button class="settings-row" type="button" data-action="open-reminder-sheet">
+                <span class="settings-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span>
+                <span class="settings-row-text"><span class="settings-row-title">Pengingat catat harian</span><span class="settings-row-sub">Notifikasi pengingat di jam tertentu</span></span>
+                <span class="settings-row-value" id="reminderLabel">Mati</span>
                 <span class="settings-row-chev" aria-hidden="true">›</span>
               </button>
             </div>
@@ -2055,6 +2079,18 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
     <p class="muted" style="font-size:11.5px;margin:12px 0 0;line-height:1.45">JSON = cadangan lengkap (disarankan). CSV = laporan untuk dibuka di Excel, bukan cadangan penuh.</p>
   </div>
 </div>
+<div class="modal" id="reminderSheet" aria-hidden="true">
+  <div class="sheet sweep-sheet" role="dialog" aria-modal="true" aria-labelledby="reminderSheetTitle" style="max-width:440px">
+    <div class="row">
+      <div>
+        <h3 id="reminderSheetTitle" style="margin:0">Pengingat harian</h3>
+        <p class="muted" style="margin:3px 0 0;font-size:12px">Ingatkan mencatat transaksi di jam yang kamu pilih.</p>
+      </div>
+      <button class="icon-btn" data-action="close-sheet" data-sheet="reminderSheet" type="button" aria-label="Tutup">×</button>
+    </div>
+    <div id="reminderSheetBody" style="margin-top:12px"></div>
+  </div>
+</div>
 <div class="modal" id="appLockSheet" aria-hidden="true">
   <div class="sheet sweep-sheet" role="dialog" aria-modal="true" aria-labelledby="appLockSheetTitle" style="max-width:440px">
     <div class="row">
@@ -2155,7 +2191,7 @@ document.addEventListener('focusout',e=>{
   }
 });
 document.addEventListener('focusin',e=>{const el=e.target;if(!el||!el.matches||!el.matches('input:not([type=checkbox]):not([type=radio]),textarea,select'))return;setTimeout(()=>{if(document.activeElement!==el)return;try{const r=el.getBoundingClientRect();const vh=window.visualViewport?window.visualViewport.height:window.innerHeight;if(r.bottom>vh-10)el.scrollIntoView({block:'center',behavior:'smooth'});}catch(_){}},280);});
-const APP_VERSION='10.47', APP_RELEASE_NOTE='Kunci aplikasi (PIN + sidik jari), aksi geser transaksi (edit/hapus), dan shortcut ikon aplikasi.';
+const APP_VERSION='10.48', APP_RELEASE_NOTE='Pengingat cadangkan data, pengingat catat harian (notifikasi), dan unduh laporan PDF.';
 const KEY_TX='aruskas_transactions_v4_st', KEY_SC='aruskas_shortcuts_v3_fixed', KEY_CATMEM='aruskas_catmem_v1', KEY_POCKETMEM='aruskas_pocketmem_v1', KEY_TITLEMEM='aruskas_titlemem_v1', KEY_THEME='aruskas_theme_mode_v1', KEY_CATDEL='aruskas_deleted_categories_v1', KEY_CATREC='aruskas_category_records_v1', KEY_GEMINI_API='aruskas_gemini_api_key', KEY_POCKETS='aruskas_budget_pockets_v1', KEY_POCKET_TRANSFERS='aruskas_budget_transfers_v1', KEY_FREE_BALANCE_ADJUSTMENTS='aruskas_free_balance_adjustments_v1', KEY_SAVINGS='aruskas_savings_goals_v1', KEY_SHARE_WA='aruskas_share_wa_prefs_v1', KEY_ADD_ACTION='aruskas_add_action_v1', KEY_POCKET_ORDER='aruskas_pocket_order_v1', KEY_FREE_CUSTOM_CONFIG='aruskas_free_custom_config_v1', KEY_HOME_TX_LIMIT='aruskas_home_tx_limit_v1', KEY_HOME_DONUT_RANGE='aruskas_home_donut_range_v1';
 const savingsCore=window.AruskasSavings;
 let savingsFilter='active', selectedSavingsGoalId='', editingSavingsGoalId='', editingSavingsGoalReturn='';
@@ -3533,7 +3569,7 @@ function weekNum(d){const s=startWeek(d);const y=new Date(s.getFullYear(),0,1);r
 function inRange(t,s,e){const x=new Date(t.createdAt).getTime();return x>=s.getTime()&&x<=e.getTime()} function sorted(a){return [...a].sort((x,y)=>new Date(y.createdAt)-new Date(x.createdAt))}
 function appHash(p=page,layer=''){return '#'+(p||'home')+(layer?'/'+layer:'')}
 function parseAppHash(){const raw=location.hash.replace(/^#/,'');const parts=raw.split('/').filter(Boolean);return{page:parts[0]||'home',layer:parts[1]||''}}
-function navigate(p,updateHistory=true){const prevPage=page;if(selectMode)exitSelectMode();if(pocketSelectMode)exitPocketSelectMode();if(scSelectMode)exitScSelectMode();if(typeof catSelectMode !== 'undefined' && catSelectMode) exitCatSelectMode();if(p==='shortcut')p='settings';if(!document.querySelector(`[data-page="${p}"]`))p='home';page=p;try{localStorage.setItem('aruskas_active_page',p)}catch(e){}document.querySelectorAll('.page').forEach(el=>el.classList.toggle('active',el.dataset.page===p));const activeNav=(p==='savings'||p==='home')?'home':p;document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('active',b.dataset.nav===activeNav||(b.dataset.nav==='settings'&&(p==='settings'||p==='shortcut'))));const meta={home:['Beranda','Ringkasan dan input cepat'],transactions:['Transaksi','Daftar lengkap, rincian, ubah, dan saring'],add:['Tambah','Input fokus satu baris'],report:['Laporan','Diagram porsi dan tren arus kas'],settings:['Pengaturan',''],shortcut:['Pengaturan',''],savings:['Tabungan','Pantau tujuan dan setoranmu']}[p]||['Beranda','Ringkasan'];document.querySelector('.topbar')?.classList.toggle('report-centered',p==='report'||p==='transactions'||p==='settings');document.querySelector('.topbar')?.classList.toggle('home-topbar',p==='home');$('pageTitle').textContent=meta[0];$('pageSubtitle').textContent=meta[1];$('settingsUpdateButton')?.toggleAttribute('hidden',p!=='settings');if(p==='home'){activeInputDestination='auto';txFilter={type:'all',search:'',category:'',start:null,end:null,source:'all',session:null,pocket:null};}if(p==='settings'){renderThemeControls();renderAddClickActionControls();renderHomeTxLimitControls();updateNativeHint();updateInstallCard();updateAppLockLabel();if($('geminiApiKeyInput'))$('geminiApiKeyInput').value=getGeminiApiKey();}document.querySelectorAll('#typeFilter button').forEach(b=>b.classList.toggle('active',b.dataset.type===txFilter.type));document.querySelectorAll('#sourceFilter button').forEach(b=>b.classList.toggle('active',b.dataset.source===txFilter.source));render();if(p==='add'){syncSaveState('focusInput');setTimeout(()=>$('focusInput')?.focus({preventScroll:true}),80);}if(updateHistory&&prevPage!==p){pageStack.push(prevPage);try{if(p==='home')history.pushState({app:true,page:'home',guard:true},'',appHash('home','guard'));else history.pushState({app:true,page:p},'',appHash(p))}catch{}}updateBackButton()}
+function navigate(p,updateHistory=true){const prevPage=page;if(selectMode)exitSelectMode();if(pocketSelectMode)exitPocketSelectMode();if(scSelectMode)exitScSelectMode();if(typeof catSelectMode !== 'undefined' && catSelectMode) exitCatSelectMode();if(p==='shortcut')p='settings';if(!document.querySelector(`[data-page="${p}"]`))p='home';page=p;try{localStorage.setItem('aruskas_active_page',p)}catch(e){}document.querySelectorAll('.page').forEach(el=>el.classList.toggle('active',el.dataset.page===p));const activeNav=(p==='savings'||p==='home')?'home':p;document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('active',b.dataset.nav===activeNav||(b.dataset.nav==='settings'&&(p==='settings'||p==='shortcut'))));const meta={home:['Beranda','Ringkasan dan input cepat'],transactions:['Transaksi','Daftar lengkap, rincian, ubah, dan saring'],add:['Tambah','Input fokus satu baris'],report:['Laporan','Diagram porsi dan tren arus kas'],settings:['Pengaturan',''],shortcut:['Pengaturan',''],savings:['Tabungan','Pantau tujuan dan setoranmu']}[p]||['Beranda','Ringkasan'];document.querySelector('.topbar')?.classList.toggle('report-centered',p==='report'||p==='transactions'||p==='settings');document.querySelector('.topbar')?.classList.toggle('home-topbar',p==='home');$('pageTitle').textContent=meta[0];$('pageSubtitle').textContent=meta[1];$('settingsUpdateButton')?.toggleAttribute('hidden',p!=='settings');if(p==='home'){activeInputDestination='auto';txFilter={type:'all',search:'',category:'',start:null,end:null,source:'all',session:null,pocket:null};}if(p==='settings'){renderThemeControls();renderAddClickActionControls();renderHomeTxLimitControls();updateNativeHint();updateInstallCard();updateAppLockLabel();updateReminderLabel();updateBackupReminder();if($('geminiApiKeyInput'))$('geminiApiKeyInput').value=getGeminiApiKey();}document.querySelectorAll('#typeFilter button').forEach(b=>b.classList.toggle('active',b.dataset.type===txFilter.type));document.querySelectorAll('#sourceFilter button').forEach(b=>b.classList.toggle('active',b.dataset.source===txFilter.source));render();if(p==='add'){syncSaveState('focusInput');setTimeout(()=>$('focusInput')?.focus({preventScroll:true}),80);}if(updateHistory&&prevPage!==p){pageStack.push(prevPage);try{if(p==='home')history.pushState({app:true,page:'home',guard:true},'',appHash('home','guard'));else history.pushState({app:true,page:p},'',appHash(p))}catch{}}updateBackButton()}
 function currentHistoryPage(){return page||'home'}
 function ensureHomeHistoryGuard(){if(page!=='home')return;try{const st=history.state||{};if(st.app&&st.page==='home'&&st.guard&&!st.layer)return;if(st.page!=='home'||st.layer){history.replaceState({app:true,page:'home',root:true},'',appHash('home'))}history.pushState({app:true,page:'home',guard:true},'',appHash('home','guard'))}catch(e){}}
 function initHistoryGuard(){try{const cur=page||'home';if(cur==='home'){history.replaceState({app:true,page:'home',root:true},'',appHash('home'));history.pushState({app:true,page:'home',guard:true},'',appHash('home','guard'));}else{history.replaceState({app:true,page:cur},'',appHash(cur));}}catch(e){}}
@@ -3551,6 +3587,118 @@ function updateBackButton(){const b=$('backBtn');const openModal=document.queryS
 function isStandalone(){return window.matchMedia?.('(display-mode: standalone)').matches||window.matchMedia?.('(display-mode: fullscreen)').matches||window.navigator.standalone===true}
 function updateNativeHint(){const hint=$('nativeHint');if(!hint)return;hint.textContent=isStandalone()?'Aplikasi berjalan dalam mode layar utama. URL bar browser sudah tidak tampil.':'Agar tampil tanpa URL bar dan navigasi peramban, pasang aplikasi ke layar utama. Jika tombol Pasang tidak muncul, gunakan menu peramban lalu pilih Tambahkan ke layar utama.'}
 function updateInstallCard(){const card=$('installCard');if(!card)return;try{if(isStandalone()){card.hidden=true;return}const dis=Number(localStorage.getItem('aruskas_install_dismissed_v1')||0);if(dis&&(Date.now()-dis)<7*86400000){card.hidden=true;return}const ios=/iphone|ipad|ipod/i.test(navigator.userAgent||'')&&!window.MSStream;const hasPrompt=!!window.__deferredInstallPrompt;if(!hasPrompt&&!ios){card.hidden=true;return}const btn=$('installCardBtn'),sub=$('installCardSub');if(btn)btn.textContent=hasPrompt?'Pasang':'Lihat cara';if(sub)sub.textContent=hasPrompt?'Buka dari layar utama, tanpa alamat browser, tetap jalan saat offline.':'Lewat Safari: ketuk Bagikan lalu "Tambah ke Layar Utama".';card.hidden=false}catch(_){card.hidden=true}}async function promptInstallApp(){const ev=window.__deferredInstallPrompt;if(ev&&typeof ev.prompt==='function'){try{await ev.prompt();const pick=await ev.userChoice;window.__deferredInstallPrompt=null;updateInstallCard();if(pick&&pick.outcome==='accepted'&&typeof toast==='function')toast('Menyiapkan ArusKas untuk dipasang…')}catch(_){updateInstallCard()}return}openModalLayer('installHelpSheet')}function dismissInstallCard(){try{localStorage.setItem('aruskas_install_dismissed_v1',String(Date.now()))}catch(_){}const c=$('installCard');if(c)c.hidden=true}function initInstallCard(){updateInstallCard();window.addEventListener('aruskas-install-available',updateInstallCard);window.addEventListener('aruskas-installed',updateInstallCard)}
+/* ===== v10.48: pengingat cadangan, pengingat harian, laporan PDF ===== */
+function backupLastAt(){try{return Number(localStorage.getItem('aruskas_last_backup_v1')||0)}catch(_){return 0}}
+function updateBackupReminder(){
+  const card=$('backupCard'); if(!card)return;
+  try{
+    const count=getTX().length;
+    if(count<5){card.hidden=true;return}
+    let snooze=0; try{snooze=Number(localStorage.getItem('aruskas_backup_snooze_v1')||0)}catch(_){}
+    if(snooze&&Date.now()-snooze<7*86400000){card.hidden=true;return}
+    const last=backupLastAt();
+    if(last&&Date.now()-last<7*86400000){card.hidden=true;return}
+    const sub=$('backupCardSub');
+    if(sub)sub.textContent=(last?('Terakhir: '+new Date(last).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})):'Belum pernah dicadangkan')+' · '+count+' transaksi hanya tersimpan di HP ini.';
+    card.hidden=false;
+  }catch(_){card.hidden=true}
+}
+function dismissBackupReminder(){try{localStorage.setItem('aruskas_backup_snooze_v1',String(Date.now()))}catch(_){}const c=$('backupCard');if(c)c.hidden=true}
+async function quickBackupNow(){await exportData('json');updateBackupReminder()}
+const REMINDER_KEY='aruskas_daily_reminder_v1';
+let reminderTimer=null;
+function readReminder(){try{const v=JSON.parse(localStorage.getItem(REMINDER_KEY)||'null');return (v&&v.enabled)?v:null}catch(_){return null}}
+function localDateStr(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function updateReminderLabel(){const el=$('reminderLabel');if(!el)return;const c=readReminder();el.textContent=c?(c.time||'20:00'):'Mati';}
+function writeReminder(cfg){try{if(cfg)localStorage.setItem(REMINDER_KEY,JSON.stringify(cfg));else localStorage.removeItem(REMINDER_KEY)}catch(_){}updateReminderLabel();scheduleDailyReminder();}
+function renderReminderSheet(){
+  const body=$('reminderSheetBody'); if(!body)return;
+  const c=readReminder()||{enabled:false,time:'20:00'};
+  body.innerHTML='<label style="display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink)"><input type="checkbox" id="reminderEnabled"'+(c.enabled?' checked':'')+' style="width:18px;height:18px;accent-color:var(--ink)"> Ingatkan saya mencatat transaksi</label><label class="field-label" for="reminderTime" style="margin-top:12px">Jam pengingat</label><input class="input" id="reminderTime" type="time" value="'+(c.time||'20:00')+'"><p class="muted" id="reminderNote" style="font-size:11.5px;margin:10px 0 0;line-height:1.45">Notifikasi muncul saat ArusKas terbuka (termasuk di latar belakang), dan sekali saat aplikasi dibuka setelah jamnya lewat.</p><button class="primary" type="button" style="width:100%;min-height:44px;margin-top:12px" data-action="reminder-save">Simpan</button>';
+  try{ if(('Notification' in window)&&Notification.permission==='denied'){const n=$('reminderNote'); if(n)n.textContent='Izin notifikasi untuk situs ini sedang ditolak — izinkan lewat pengaturan browser supaya pengingat bisa muncul.';} }catch(_){}
+}
+async function saveReminderSettings(){
+  const en=!!($('reminderEnabled')?.checked); let time=($('reminderTime')?.value||'20:00'); if(!/^\d{2}:\d{2}$/.test(time))time='20:00';
+  if(en){
+    if(!('Notification' in window)){toast('Browser ini tidak mendukung notifikasi.');return}
+    if(Notification.permission==='default'){try{await Notification.requestPermission()}catch(_){}}
+    if(Notification.permission!=='granted'){toast('Izin notifikasi belum diberikan browser.');return}
+  }
+  const prev=readReminder()||{};
+  writeReminder({enabled:en,time,lastDate:prev.lastDate||''});
+  toast(en?('Pengingat harian aktif pukul '+time+'.'):'Pengingat harian dimatikan.');
+  closeModalLayer('reminderSheet');
+}
+async function fireDailyReminder(){
+  try{
+    const opts={body:'Catat pengeluaran hari ini biar catatan tetap rapi.',icon:'./icons/icon-192-v3.png',badge:'./icons/icon-192-v3.png',tag:'aruskas-daily'};
+    const reg=(navigator.serviceWorker&&navigator.serviceWorker.controller)?await navigator.serviceWorker.ready:null;
+    if(reg&&reg.showNotification){await reg.showNotification('ArusKas — waktunya catat',opts)}
+    else{new Notification('ArusKas — waktunya catat',opts)}
+  }catch(_){}
+}
+function checkDailyReminderNow(){
+  const c=readReminder(); if(!c)return;
+  const now=new Date(), today=localDateStr(now);
+  if(c.lastDate===today)return;
+  const parts=(c.time||'20:00').split(':').map(Number);
+  const target=new Date(now.getFullYear(),now.getMonth(),now.getDate(),parts[0]||20,parts[1]||0,0,0);
+  const diff=now-target;
+  if(diff>=0&&diff<4*3600000){fireDailyReminder();const nxt=readReminder()||c;nxt.lastDate=today;try{localStorage.setItem(REMINDER_KEY,JSON.stringify(nxt))}catch(_){}}
+}
+function scheduleDailyReminder(){
+  if(reminderTimer){clearTimeout(reminderTimer);reminderTimer=null}
+  const c=readReminder(); if(!c)return;
+  const now=new Date(); const parts=(c.time||'20:00').split(':').map(Number);
+  let target=new Date(now.getFullYear(),now.getMonth(),now.getDate(),parts[0]||20,parts[1]||0,0,0);
+  if(target<=now)target=new Date(target.getTime()+86400000);
+  const ms=Math.min(Math.max(target-now,1000),6*3600000);
+  reminderTimer=setTimeout(()=>{checkDailyReminderNow();scheduleDailyReminder()},ms);
+}
+function initDailyReminder(){
+  updateReminderLabel(); checkDailyReminderNow(); scheduleDailyReminder();
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkDailyReminderNow()});
+}
+function exportReportPDF(){
+  try{
+    const r=range(); const arr=sorted(getTX()); const p=arr.filter(t=>inRange(t,r.start,r.end)); const s=sum(p);
+    const exp=catTotals(p,'expense'), inc=catTotals(p,'income');
+    const sign=(t)=>t.type==='income'?'+':(t.txKind==='transfer'?'⇄':(t.type==='expense'?'−':''));
+    const catRows=(list,type)=>list.length?list.map(c=>'<tr><td>'+esc(c.category)+'</td><td class="num">'+c.count+'x</td><td class="num">'+(type==='income'?'+ ':'− ')+money(c.total)+'</td></tr>').join(''):'<tr><td colspan="3" class="muted">Tidak ada data</td></tr>';
+    const txRows=p.slice().sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0)).map(t=>{
+      const d=new Date(t.createdAt||Date.now());
+      const ds=d.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'})+' '+d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',hour12:false});
+      const amt=(sign(t)?sign(t)+' ':'')+money(t.amount);
+      return '<tr><td class="nowrap">'+ds+'</td><td>'+esc(t.title||'-')+'</td><td>'+esc(t.category||'-')+'</td><td class="num nowrap">'+amt+'</td></tr>';
+    }).join('');
+    const net=s.income-s.expense;
+    const html='<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Laporan ArusKas '+esc(r.label)+'</title><style>'+
+      '@page{size:A4;margin:14mm}*{box-sizing:border-box}body{font-family:"Helvetica Neue",Arial,sans-serif;color:#2b211c;margin:0;font-size:11px}'+
+      'h1{font-size:18px;margin:0 0 2px}h2{font-size:13px;margin:18px 0 6px}p.sub{margin:0;color:#6a5b54;font-size:11px}'+
+      '.head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #bd6041;padding-bottom:8px;margin-bottom:12px}'+
+      '.brand{color:#bd6041;font-weight:800;font-size:12px}'+
+      '.cards{display:flex;gap:8px;margin:0 0 4px}.card{flex:1;border:1px solid #e3d5c9;border-radius:8px;padding:8px 10px}'+
+      '.card span{display:block;color:#6a5b54;font-size:9.5px;text-transform:uppercase;letter-spacing:.4px}.card strong{font-size:13px}'+
+      'table{width:100%;border-collapse:collapse;margin-top:4px}th{text-align:left;font-size:9.5px;text-transform:uppercase;letter-spacing:.4px;color:#6a5b54;border-bottom:1px solid #e3d5c9;padding:4px 6px}'+
+      'td{border-bottom:1px solid #efe4da;padding:4px 6px;vertical-align:top}.num{text-align:right;white-space:nowrap}.nowrap{white-space:nowrap}.muted{color:#6a5b54}'+
+      'tr{page-break-inside:avoid}.foot{margin-top:14px;color:#6a5b54;font-size:9.5px}.cols{display:flex;gap:14px}.cols>div{flex:1}'+
+      '</style></head><body>'+
+      '<div class="head"><div><div class="brand">ArusKas</div><h1>Laporan Arus Kas</h1><p class="sub">Periode: '+esc(r.label)+'</p></div><div class="muted" style="text-align:right;font-size:10px">Dicetak '+new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})+'</div></div>'+
+      '<div class="cards"><div class="card"><span>Pemasukan</span><strong>'+money(s.income)+'</strong></div><div class="card"><span>Pengeluaran</span><strong>'+money(s.expense)+'</strong></div><div class="card"><span>Saldo periode ini</span><strong>'+(net<0?'− ':'')+money(Math.abs(net))+'</strong></div></div>'+
+      '<div class="cols"><div><h2>Pengeluaran per kategori</h2><table><thead><tr><th>Kategori</th><th class="num">Jumlah</th><th class="num">Total</th></tr></thead><tbody>'+catRows(exp,'expense')+'</tbody></table></div>'+
+      '<div><h2>Pemasukan per kategori</h2><table><thead><tr><th>Kategori</th><th class="num">Jumlah</th><th class="num">Total</th></tr></thead><tbody>'+catRows(inc,'income')+'</tbody></table></div></div>'+
+      '<h2>Daftar transaksi ('+p.length+')</h2><table><thead><tr><th>Waktu</th><th>Transaksi</th><th>Kategori</th><th class="num">Nominal</th></tr></thead><tbody>'+(txRows||'<tr><td colspan="4" class="muted">Tidak ada transaksi pada periode ini.</td></tr>')+'</tbody></table>'+
+      '<p class="foot">Dibuat oleh ArusKas PWA · data tersimpan lokal di perangkat.</p></body></html>';
+    const f=document.createElement('iframe');
+    f.setAttribute('aria-hidden','true');
+    f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0;opacity:0;pointer-events:none';
+    document.body.appendChild(f);
+    const d=f.contentDocument||f.contentWindow.document;
+    d.open(); d.write(html); d.close();
+    setTimeout(()=>{ try{ f.contentWindow.focus(); f.contentWindow.print(); }catch(err){ toast('Gagal membuka dialog cetak.'); } setTimeout(()=>{ try{f.remove()}catch(_){} }, 60000); }, 380);
+    toast('Pilih "Simpan sebagai PDF" pada dialog cetak.');
+  }catch(err){ toast('Laporan PDF belum bisa dibuat.'); }
+}
 /* ===== v10.47: kunci aplikasi (PIN / sidik jari) ===== */
 const APP_LOCK_KEY='aruskas_app_lock_v1';
 let __lockOpen=false,__lockBuf='',__lockBusy=false,__hiddenAt=0,__lockSheetMode='set',__lockCovered=false;
@@ -5789,6 +5937,7 @@ async function exportData(format){
       }
       if(!downloadFile(jsonStr, 'aruskas_backup_' + dStr + '.json', 'application/json'))throw new Error('Browser menolak unduhan.');
       alert(`Unduhan cadangan data dan ${backup.receipts.length} foto nota dimulai.`);
+      try{localStorage.setItem('aruskas_last_backup_v1',String(Date.now()))}catch(_){}
     }catch(error){console.error('[ArusKas] Backup error:',error);alert('Cadangan belum berhasil dibuat: '+(error.message||error))}
   }else{
     const rows=[['tanggal','waktu','tipe','sumber','sesi_st','upd','status_reimburse','kategori','nama','nominal','ikon','catatan','shortcut','raw_input'],...data.transactions.map(t=>{const d=new Date(t.createdAt);return [d.toLocaleDateString('id-ID'),d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}),t.type,t.source||'personal',t.stSessionId?getSessionLabel(t.stSessionId):'',t.updFlag?'YA':'',t.reimburseStatus||'',t.category,t.title,t.amount,t.icon,t.note,t.shortcutCode,t.rawInput]})];
@@ -10504,6 +10653,11 @@ document.addEventListener('click',e=>{
    if(act==='applock-change'){renderAppLockSheet('change');return}
    if(act==='applock-manage'){renderAppLockSheet('manage');return}
    if(act==='applock-disable'){disableAppLock();return}
+   if(act==='open-reminder-sheet'){renderReminderSheet();openModalLayer('reminderSheet');return}
+   if(act==='reminder-save'){saveReminderSettings();return}
+   if(act==='quick-backup'){quickBackupNow();return}
+   if(act==='backup-dismiss'){dismissBackupReminder();return}
+   if(act==='export-report-pdf'){exportReportPDF();return}
   if(act==='open-family-modal'){openFamilyModal();return}
   if(act==='close-family-modal'){closeModalLayer('familyModal');return}
   if(act==='use-quick-template'){const cmd=btn.dataset.cmd||'';if(btn.dataset.instant==='1'){addFrom('quickInput',cmd);}else{const qi=$('quickInput');if(qi){qi.value=cmd;qi.focus();pratinjau('quickInput','quickPreview');}}return}
@@ -10518,7 +10672,7 @@ $('recurringNotifToggle')?.addEventListener('change',async e=>{
   window.AruskasID.setDueNotifEnabled(e.target.checked);
   toast(e.target.checked?'Pengingat jatuh tempo diaktifkan.':'Pengingat notifikasi dimatikan.');
 });
-boot();initQuickAddRadialGesture();const startupTransactions=getTX();if(normalizePersonalIncomeCategories(startupTransactions))saveTX(startupTransactions);const __bootLayer=(location.hash?parseAppHash().layer:'');const initialPage=(location.hash?parseAppHash().page:null)||localStorage.getItem('aruskas_active_page')||'home';navigate(initialPage);render();if(__bootLayer==='quick'){window.__quickShortcut=true;if(!readAppLock()){const __fq=()=>{try{const q=$('quickInput');if(q){q.scrollIntoView({block:'center'});q.focus()}}catch(_){}};setTimeout(()=>{__fq();window.__quickShortcut=false},420)}}checkUpdateNotice();initHistoryGuard();updateNativeHint();initInstallCard();initAppLock();pratinjau('quickInput','quickPreview');pratinjau('focusInput','focusPreview');initThousandsFormatter();checkShareTargetPayload();
+boot();initQuickAddRadialGesture();const startupTransactions=getTX();if(normalizePersonalIncomeCategories(startupTransactions))saveTX(startupTransactions);const __bootLayer=(location.hash?parseAppHash().layer:'');const initialPage=(location.hash?parseAppHash().page:null)||localStorage.getItem('aruskas_active_page')||'home';navigate(initialPage);render();if(__bootLayer==='quick'){window.__quickShortcut=true;if(!readAppLock()){const __fq=()=>{try{const q=$('quickInput');if(q){q.scrollIntoView({block:'center'});q.focus()}}catch(_){}};setTimeout(()=>{__fq();window.__quickShortcut=false},420)}}checkUpdateNotice();initHistoryGuard();updateNativeHint();initInstallCard();initAppLock();initDailyReminder();updateBackupReminder();pratinjau('quickInput','quickPreview');pratinjau('focusInput','focusPreview');initThousandsFormatter();checkShareTargetPayload();
 function renderPaydayControls(){
   const curDay=getPaydaySetting();
   const gridEl=$('paydayCalendarGrid');

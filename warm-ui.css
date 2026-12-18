@@ -1942,3 +1942,16 @@ body.app-locked { overflow: hidden; }
 .tx-action-buttons { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
 .tx-action-buttons button { min-height: 46px; width: 100%; }
 .field-label { display: block; font-size: 11.5px; font-weight: 800; color: var(--muted); margin: 0 0 5px; }
+
+/* v10.48: kartu pengingat cadangan + tombol PDF laporan */
+.backup-reminder-card { display: flex; flex-direction: column; gap: 10px; padding: 14px; margin: 0 0 12px; }
+.backup-reminder-card[hidden] { display: none !important; }
+.backup-reminder-head { display: flex; align-items: flex-start; gap: 11px; }
+.backup-reminder-icon { width: 40px; height: 40px; flex: 0 0 40px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; background: var(--surface2); color: var(--ink); }
+.backup-reminder-icon svg { width: 21px; height: 21px; }
+.backup-reminder-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding-top: 1px; }
+.backup-reminder-text strong { font-size: 13.5px; line-height: 1.25; color: var(--ink); }
+.backup-reminder-text span { font-size: 11.5px; line-height: 1.4; color: var(--muted); }
+.backup-reminder-close { flex: 0 0 44px; width: 44px; height: 44px; margin: -10px -10px -10px 0; border: 0; background: transparent; color: var(--muted); font-size: 20px; line-height: 1; border-radius: 50%; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; touch-action: manipulation; }
+.backup-reminder-btn { width: 100%; min-height: 44px; border-radius: 999px; font-size: 13px; }
+.report-pdf-btn { width: 100%; min-height: 44px; border-radius: 999px; margin-top: 12px; font-size: 12.5px; }
