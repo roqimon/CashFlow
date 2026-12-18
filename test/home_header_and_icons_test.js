@@ -16,8 +16,8 @@ console.log('✔ Home header redundant text & button successfully hidden on Home
 
 // Test 2: Modern SVG Settings Icon in Bottom Navigation
 console.log('--- Test 2: Setting Bottom Navigation Button & Gear SVG ---');
-assert.ok(html.includes('<button data-nav="settings" type="button" aria-label="Setting">'), 'Setting bottom nav button exists');
-assert.ok(html.includes('<span class="nav-label">Setting</span>'), 'Nav label is Setting');
+assert.ok(html.includes('<button data-nav="settings" type="button" aria-label="Pengaturan">'), 'Pengaturan bottom nav button exists');
+assert.ok(html.includes('<span class="nav-label">Pengaturan</span>'), 'Nav label is Pengaturan');
 assert.ok(html.includes('d="M19.4 15a1.65 1.65 0 0 0 .33 1.82'), 'Setting nav button contains modern gear SVG icon');
 assert.ok(!html.includes('class="icon-btn topbar-settings-btn"'), 'Topbar setting button is removed from header as setting is now in bottom nav');
 console.log('✔ Modern SVG setting navigation icon verified!');

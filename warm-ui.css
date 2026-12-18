@@ -1712,3 +1712,149 @@ html[data-theme="dark"] .settings-advanced-actions .danger { background: var(--d
   .page[data-page="settings"] .settings-row { min-height: 60px !important; }
 }
 html[data-theme="dark"] .settings-list { box-shadow: none; }
+
+
+/* ============================================================
+   UI/UX audit fixes — v10.38
+   ============================================================ */
+:root { --muted: #6a5b54; }
+html[data-theme="dark"], body[data-theme="dark"] { --muted: #cdb8ad; }
+
+/* Touch targets >= 44px */
+.seg button, .pill button, .period-step, .report-type-toggle button, .theme-seg button,
+.compact-action-seg button, .focus-tool, .filter-chip, .search-clear { min-height: 44px; }
+.text-btn { min-height: 44px !important; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.text-btn[hidden] { display: none !important; }
+.seg button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.period-step { min-width: 44px; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+
+/* Icons */
+.ui-ico { width: 16px; height: 16px; flex: 0 0 auto; display: inline-block; vertical-align: -3px; }
+.wallet-pill-ico .ui-ico { width: 18px; height: 18px; }
+
+/* Secondary text: min 12px, stronger contrast */
+.mini-box span, .cat-card small, .chart-hint, .settings-row-sub, .date-main span,
+.home-onboarding-copy small, .savings-footnote, .home-pocket-empty-copy small,
+.dest-chips-label, .focus-hint { font-size: 12px; }
+.page[data-page="report"] .report-summary .mini-box span { font-size: 12px !important; }
+.tx-summary-cell small { font-size: 12px !important; }
+.nav button .nav-label { font-size: 11.5px; }
+.chart-label { font-size: 12px; }
+.eyebrow { font-size: 10.5px; }
+
+/* ---------- Transaksi: compact top card ---------- */
+.page[data-page="transactions"] .tx-top-card { padding: 8px 11px !important; display: flex; flex-direction: column; gap: 4px; }
+.tx-top-card .seg { padding: 2px; gap: 3px; }
+.page[data-page="transactions"] #txSummary { margin: 6px 0 0 !important; }
+.tx-summary-cell { min-height: 44px !important; padding: 6px 12px !important; }
+.tx-summary-cell strong { font-size: 14.5px !important; margin-top: 2px !important; }
+.page[data-page="transactions"] > .section-head { margin: 4px 4px 2px !important; padding: 0 !important; }
+.page[data-page="transactions"] > .section-head h2 { font-size: 15.5px !important; }
+.page[data-page="transactions"] > .topbar { margin-bottom: 4px !important; }
+.tx-top-card .period-tabs, .tx-top-card .period-control, .tx-top-card .tx-seg-type,
+.tx-top-card .tx-filter-container, .tx-top-card .filter-row { margin-top: 0 !important; }
+.tx-top-card .filter-row:empty { display: none; }
+.tx-top-card .tx-seg-type { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.tx-top-card .tx-seg-type button { padding: 0 4px; font-size: 11.5px; }
+.tx-search-row { position: relative; display: flex; align-items: center; }
+.tx-search-row .search { height: 44px; padding: 0 42px 0 38px; font-size: 13px; margin: 0; }
+.tx-search-row .search-ico { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--muted); display: inline-flex; pointer-events: none; }
+.tx-search-row .search-ico svg { width: 18px; height: 18px; display: block; }
+.tx-search-row .search-clear { position: absolute; right: 5px; top: 50%; transform: translateY(-50%); width: 36px; min-height: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--surface2); color: var(--muted); font-size: 18px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.tx-search-row .search-clear[hidden] { display: none !important; }
+.tx-head-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.tx-action-pill { min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--card-glass); color: var(--ink) !important; font-size: 12.5px !important; font-weight: 800; }
+.tx-action-pill svg { color: var(--green2); }
+.page[data-page="transactions"] .section-head h2.sec-title { font-size: 16px; margin: 0; letter-spacing: -.02em; }
+
+/* Extra touch targets & wallet pill layout */
+.home-donut-item, .home-bd-cta, .destination-chip { min-height: 44px; }
+.home-wallet-strip .home-wallet-pill { flex-direction: column; align-items: flex-start; gap: 3px; padding: 8px 9px; }
+.home-wallet-pill .wallet-pill-copy { width: 100%; min-width: 0; }
+.home-wallet-pill .wallet-pill-copy strong { font-size: 11.5px; white-space: nowrap; }
+.home-wallet-pill .wallet-pill-copy small { font-size: 11.5px; }
+/* ---------- Laporan: saldo row + legend ---------- */
+.page[data-page="report"] .report-summary { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+.report-net-row { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 46px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 15px; background: var(--card-glass); }
+.report-net-row span { font-size: 12px; font-weight: 750; color: var(--muted); }
+.report-net-row strong { font-size: 16px; font-weight: 850; color: var(--ink); font-variant-numeric: tabular-nums; }
+.report-donut-legend-item { display: flex !important; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 6px 4px !important; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; border-radius: 0; }
+.report-donut-legend-item:active { background: var(--surface2); }
+.report-donut-legend-item .report-donut-name { flex: 1; min-width: 0; font-size: 12px !important; font-weight: 750; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+.report-donut-legend-item .report-donut-meta { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; line-height: 1.25; flex: 0 0 auto; }
+.report-donut-legend-item .report-donut-meta strong { font-size: 12px !important; font-weight: 850; color: var(--green2); }
+.report-donut-legend-item .report-donut-meta small { font-size: 11.5px !important; color: var(--muted); white-space: nowrap; }
+
+/* ---------- Beranda: first-run + empty pocket ---------- */
+.first-run-card { padding: 16px; }
+.first-run-head { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
+.first-run-icon { width: 40px; height: 40px; border-radius: 13px; background: var(--accent-soft); color: var(--green2); display: grid; place-items: center; flex: 0 0 40px; }
+.first-run-icon .ui-ico { width: 20px; height: 20px; }
+.first-run-head strong { display: block; font-size: 15px; font-weight: 850; }
+.first-run-head small { display: block; font-size: 12px; color: var(--muted); }
+.first-run-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.first-run-steps li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+.first-run-num { width: 28px; height: 28px; border-radius: 50%; background: var(--accent-soft); color: var(--green2); font-weight: 850; font-size: 13px; display: grid; place-items: center; flex: 0 0 28px; }
+.first-run-copy { flex: 1; min-width: 0; }
+.first-run-copy strong { display: block; font-size: 13.5px; font-weight: 800; }
+.first-run-copy small { display: block; font-size: 12px; color: var(--muted); }
+.first-run-btn { min-height: 44px !important; padding: 0 16px; font-size: 12.5px; font-weight: 800; flex: 0 0 auto; }
+.page[data-page="home"] .card.balance[hidden], #homeWalletsCard[hidden], #firstRunCard[hidden], #homeOnboardingCard[hidden] { display: none !important; }
+.page[data-page="home"] .home-savings-heading h2 { margin: 0; font-size: 16px; letter-spacing: -.03em; color: var(--ink); font-weight: 850; }
+.home-pocket-empty { display: flex; align-items: center; gap: 10px; padding: 12px !important; border: 1px dashed var(--line); border-radius: 16px; color: var(--muted); font-size: 12px; line-height: 1.35; }
+.home-pocket-empty-icon { width: 34px; height: 34px; border-radius: 11px; background: var(--surface2); color: var(--green2); display: grid; place-items: center; flex: 0 0 34px; }
+.home-pocket-empty-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.home-pocket-empty-copy strong { font-size: 12.5px; font-weight: 800; color: var(--ink); }
+.home-pocket-empty-copy small { font-size: 11.5px; line-height: 1.3; color: var(--muted); }
+
+/* ---------- Tambah: alt tools row, hint, disabled save ---------- */
+.focus-alt-row { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+.focus-alt-label { font-size: 11.5px; font-weight: 800; color: var(--muted); flex: 0 0 auto; }
+.focus-alt-row .focus-tools { flex: 1; display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 6px !important; margin-top: 0 !important; }
+.focus-alt-row .focus-tool { min-height: 46px !important; padding: 0 4px !important; font-size: 11.5px !important; font-weight: 750; gap: 4px !important; border-radius: 13px; }
+.focus-alt-row .focus-tool img { width: 17px; height: 17px; }
+.focus-hint { margin: 10px 0 0; font-size: 12px; color: var(--muted); text-align: center; line-height: 1.4; }
+.focus-hint strong { color: var(--ink); }
+.focus-hint.is-hidden { display: none; }
+.focus-save:disabled { opacity: .45; pointer-events: none; }
+.dest-chips-label { flex: 0 0 auto; font-size: 11.5px !important; font-weight: 800; color: var(--muted); display: inline-flex; align-items: center; padding-right: 2px; }
+.add-mode-seg button { gap: 6px; }
+
+/* ---------- Modal rincian transaksi ---------- */
+.tx-detail-head { display: flex; align-items: center; gap: 12px; padding: 14px 2px 16px; }
+.tx-detail-icon { width: 46px; height: 46px; border-radius: 14px; background: var(--surface2); display: grid; place-items: center; font-size: 24px; flex: 0 0 46px; }
+.tx-detail-copy { flex: 1; min-width: 0; }
+.tx-detail-copy h2 { margin: 0; font-size: 18px; line-height: 1.25; letter-spacing: -.02em; }
+.tx-detail-copy .amount { display: block; margin-top: 3px; font-size: 20px; }
+#detailActions .ghost, #detailActions .primary { flex: 1; }
+
+/* ---------- Tabungan kosong ---------- */
+.page[data-page="savings"] .savings-overview.is-zero { background: var(--surface2) !important; border: 1px solid var(--line) !important; box-shadow: none !important; color: var(--ink) !important; }
+.page[data-page="savings"] .savings-overview.is-zero .savings-eyebrow,
+.page[data-page="savings"] .savings-overview.is-zero .muted { color: var(--muted) !important; }
+.page[data-page="savings"] .savings-overview.is-zero strong { color: var(--ink) !important; }
+
+/* ---------- Empty state transaksi ---------- */
+.tx-empty { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 26px 16px; }
+.tx-empty strong { font-size: 14.5px; font-weight: 850; color: var(--ink); }
+.tx-empty small { font-size: 12px; color: var(--muted); line-height: 1.4; }
+.tx-empty-btn { margin-top: 10px; min-height: 44px; }
+
+/* ---------- Heading semantics ---------- */
+.section-head h2 { margin: 0 0 2px; font-size: 16px; letter-spacing: -.02em; color: var(--ink); }
+
+/* ---------- Desktop overrides ---------- */
+@media (min-width: 1024px) {
+  .page[data-page="transactions"] .tx-top-card { grid-column: 1 / -1; display: flex !important; flex-direction: column; gap: 10px; justify-content: flex-start !important; }
+  .page[data-page="transactions"] .tx-top-card .period-tabs { width: 100%; }
+  .page[data-page="report"] .report-summary { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .page[data-page="home"].active { display: block !important; column-count: 2; column-gap: 16px; }
+  .page[data-page="home"].active > * { break-inside: avoid; -webkit-column-break-inside: avoid; margin-top: 0 !important; margin-bottom: 14px; display: block; width: 100%; box-sizing: border-box; }
+
+  .nav .add { background: var(--surface2) !important; color: var(--green2) !important; border: 1.5px solid var(--line) !important; box-shadow: none !important; }
+  .nav .add .nav-add-label { color: var(--green2) !important; }
+  .nav .nav-svg { color: currentColor; }
+  .nav button.active { background: var(--accent-soft) !important; box-shadow: inset 0 0 0 1.5px var(--green); }
+  .page[data-page="settings"].active .settings-wrap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; max-width: 1080px !important; }
+  .settings-wrap .settings-account-card { grid-column: 1 / -1; }
+}
