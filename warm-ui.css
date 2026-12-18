@@ -1717,7 +1717,7 @@ html[data-theme="dark"] .settings-list { box-shadow: none; }
 /* ============================================================
    UI/UX audit fixes — v10.38
    ============================================================ */
-:root { --muted: #6a5b54; }
+html[data-theme="light"], body[data-theme="light"] { --muted: #6a5b54; }
 html[data-theme="dark"], body[data-theme="dark"] { --muted: #cdb8ad; }
 
 /* Touch targets >= 44px */
