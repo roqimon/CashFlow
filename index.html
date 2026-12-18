@@ -821,7 +821,7 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
       color: var(--green, #1f8a5b);
     }
   </style>
-  <link rel="stylesheet" href="./warm-ui.css?v=20261218.15" />
+  <link rel="stylesheet" href="./warm-ui.css?v=20261218.16" />
 </head>
 <body>
 <div id="lockScreen" class="lock-screen" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-label="Kunci aplikasi">
@@ -1718,7 +1718,7 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
     </div>
   </div>
 </div>
-<div class="modal" id="receiptPhotoModal" aria-hidden="true"><div class="sheet receipt-photo-sheet" role="dialog" aria-modal="true" aria-labelledby="receiptPhotoTitle"><div class="row"><div><h3 id="receiptPhotoTitle" style="margin:0">Foto Nota</h3><p class="muted" id="receiptPhotoDate" style="margin:3px 0 0;font-size:12px"></p></div><button class="icon-btn" id="receiptPhotoClose" type="button" aria-label="Tutup foto nota">×</button></div><img id="receiptPhotoFull" alt="Foto nota tersimpan"><div id="receiptPhotoTransactions"></div><div class="receipt-photo-actions"><button class="ghost" id="receiptPhotoDownload" type="button">Unduh foto</button></div><button class="text-btn receipt-photo-delete" id="receiptPhotoDelete" type="button">Hapus foto nota</button></div></div>
+<div class="modal" id="receiptPhotoModal" aria-hidden="true"><div class="sheet receipt-photo-sheet" role="dialog" aria-modal="true" aria-labelledby="receiptPhotoTitle"><div class="row"><div><h3 id="receiptPhotoTitle" style="margin:0">Foto Nota</h3><p class="muted" id="receiptPhotoDate" style="margin:3px 0 0;font-size:12px"></p></div><button class="icon-btn" id="receiptPhotoClose" type="button" aria-label="Tutup foto nota">×</button></div><img id="receiptPhotoFull" alt="Foto nota tersimpan"><div id="receiptPhotoTransactions"></div><div class="receipt-photo-actions"><button class="ghost" id="receiptPhotoDownload" type="button">Unduh foto</button><button class="ghost" id="receiptCropToggle" type="button" hidden>Lihat foto asli</button></div><button class="text-btn receipt-photo-delete" id="receiptPhotoDelete" type="button">Hapus foto nota</button></div></div>
 <div class="modal" id="receiptShareFallbackModal" aria-hidden="true"><div class="sheet receipt-share-fallback-sheet" role="dialog" aria-modal="true" aria-labelledby="receiptShareFallbackTitle"><div class="row"><h3 id="receiptShareFallbackTitle" style="margin:0">Simpan foto untuk WhatsApp</h3><button class="icon-btn" id="receiptShareFallbackClose" type="button" aria-label="Tutup">×</button></div><p class="muted">Perangkat ini belum bisa membagikan semua foto langsung. Unduh tiap foto, lalu lampirkan dari WhatsApp.</p><div id="receiptShareFallbackList"></div><label class="receipt-share-fallback-text">Pesan yang akan dikirim<textarea id="receiptShareFallbackText" readonly rows="4"></textarea></label><button class="primary" id="receiptShareFallbackWhatsApp" type="button">Buka WhatsApp dengan pesan</button></div></div>
 <div class="modal" id="photoChoiceModal" aria-hidden="true"><div class="sheet" role="dialog" aria-modal="true" style="max-width:380px;text-align:center;border-radius:26px;padding:22px 18px"><div style="width:52px;height:52px;border-radius:50%;background:#eaf6ef;color:var(--green);font-size:26px;display:grid;place-items:center;margin:0 auto 12px">📷</div><h3 style="margin:0 0 6px;font-size:18px">Pilih Sumber Nota</h3><p class="muted" style="margin:0 0 18px;font-size:12.5px;line-height:1.4">Ambil foto struk dengan kamera, atau pilih foto/PDF nota (rental mobil, tiket kapal) dari perangkat.</p><div style="display:grid;gap:10px"><button class="primary" id="btnTakePhoto" type="button" style="min-height:48px;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px"><span>📸</span><span>Ambil Foto (Kamera Langsung)</span></button><button class="ghost" id="btnPickGallery" type="button" style="min-height:48px;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--surface2);border:1px solid var(--line)"><span>🖼️</span><span>Pilih dari Galeri / PDF</span></button><button class="ghost" id="btnCancelPhotoChoice" type="button" style="min-height:42px;font-size:13px;font-weight:700">Batal</button></div></div></div>
 <div class="modal" id="voiceNoticeModal" aria-hidden="true"><div class="sheet" role="dialog" aria-modal="true" style="max-width:390px;text-align:center;border-radius:26px;padding:22px 18px"><div style="width:52px;height:52px;border-radius:50%;background:#eaf6ef;color:var(--green);font-size:26px;display:grid;place-items:center;margin:0 auto 12px">🎙️</div><h3 style="margin:0 0 6px;font-size:18px">Fitur Suara di HP</h3><p class="muted" style="margin:0 0 16px;font-size:12.5px;line-height:1.45">Browser HP membatasi akses mikrofon web pada jaringan <strong>HTTP lokal</strong>. Untuk mencatat dengan suara:</p><div style="display:grid;gap:10px;text-align:left"><div style="background:var(--surface2);border:1px solid var(--line);border-radius:16px;padding:12px"><strong style="display:block;font-size:13px;color:var(--ink);margin-bottom:3px">1. Gunakan Dikte Keyboard HP (Paling Praktis)</strong><span class="muted" style="font-size:12px;line-height:1.35;display:block">Ketuk kotak input teks, lalu tekan tombol <strong>Mikrofon (🎙️)</strong> pada keyboard bawaan HP Anda.</span></div><div style="background:var(--surface2);border:1px solid var(--line);border-radius:16px;padding:12px"><strong style="display:block;font-size:13px;color:var(--ink);margin-bottom:3px">2. Buka Versi Resmi HTTPS</strong><span class="muted" style="font-size:12px;line-height:1.35;display:block">Buka web resmi ber-HTTPS di mana izin mikrofon diizinkan penuh oleh Google Chrome.</span><a href="https://kas.bpservice.web.id/" target="_blank" rel="noopener" class="primary" style="display:inline-flex;align-items:center;justify-content:center;margin-top:8px;padding:8px 14px;border-radius:999px;font-size:12px;text-decoration:none">Buka https://kas.bpservice.web.id/ ↗</a></div></div><div class="dialog-actions" style="margin-top:16px"><button class="primary" id="voiceNoticeClose" type="button" style="width:100%;min-height:44px">Saya Mengerti</button></div></div></div>
@@ -2191,7 +2191,7 @@ document.addEventListener('focusout',e=>{
   }
 });
 document.addEventListener('focusin',e=>{const el=e.target;if(!el||!el.matches||!el.matches('input:not([type=checkbox]):not([type=radio]),textarea,select'))return;setTimeout(()=>{if(document.activeElement!==el)return;try{const r=el.getBoundingClientRect();const vh=window.visualViewport?window.visualViewport.height:window.innerHeight;if(r.bottom>vh-10)el.scrollIntoView({block:'center',behavior:'smooth'});}catch(_){}},280);});
-const APP_VERSION='10.50', APP_RELEASE_NOTE='Daftar arsip nota dirapikan: baris tanpa kartu ganda, meta seragam, chip jumlah transaksi, judul maksimal dua baris.';
+const APP_VERSION='10.51', APP_RELEASE_NOTE='Foto nota dipotong otomatis mengikuti batas kertas (bisa lihat foto asli), thumbnail berbingkai rapi, nota lama diproses ulang.';
 const KEY_TX='aruskas_transactions_v4_st', KEY_SC='aruskas_shortcuts_v3_fixed', KEY_CATMEM='aruskas_catmem_v1', KEY_POCKETMEM='aruskas_pocketmem_v1', KEY_TITLEMEM='aruskas_titlemem_v1', KEY_THEME='aruskas_theme_mode_v1', KEY_CATDEL='aruskas_deleted_categories_v1', KEY_CATREC='aruskas_category_records_v1', KEY_GEMINI_API='aruskas_gemini_api_key', KEY_POCKETS='aruskas_budget_pockets_v1', KEY_POCKET_TRANSFERS='aruskas_budget_transfers_v1', KEY_FREE_BALANCE_ADJUSTMENTS='aruskas_free_balance_adjustments_v1', KEY_SAVINGS='aruskas_savings_goals_v1', KEY_SHARE_WA='aruskas_share_wa_prefs_v1', KEY_ADD_ACTION='aruskas_add_action_v1', KEY_POCKET_ORDER='aruskas_pocket_order_v1', KEY_FREE_CUSTOM_CONFIG='aruskas_free_custom_config_v1', KEY_HOME_TX_LIMIT='aruskas_home_tx_limit_v1', KEY_HOME_DONUT_RANGE='aruskas_home_donut_range_v1';
 const savingsCore=window.AruskasSavings;
 let savingsFilter='active', selectedSavingsGoalId='', editingSavingsGoalId='', editingSavingsGoalReturn='';
@@ -5358,6 +5358,7 @@ function exitReceiptSelectMode(){
 }
 let receiptPhotoUrl=null;
 let receiptPhotoCurrentId=null;
+let receiptPhotoCurrentRecord=null;
 let receiptPhotoPreparedFile=null;
 let receiptFallbackFiles=[];
 function revokeReceiptGalleryUrls(){receiptGalleryUrls.forEach(url=>URL.revokeObjectURL(url));receiptGalleryUrls=[]}
@@ -5370,6 +5371,17 @@ async function renderReceiptGallery(transactions=getTX()){
   catch(error){if(token===receiptGalleryRenderToken)grid.innerHTML='<p class="empty">Foto nota belum bisa dibuka di browser ini.</p>';return}
   if(token!==receiptGalleryRenderToken)return;
   receiptGalleryRecords=records;
+  if(records.some(r=>r&&r.blob&&!/pdf/i.test((r.blob&&r.blob.type)||r.mimeType||'')&&!r.crop&&!r.cropFailed)){
+    (async()=>{
+      let changed=false;
+      for(const rec of records){
+        if(!rec||!rec.blob||/pdf/i.test((rec.blob.type)||rec.mimeType||'')||rec.crop||rec.cropFailed)continue;
+        let built=null; try{built=await buildReceiptCrop(rec,true)}catch(_){}
+        if(built&&built.crop){changed=true}else{try{await window.ReceiptStore.put({...rec,cropFailed:true})}catch(_){}}
+      }
+      if(changed&&token===receiptGalleryRenderToken)renderReceiptGallery();
+    })();
+  }
   const categories=[...new Set(records.flatMap(r=>{
     const linked=transactions.filter(t=>t.receiptId===r.id);
     return linked.length?linked.map(t=>t.category):r.categoryNames||[];
@@ -5392,14 +5404,15 @@ async function renderReceiptGallery(transactions=getTX()){
   if(!records.length){grid.innerHTML='<p class="receipt-gallery-empty">Belum ada foto nota tersimpan. Foto yang dicatat setelah pembaruan ini akan muncul di sini.</p>'}
   else if(!visible.length){grid.innerHTML='<p class="receipt-gallery-empty">Tidak ada nota yang cocok dengan filter ini.</p>'}
   else{grid.innerHTML=visible.map(item=>{
-    const url=URL.createObjectURL(item.blob);receiptGalleryUrls.push(url);
+    const thumbBlob=(item.cropBlob&&!item.cropDisabled)?item.cropBlob:item.blob;
+    const url=URL.createObjectURL(thumbBlob);receiptGalleryUrls.push(url);
     const date=new Date(item.capturedAt).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
     const cats=(item.categoryNames||[]).filter(Boolean).join(', ');
     const meta=date+(cats?' · '+cats:'');
     const chip=item.transactionCount?`<span class="receipt-gallery-chip is-linked">${item.transactionCount} transaksi</span>`:`<span class="receipt-gallery-chip">Tanpa transaksi</span>`;
     const isPdf=item.blob.type==='application/pdf'||item.mimeType==='application/pdf';
     const selected=receiptSelectMode&&receiptSelectSet.has(item.id);
-    return `<article class="receipt-gallery-item${selected?' is-selected':''}"><button type="button" class="receipt-gallery-open" data-receipt-open="${esc(item.id)}">${receiptSelectMode?`<span class="receipt-gallery-check" aria-hidden="true">${selected?'✓':''}</span>`:''}${isPdf?'<span class="receipt-pdf-preview" aria-label="PDF nota">📄 PDF</span>':`<img src="${url}" alt="Foto nota ${esc(item.displayTitle)}">`}<span class="receipt-gallery-item-info"><strong>${esc(item.displayTitle)}</strong><small>${esc(meta)}</small></span>${chip}</button></article>`;
+    return `<article class="receipt-gallery-item${selected?' is-selected':''}"><button type="button" class="receipt-gallery-open" data-receipt-open="${esc(item.id)}">${receiptSelectMode?`<span class="receipt-gallery-check" aria-hidden="true">${selected?'✓':''}</span>`:''}${isPdf?'<span class="receipt-gallery-thumb"><span class="receipt-pdf-preview" aria-label="PDF nota">📄 PDF</span></span>':`<span class="receipt-gallery-thumb"><img src="${url}" alt="Foto nota ${esc(item.displayTitle)}"></span>`}<span class="receipt-gallery-item-info"><strong>${esc(item.displayTitle)}</strong><small>${esc(meta)}</small></span>${chip}</button></article>`;
   }).join('')}
 }
 async function openReceiptPhoto(receiptId){
@@ -5408,10 +5421,14 @@ async function openReceiptPhoto(receiptId){
   if(record.blob.type==='application/pdf'||record.mimeType==='application/pdf'){const pdfUrl=URL.createObjectURL(record.blob);window.open(pdfUrl,'_blank','noopener');setTimeout(()=>URL.revokeObjectURL(pdfUrl),60000);return;}
   if(receiptPhotoUrl)URL.revokeObjectURL(receiptPhotoUrl);
   receiptPhotoCurrentId=receiptId;
+  receiptPhotoCurrentRecord=record;
   receiptPhotoPreparedFile=null;
   $('receiptPhotoDownload').disabled=true;
-  receiptPhotoUrl=URL.createObjectURL(record.blob);
+  const useCrop=!!(record.cropBlob&&!record.cropDisabled);
+  receiptPhotoUrl=URL.createObjectURL(useCrop?record.cropBlob:record.blob);
   $('receiptPhotoFull').src=receiptPhotoUrl;
+  const cropBtn=$('receiptCropToggle');
+  if(cropBtn){ if(record.cropBlob){cropBtn.hidden=false;cropBtn.textContent=record.cropDisabled?'Pakai potongan rapi':'Lihat foto asli';} else {cropBtn.hidden=true;} }
   $('receiptPhotoTitle').textContent=record.title||'Foto Nota';
   $('receiptPhotoDate').textContent=new Date(record.capturedAt).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
   const related=getTX().filter(item=>item.receiptId===receiptId);
@@ -5428,7 +5445,9 @@ function closeReceiptPhoto(){
   if(receiptPhotoUrl)URL.revokeObjectURL(receiptPhotoUrl);
   receiptPhotoUrl=null;
   receiptPhotoCurrentId=null;
+  receiptPhotoCurrentRecord=null;
   receiptPhotoPreparedFile=null;
+  const cropBtnClose=$('receiptCropToggle'); if(cropBtnClose) cropBtnClose.hidden=true;
 }
 function downloadReceiptFile(file){
   const url=URL.createObjectURL(file);
@@ -7010,6 +7029,78 @@ function compressImage(file, maxDimension=800, quality=0.7){
   });
 }
 
+function rcLoadImageEl(blob){return new Promise((resolve,reject)=>{const url=URL.createObjectURL(blob);const img=new Image();img.onload=()=>{resolve(img);setTimeout(()=>URL.revokeObjectURL(url),1500)};img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('img'))};img.src=url})}
+function rcLoadBitmap(blob){if(window.createImageBitmap){return createImageBitmap(blob).catch(()=>rcLoadImageEl(blob))}return rcLoadImageEl(blob)}
+async function detectReceiptCrop(blob){
+  try{
+    const bmp=await rcLoadBitmap(blob);
+    const W=bmp.width||bmp.naturalWidth,H=bmp.height||bmp.naturalHeight;
+    if(!W||!H)return null;
+    const maxDim=260,scale=Math.min(1,maxDim/Math.max(W,H));
+    const w=Math.max(1,Math.round(W*scale)),h=Math.max(1,Math.round(H*scale));
+    const c=document.createElement('canvas');c.width=w;c.height=h;
+    const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(bmp,0,0,w,h);
+    const data=ctx.getImageData(0,0,w,h).data;
+    const lum=new Float32Array(w*h),hist=new Uint32Array(256);
+    for(let i=0,p=0;i<w*h;i++,p+=4){const l=Math.round(0.299*data[p]+0.587*data[p+1]+0.114*data[p+2]);lum[i]=l;hist[l]++}
+    if(bmp.close){try{bmp.close()}catch(_){}}
+    const total=w*h;let sum=0;for(let t=0;t<256;t++)sum+=t*hist[t];
+    let sumB=0,wB=0,maxVar=-1,thr=127;
+    for(let t=0;t<256;t++){wB+=hist[t];if(!wB)continue;const wF=total-wB;if(!wF)break;sumB+=t*hist[t];const mB=sumB/wB,mF=(sum-sumB)/wF;const v=wB*wF*(mB-mF)*(mB-mF);if(v>maxVar){maxVar=v;thr=t}}
+    const hi=Math.max(thr,165);
+    const mask=new Uint8Array(w*h);let bright=0;
+    for(let i=0;i<w*h;i++){if(lum[i]>=hi){mask[i]=1;bright++}}
+    if(bright<w*h*0.08||bright>w*h*0.985)return null;
+    const seen=new Uint8Array(w*h),stack=new Int32Array(w*h);let best=null;
+    for(let i=0;i<w*h;i++){
+      if(!mask[i]||seen[i])continue;
+      let sp=0;stack[sp++]=i;seen[i]=1;
+      let minX=w,maxX=0,minY=h,maxY=0,area=0;
+      while(sp){
+        const q=stack[--sp],y=(q/w)|0,x=q-y*w;area++;
+        if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y;
+        if(x>0&&mask[q-1]&&!seen[q-1]){seen[q-1]=1;stack[sp++]=q-1}
+        if(x<w-1&&mask[q+1]&&!seen[q+1]){seen[q+1]=1;stack[sp++]=q+1}
+        if(y>0&&mask[q-w]&&!seen[q-w]){seen[q-w]=1;stack[sp++]=q-w}
+        if(y<h-1&&mask[q+w]&&!seen[q+w]){seen[q+w]=1;stack[sp++]=q+w}
+      }
+      if(!best||area>best.area)best={area,minX,maxX,minY,maxY};
+    }
+    if(!best)return null;
+    const bw=best.maxX-best.minX+1,bh=best.maxY-best.minY+1;
+    const boxFrac=(bw*bh)/total,aspect=bh/bw;
+    if(boxFrac<0.12||boxFrac>0.93)return null;
+    if(aspect<1.05||aspect>4.5)return null;
+    const cx=(best.minX+best.maxX)/(2*w),cy=(best.minY+best.maxY)/(2*h);
+    if(Math.abs(cx-0.5)>0.30||Math.abs(cy-0.5)>0.32)return null;
+    const m=0.02;
+    const x=Math.max(0,best.minX/w-m),y=Math.max(0,best.minY/h-m);
+    const x2=Math.min(1,(best.maxX+1)/w+m),y2=Math.min(1,(best.maxY+1)/h+m);
+    return {x:+x.toFixed(4),y:+y.toFixed(4),w:+(x2-x).toFixed(4),h:+(y2-y).toFixed(4)};
+  }catch(_){return null}
+}
+async function buildReceiptCrop(record,persist){
+  try{
+    const mime=(record.blob&&record.blob.type)||record.mimeType||'';
+    if(!record.blob||/pdf/i.test(mime))return null;
+    const crop=await detectReceiptCrop(record.blob);
+    if(!crop)return null;
+    const bmp=await rcLoadBitmap(record.blob);
+    const W=bmp.width||bmp.naturalWidth,H=bmp.height||bmp.naturalHeight;
+    const sx=Math.round(crop.x*W),sy=Math.round(crop.y*H),sw=Math.max(1,Math.round(crop.w*W)),sh=Math.max(1,Math.round(crop.h*H));
+    const outMax=720,sc=Math.min(1,outMax/Math.max(sw,sh));
+    const cw=Math.max(1,Math.round(sw*sc)),ch=Math.max(1,Math.round(sh*sc));
+    const c=document.createElement('canvas');c.width=cw;c.height=ch;
+    c.getContext('2d').drawImage(bmp,sx,sy,sw,sh,0,0,cw,ch);
+    if(bmp.close){try{bmp.close()}catch(_){}}
+    const cropBlob=await new Promise(res=>c.toBlob(res,'image/jpeg',0.82));
+    if(!cropBlob)return null;
+    const updated={...record,crop,cropBlob,cropMime:'image/jpeg'};
+    delete updated.cropFailed;
+    if(persist){try{await window.ReceiptStore.put(updated)}catch(_){return null}}
+    return updated;
+  }catch(_){return null}
+}
 async function prepareReceiptBlob(file){
   if(file.type==='application/pdf')return file;
   const base64=await compressImage(file,1600,0.82);
@@ -7024,6 +7115,7 @@ async function persistScannedReceipt({file,items,merchant}){
   const receiptId=id();
   const blob=await prepareReceiptBlob(file);
   const record={id:receiptId,blob,capturedAt:validItems[0].createdAt||new Date().toISOString(),title:merchant||validItems[0].title||'Nota',fileName:file.name||'',mimeType:blob.type||file.type||'image/jpeg',source:'personal',categoryNames:[...new Set(validItems.map(item=>item.category).filter(Boolean))],transactionIds:validItems.map(item=>item.id)};
+  try{ if(!/pdf/i.test(blob.type||'')){ const built=await buildReceiptCrop(record,false); if(built&&built.cropBlob){ record.crop=built.crop; record.cropBlob=built.cropBlob; record.cropMime=built.cropMime; } } }catch(_){}
   await window.ReceiptStore.put(record);
   window.AccountSync?.uploadReceipt?.(record);
   const linked=validItems.map(item=>({...item,receiptId}));
@@ -10039,7 +10131,8 @@ $('receiptGalleryCategory')?.addEventListener('change',()=>renderReceiptGallery(
 $('receiptGallerySearch')?.addEventListener('input',()=>renderReceiptGallery());
 $('receiptGalleryFrom')?.addEventListener('change',()=>{receiptGalleryDatesCustomized=true;renderReceiptGallery()});
 $('receiptGalleryTo')?.addEventListener('change',()=>{receiptGalleryDatesCustomized=true;renderReceiptGallery()});
-$('receiptPhotoClose')?.addEventListener('click',closeReceiptPhoto);
+$('receiptPhotoClose')?.addEventListener('click',closeReceiptPhoto);$('receiptCropToggle')?.addEventListener('click',async()=>{const rec=receiptPhotoCurrentRecord;if(!rec||!rec.cropBlob)return;const updated={...rec,cropDisabled:!rec.cropDisabled};try{await window.ReceiptStore.put(updated)}catch(_){}receiptPhotoCurrentRecord=updated;if(receiptPhotoUrl)URL.revokeObjectURL(receiptPhotoUrl);receiptPhotoUrl=URL.createObjectURL(updated.cropDisabled?updated.blob:updated.cropBlob);$('receiptPhotoFull').src=receiptPhotoUrl;$('receiptCropToggle').textContent=updated.cropDisabled?'Pakai potongan rapi':'Lihat foto asli';renderReceiptGallery();});
+
 $('receiptPhotoDownload')?.addEventListener('click',()=>{if(receiptPhotoPreparedFile)downloadReceiptFile(receiptPhotoPreparedFile)});
 $('receiptShareFallbackClose')?.addEventListener('click',()=>{closeModalLayer('receiptShareFallbackModal');receiptFallbackFiles=[]});
 $('receiptShareFallbackWhatsApp')?.addEventListener('click',()=>{const text=$('receiptShareFallbackText').value;if(text)window.open('https://api.whatsapp.com/send?text='+encodeURIComponent(text),'_blank')});

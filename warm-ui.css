@@ -1989,3 +1989,10 @@ body.app-locked { overflow: hidden; }
 .receipt-gallery-chip.is-linked { background: rgba(31,138,91,.12); color: var(--green2); }
 .receipt-gallery-card .receipt-gallery-help { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 11.5px; }
 @media (min-width: 700px) { #receiptGalleryResults { column-gap: 16px; } }
+
+/* v10.51: bingkai thumbnail foto nota + hasil potong otomatis */
+#receiptGalleryResults .receipt-gallery-thumb { flex: none; width: 62px; height: 82px; border-radius: 13px; background: var(--surface2); border: 1px solid var(--line); box-shadow: 0 2px 6px rgba(70,45,30,.10); padding: 3px; display: flex; align-items: center; justify-content: center; overflow: hidden; box-sizing: border-box; }
+#receiptGalleryResults .receipt-gallery-thumb img { width: 100%; height: 100%; border-radius: 9px; object-fit: contain; background: var(--surface2); display: block; }
+#receiptGalleryResults .receipt-gallery-thumb .receipt-pdf-preview { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; border-radius: 9px; }
+#receiptGalleryResults .receipt-gallery-open { gap: 12px; align-items: center; }
+#receiptCropToggle[hidden] { display: none !important; }
