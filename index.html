@@ -1028,6 +1028,19 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
             <button class="ghost" type="button" data-action="manage-recurring" style="min-height:40px;font-size:11.5px;font-weight:750">Tagihan Rutin</button>
           </div>
         </section>
+        <!-- Impor Mutasi Rekening -->
+        <section class="card settings-card">
+          <div class="settings-card-head">
+            <span class="settings-card-icon" style="background:#eef5ff;color:#2d74da">📥</span>
+            <div style="flex:1;min-width:0">
+              <strong style="font-size:14px;color:var(--ink);display:block">Impor Mutasi Rekening</strong>
+              <small class="muted" style="font-size:11.5px">Dari file CSV/TXT/PDF mutasi bank atau e-wallet, bisa diedit sebelum disimpan</small>
+            </div>
+          </div>
+          <div style="margin-top:10px">
+            <button class="ghost" type="button" data-action="open-import-mutasi" style="width:100%;min-height:40px;font-size:12px;font-weight:750">📥 Impor Mutasi Rekening</button>
+          </div>
+        </section>
         <!-- Kas Bersama Keluarga -->
         <section class="card settings-card">
           <div class="settings-card-head">
@@ -1947,10 +1960,42 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
     </div>
     <div style="margin-top:12px;display:grid;gap:10px">
       <textarea id="pasteMutasiInput" rows="3" placeholder="Contoh: Pembayaran QRIS Rp 45.000 di Kopi Kenangan via BCA berhasil"></textarea>
+      <button class="text-btn" type="button" data-action="open-import-mutasi" style="justify-self:start;font-size:12px;font-weight:800;color:var(--green);min-height:32px">Punya file mutasi bank? Impor mutasi rekening ›</button>
       <div id="pasteMutasiPreview" class="pratinjau" style="display:none"></div>
       <div class="dialog-actions">
         <button class="ghost" type="button" data-action="close-paste-mutasi">Batal</button>
         <button class="primary" type="button" id="pasteMutasiSaveBtn">Catat Sekarang</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="importMutasiModal" aria-hidden="true">
+  <div class="sheet sweep-sheet" role="dialog" aria-modal="true" aria-labelledby="importMutasiTitle" style="max-width:460px">
+    <div class="row">
+      <div>
+        <h3 id="importMutasiTitle" style="margin:0">Impor Mutasi Rekening</h3>
+        <p class="muted" style="margin:3px 0 0;font-size:12px">Unggah file mutasi bank/e-wallet (CSV, TXT, PDF) atau tempel teksnya. Semua baris bisa diedit sebelum disimpan.</p>
+      </div>
+      <button class="icon-btn" data-action="close-import-mutasi" type="button" aria-label="Tutup">×</button>
+    </div>
+    <div style="margin-top:12px;display:grid;gap:10px">
+      <label style="display:grid;gap:4px;font-size:12px;font-weight:750">File mutasi (CSV / TXT / PDF)
+        <input id="importMutasiFile" type="file" accept=".csv,.txt,.tsv,.pdf,text/csv,text/plain,application/pdf" style="font-size:12px">
+      </label>
+      <label style="display:grid;gap:4px;font-size:12px;font-weight:750">Atau tempel teks mutasi
+        <textarea id="importMutasiText" rows="3" placeholder="Salin baris mutasi dari m-banking / e-statement lalu tempel di sini"></textarea>
+      </label>
+      <button class="primary" id="importMutasiParseBtn" type="button" style="width:100%;min-height:42px">Baca Mutasi</button>
+      <div id="importMutasiStatus" class="pratinjau" style="display:none"></div>
+      <div id="importMutasiPreview" style="display:none">
+        <div id="importMutasiSummary" style="font-size:12px;font-weight:800;color:var(--muted);margin-bottom:6px"></div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
+          <button class="text-btn" id="importMutasiSelectAll" type="button" style="font-size:12px;font-weight:800;color:var(--green);min-height:32px">Pilih semua</button>
+          <button class="text-btn" id="importMutasiSelectNone" type="button" style="font-size:12px;font-weight:800;color:var(--green);min-height:32px">Kosongkan pilihan</button>
+        </div>
+        <div id="importMutasiRows" style="display:grid;gap:8px;max-height:44vh;overflow:auto;padding-right:2px"></div>
+        <button class="primary" id="importMutasiSaveBtn" type="button" style="width:100%;margin-top:10px;min-height:44px">Simpan</button>
       </div>
     </div>
   </div>
@@ -1981,6 +2026,7 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
 <script src="./receipt-gallery.js?v=20261021.5"></script>
 <script src="./receipt-backup.js?v=20261021.1"></script>
 <script src="./receipt-analysis.js?v=20261212.1"></script>
+<script src="./mutation-import.js?v=1"></script>
 <script src="./shortcut-date.js?v=20261212.2"></script>
 <script src="./account-client.js?v=20261213.1"></script>
 <script>
@@ -2009,7 +2055,7 @@ document.addEventListener('focusout',e=>{
     },100);
   }
 });
-const APP_VERSION='10.35', APP_RELEASE_NOTE='Penyedia pembacaan otomatis pindah ke glm-5.3-flash (Sumopod); uji beban token di Pengaturan kini memakai 512 token agar tidak terpotong.';
+const APP_VERSION='10.36', APP_RELEASE_NOTE='Impor Mutasi Rekening: unggah CSV/TXT/PDF mutasi bank atau e-wallet, edit baris, lalu simpan.';
 const KEY_TX='aruskas_transactions_v4_st', KEY_SC='aruskas_shortcuts_v3_fixed', KEY_CATMEM='aruskas_catmem_v1', KEY_POCKETMEM='aruskas_pocketmem_v1', KEY_TITLEMEM='aruskas_titlemem_v1', KEY_THEME='aruskas_theme_mode_v1', KEY_CATDEL='aruskas_deleted_categories_v1', KEY_CATREC='aruskas_category_records_v1', KEY_GEMINI_API='aruskas_gemini_api_key', KEY_POCKETS='aruskas_budget_pockets_v1', KEY_POCKET_TRANSFERS='aruskas_budget_transfers_v1', KEY_FREE_BALANCE_ADJUSTMENTS='aruskas_free_balance_adjustments_v1', KEY_SAVINGS='aruskas_savings_goals_v1', KEY_SHARE_WA='aruskas_share_wa_prefs_v1', KEY_ADD_ACTION='aruskas_add_action_v1', KEY_POCKET_ORDER='aruskas_pocket_order_v1', KEY_FREE_CUSTOM_CONFIG='aruskas_free_custom_config_v1', KEY_HOME_TX_LIMIT='aruskas_home_tx_limit_v1', KEY_HOME_DONUT_RANGE='aruskas_home_donut_range_v1';
 const savingsCore=window.AruskasSavings;
 let savingsFilter='active', selectedSavingsGoalId='', editingSavingsGoalId='', editingSavingsGoalReturn='';
@@ -8689,6 +8735,177 @@ $('scanDraftList')?.addEventListener('input', e=>{
 });
 $('importCsvFileInput')?.addEventListener('change', e=>{if(e.target.files&&e.target.files[0]){importCsvData(e.target.files[0]);e.target.value='';}});
 $('importJsonFileInput')?.addEventListener('change', e=>{if(e.target.files&&e.target.files[0]){importData(e.target.files[0]);e.target.value='';}});
+
+/* ---------- Impor Mutasi Rekening (CSV/TXT/PDF) ---------- */
+let importMutasiRows=[], importMutasiSeq=0, importMutasiBusy=false, importMutasiReq=0;
+function importFieldStyle(){return 'width:100%;min-width:0;font-size:12.5px;padding:8px 10px;border-radius:10px;box-sizing:border-box';}
+function importSetStatus(html,tone){const box=$('importMutasiStatus');if(!box)return;if(!html){box.style.display='none';box.innerHTML='';return}box.className='pratinjau'+(tone?' '+tone:'');box.innerHTML=html;box.style.display='block';}
+function resetImportMutasiModal(){importMutasiReq++;importMutasiRows=[];importMutasiSeq=0;const f=$('importMutasiFile');if(f)f.value='';const t=$('importMutasiText');if(t)t.value='';const rows=$('importMutasiRows');if(rows)rows.innerHTML='';const prev=$('importMutasiPreview');if(prev)prev.style.display='none';const sum=$('importMutasiSummary');if(sum)sum.innerHTML='';importSetStatus('','');}
+function openImportMutasiModal(){const paste=$('pasteMutasiModal');if(paste&&paste.classList.contains('active'))closeModalLayer('pasteMutasiModal');resetImportMutasiModal();openModalLayer('importMutasiModal');}
+function importPocketOptionsHtml(selected){
+  const pockets=getPockets().filter(p=>isPocketActive(p)||p.id===selected);
+  let html='<option value=""'+(!selected||selected==='auto'?' selected':'')+'>Otomatis</option>';
+  html+='<option value="bebas"'+(selected==='bebas'?' selected':'')+'>Bebas</option>';
+  pockets.forEach(p=>{if(p.id==='bebas')return;html+=`<option value="${esc(p.id)}"${selected===p.id?' selected':''}>${esc(p.icon||'📦')} ${esc(p.name||'Pos Anggaran')}</option>`;});
+  return html;
+}
+function importRowHtml(row){
+  const fs=importFieldStyle();
+  return `<div class="import-row" data-import-key="${esc(row.key)}" style="border:1px solid var(--line);border-radius:14px;padding:8px;display:grid;gap:6px;background:var(--surface2);${row.include?'':'opacity:.55'}">`
+    +`<div style="display:flex;align-items:center;gap:6px"><input class="import-include" type="checkbox"${row.include?' checked':''} aria-label="Sertakan baris" style="width:18px;height:18px;margin:0;flex:0 0 auto">`
+    +`<input class="import-title" placeholder="Keterangan" value="${esc(row.title||'')}" autocomplete="off" style="${fs};flex:1">`
+    +`<button class="icon-btn import-del" type="button" data-import-del="${esc(row.key)}" aria-label="Hapus baris">×</button></div>`
+    +`<div style="display:grid;grid-template-columns:1fr 1.05fr;gap:6px"><input class="import-amount thousands-input" inputmode="numeric" placeholder="Nominal" value="${row.amount?formatThousands(row.amount):''}" autocomplete="off" style="${fs}"><input class="import-date" type="date" value="${esc(row.date||'')}" aria-label="Tanggal baris" style="${fs}"></div>`
+    +`<div style="display:grid;grid-template-columns:88px 1fr 1fr;gap:6px"><select class="import-type" aria-label="Jenis baris" style="${fs};padding:8px 4px"><option value="expense"${row.type!=='income'?' selected':''}>Keluar</option><option value="income"${row.type==='income'?' selected':''}>Masuk</option></select><select class="import-category" aria-label="Kategori baris" style="${fs};padding:8px 4px">${scanCatOptionsHtml(row.category||'')}</select><select class="import-pocket" aria-label="Pos baris" style="${fs};padding:8px 4px">${importPocketOptionsHtml(row.pocketId||'')}</select></div>`
+    +(row.duplicate?`<div style="font-size:10.5px;font-weight:800;color:var(--muted)">⚠️ Mirip transaksi yang sudah ada — tidak dicentang otomatis</div>`:'')
+    +`</div>`;
+}
+function refreshImportMutasiSummary(){
+  const sum=$('importMutasiSummary'), saveBtn=$('importMutasiSaveBtn'); if(!sum)return;
+  const chosen=importMutasiRows.filter(r=>r.include);
+  const total=chosen.reduce((s,r)=>s+(Number(r.amount)||0),0);
+  sum.textContent=importMutasiRows.length+' baris · '+chosen.length+' dipilih · total '+money(total)+' · semua kolom bisa diubah';
+  if(saveBtn){saveBtn.textContent='Simpan '+chosen.length+' transaksi';saveBtn.disabled=!chosen.length;}
+}
+function renderImportMutasiRows(){
+  const rows=$('importMutasiRows'); if(!rows)return;
+  rows.innerHTML=importMutasiRows.map(importRowHtml).join('');
+  refreshImportMutasiSummary();
+}
+function buildImportMutasiRows(parsed){
+  const existingCounts={};
+  getTX().forEach(t=>{
+    if(!t||t.type==='transfer')return;
+    const key=dateInput(new Date(t.createdAt))+'|'+Math.round(Number(t.amount)||0)+'|'+(t.type||'expense');
+    existingCounts[key]=(existingCounts[key]||0)+1;
+  });
+  const batchSeen={};
+  importMutasiSeq=0;
+  const cats=getCatList();
+  return (parsed.rows||[]).map(r=>{
+    const type=r.type==='income'?'income':'expense';
+    const keyType=r.date+'|'+Math.round(Number(r.amount)||0)+'|'+type;
+    batchSeen[keyType]=(batchSeen[keyType]||0)+1;
+    const duplicate=batchSeen[keyType]<=(existingCounts[keyType]||0);
+    let category='';
+    try{category=smartInferCat(r.title,type,cats,[])}catch(_){}
+    category=activeCategory(category||(type==='income'?'Pemasukan':'Lainnya'),type);
+    let pocketId='bebas';
+    if(type!=='income'){
+      try{pocketId=defaultTransactionPocket({type,category,title:r.title,source:'personal'})||'bebas'}catch(_){pocketId='bebas'}
+    }
+    return {key:'imp'+(++importMutasiSeq),include:!duplicate,title:r.title,amount:Number(r.amount)||0,date:r.date,type,category,pocketId,duplicate};
+  });
+}
+function parseImportMutasiText(text){
+  const raw=String(text||'').replace(/^\uFEFF/,'').trim();
+  if(!raw){importSetStatus('Pilih file atau tempel teks mutasi dulu.','bad');return;}
+  const api=window.MutationImport;
+  if(!api){importSetStatus('❌ Parser mutasi belum termuat. Muat ulang aplikasi lalu coba lagi.','bad');return;}
+  let parsed;
+  try{parsed=api.parse(raw,{now:new Date()});}
+  catch(err){console.error('[ArusKas] Impor mutasi:',err);importSetStatus('❌ Gagal membaca mutasi: '+esc(String(err&&err.message||err)),'bad');return;}
+  const prev=$('importMutasiPreview');
+  if(!parsed||!parsed.rows||!parsed.rows.length){
+    importMutasiRows=[]; if(prev)prev.style.display='none';
+    const skip=parsed&&parsed.skipped&&parsed.skipped.length?' ('+parsed.skipped.length+' baris dilewati)':'';
+    importSetStatus('❌ Tidak ada baris transaksi yang dikenali'+skip+'. Pastikan ada tanggal, keterangan, dan nominal.','bad');
+    return;
+  }
+  importMutasiRows=buildImportMutasiRows(parsed);
+  renderImportMutasiRows();
+  if(prev)prev.style.display='block';
+  const skipped=parsed.skipped&&parsed.skipped.length;
+  const mode=parsed.meta&&parsed.meta.mode==='delimited'?'tabel':'teks mutasi';
+  importSetStatus('✅ '+parsed.rows.length+' baris terbaca dari '+mode+(skipped?' · '+parsed.skipped.length+' baris dilewati':'')+'. Periksa, lalu tekan Simpan.','');
+}
+async function handleImportMutasiFile(file){
+  if(!file)return;
+  const req=++importMutasiReq;
+  const name=String(file.name||'').toLowerCase();
+  importSetStatus('Membaca '+esc(file.name||'file')+'…','');
+  try{
+    let text='';
+    if(name.endsWith('.pdf')||file.type==='application/pdf'){
+      const pdfApi=window.ReceiptPdfText;
+      if(!pdfApi||!pdfApi.extractText)throw new Error('Pembaca PDF belum siap.');
+      const doc=await pdfApi.extractText(await file.arrayBuffer());
+      text=(doc&&typeof doc.text==='string'&&doc.text)||(doc&&Array.isArray(doc.lines)?doc.lines.map(l=>typeof l==='string'?l:(l&&l.text)||'').join('\n'):'');
+      if(!text.trim())throw new Error('Teks PDF kosong. Kalau PDF hasil scan/foto, ekspor CSV atau tempel teks mutasinya.');
+    }else{
+      text=await file.text();
+    }
+    if(req!==importMutasiReq)return;
+    parseImportMutasiText(text);
+  }catch(err){
+    if(req!==importMutasiReq)return;
+    console.error('[ArusKas] Impor mutasi file:',err);
+    importSetStatus('❌ '+esc(String(err&&err.message||err)),'bad');
+  }
+}
+function saveImportMutasiRows(){
+  if(importMutasiBusy)return;
+  const list=$('importMutasiRows'); if(!list)return;
+  const nodes=[...list.querySelectorAll('.import-row')];
+  const rows=[]; let bad='';
+  for(const node of nodes){
+    const include=!!(node.querySelector('.import-include')||{}).checked;
+    if(!include)continue;
+    const amount=Number(String((node.querySelector('.import-amount')||{}).value||'').replace(/\D/g,''))||0;
+    if(!(amount>0)){bad='Ada baris terpilih yang nominalnya kosong atau nol.';break;}
+    const date=String((node.querySelector('.import-date')||{}).value||'');
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){bad='Ada baris terpilih yang tanggalnya belum diisi.';break;}
+    const title=(String((node.querySelector('.import-title')||{}).value||'').trim()||'Transaksi bank').slice(0,100);
+    const type=(node.querySelector('.import-type')||{}).value==='income'?'income':'expense';
+    let category=String((node.querySelector('.import-category')||{}).value||'').trim()||(type==='income'?'Pemasukan':'Lainnya');
+    category=activeCategory(category,type);
+    const pocketRaw=String((node.querySelector('.import-pocket')||{}).value||'');
+    const pocketId=type==='income'?'bebas':(pocketRaw==='bebas'?'bebas':(pocketRaw||defaultTransactionPocket({type,category,title,source:'personal'})));
+    const parts=date.split('-').map(Number);
+    rows.push(tx({title,amount,type,category,icon:icon(category,type),note:'Impor mutasi',source:'personal',pocketId,rawInput:'impor: '+title,createdAt:new Date(parts[0],parts[1]-1,parts[2],12,0,0,0).toISOString()}));
+  }
+  if(bad){importSetStatus('❌ '+bad,'bad');return;}
+  if(!rows.length){importSetStatus('Belum ada baris yang dipilih untuk disimpan.','bad');return;}
+  importMutasiBusy=true;
+  try{
+    const arr=[...getTX()];
+    rows.forEach(item=>arr.unshift(item));
+    if(saveTX(arr)===false){importSetStatus('❌ Transaksi belum tersimpan. Periksa ruang penyimpanan perangkat, lalu coba lagi.','bad');return;}
+    rows.forEach(item=>{try{learnCategory(item.rawInput||item.title,item.category);learnTitle(item.rawInput||item.title,item.title)}catch(_){}});
+    importMutasiRows=[];
+    const prev=$('importMutasiPreview'); if(prev)prev.style.display='none';
+    closeModalLayer('importMutasiModal');
+    render();
+    toast('✅ '+rows.length+' transaksi diimpor');
+  } finally { importMutasiBusy=false; }
+}
+$('importMutasiParseBtn')?.addEventListener('click',()=>{parseImportMutasiText(($('importMutasiText')||{}).value||'');});
+$('importMutasiFile')?.addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)handleImportMutasiFile(f);});
+$('importMutasiSaveBtn')?.addEventListener('click',saveImportMutasiRows);
+$('importMutasiSelectAll')?.addEventListener('click',()=>{if(!importMutasiRows.length)return;importMutasiRows.forEach(r=>r.include=true);renderImportMutasiRows();});
+$('importMutasiSelectNone')?.addEventListener('click',()=>{if(!importMutasiRows.length)return;importMutasiRows.forEach(r=>r.include=false);renderImportMutasiRows();});
+$('importMutasiRows')?.addEventListener('click',e=>{
+  const del=e.target.closest('[data-import-del]'); if(!del)return;
+  const key=del.getAttribute('data-import-del');
+  importMutasiRows=importMutasiRows.filter(r=>r.key!==key);
+  renderImportMutasiRows();
+});
+$('importMutasiRows')?.addEventListener('input',e=>{
+  const rowEl=e.target.closest('.import-row'); if(!rowEl)return;
+  const row=importMutasiRows.find(r=>r.key===rowEl.getAttribute('data-import-key')); if(!row)return;
+  if(e.target.classList.contains('import-title'))row.title=e.target.value;
+  else if(e.target.classList.contains('import-amount'))row.amount=Number(String(e.target.value).replace(/\D/g,''))||0;
+  else if(e.target.classList.contains('import-date'))row.date=e.target.value;
+  refreshImportMutasiSummary();
+});
+$('importMutasiRows')?.addEventListener('change',e=>{
+  const rowEl=e.target.closest('.import-row'); if(!rowEl)return;
+  const row=importMutasiRows.find(r=>r.key===rowEl.getAttribute('data-import-key')); if(!row)return;
+  if(e.target.classList.contains('import-include')){row.include=!!e.target.checked;rowEl.style.opacity=row.include?'1':'0.55';refreshImportMutasiSummary();}
+  else if(e.target.classList.contains('import-type')){row.type=e.target.value==='income'?'income':'expense';}
+  else if(e.target.classList.contains('import-category')){row.category=e.target.value;}
+  else if(e.target.classList.contains('import-pocket')){row.pocketId=e.target.value;}
+});
 $('geminiApiKeyInput')?.addEventListener('input', e=>setGeminiApiKey(e.target.value));
 $('geminiApiKeyInput')?.addEventListener('change', e=>setGeminiApiKey(e.target.value));
 function checkUpdateNotice(){
@@ -10074,6 +10291,8 @@ document.addEventListener('click',e=>{
   if(act==='delete-recurring-bill'){if(window.AruskasID){const next=window.AruskasID.getRecurringBills().filter(b=>b.id!==btn.dataset.billId);window.AruskasID.saveRecurringBills(next);renderRecurringModal();render();toast('Tagihan rutin dihapus.');}return}
   if(act==='open-paste-mutasi'){openPasteMutasiModal();return}
   if(act==='close-paste-mutasi'){closeModalLayer('pasteMutasiModal');return}
+  if(act==='open-import-mutasi'){openImportMutasiModal();return}
+  if(act==='close-import-mutasi'){closeModalLayer('importMutasiModal');return}
   if(act==='open-family-modal'){openFamilyModal();return}
   if(act==='close-family-modal'){closeModalLayer('familyModal');return}
   if(act==='use-quick-template'){const cmd=btn.dataset.cmd||'';if(btn.dataset.instant==='1'){addFrom('quickInput',cmd);}else{const qi=$('quickInput');if(qi){qi.value=cmd;qi.focus();pratinjau('quickInput','quickPreview');}}return}
