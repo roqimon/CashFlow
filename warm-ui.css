@@ -1955,3 +1955,21 @@ body.app-locked { overflow: hidden; }
 .backup-reminder-close { flex: 0 0 44px; width: 44px; height: 44px; margin: -10px -10px -10px 0; border: 0; background: transparent; color: var(--muted); font-size: 20px; line-height: 1; border-radius: 50%; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; touch-action: manipulation; }
 .backup-reminder-btn { width: 100%; min-height: 44px; border-radius: 999px; font-size: 13px; }
 .report-pdf-btn { width: 100%; min-height: 44px; border-radius: 999px; margin-top: 12px; font-size: 12.5px; }
+
+/* v10.49: rapikan halaman Laporan */
+.report-eyebrow { font-size: 11.5px !important; }
+.report-actions { display: flex; gap: 8px; margin: 0 0 12px; align-items: center; }
+.report-action-btn { flex: 1; min-height: 48px !important; height: 48px !important; padding: 0 12px !important; border-radius: 999px; font-size: 12.5px !important; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.report-action-btn svg { width: 18px; height: 18px; }
+.page[data-page="report"] #reportActions #shareWaBtn { max-width: none !important; background: var(--card-glass) !important; color: var(--ink) !important; box-shadow: none !important; border: 1px solid var(--line) !important; width: auto !important; flex: 1; min-height: 48px !important; height: 48px !important; padding: 0 12px !important; margin: 0 !important; font-size: 12.5px !important; border-radius: 999px !important; gap: 6px !important; display: inline-flex !important; align-items: center; justify-content: center; }
+.page[data-page="report"] #reportActions #shareWaBtn svg { width: 18px !important; height: 18px !important; color: #25D366; flex-shrink: 0; }
+.report-budget-card.is-empty .report-budget-top .text-btn { display: none; }
+.report-budget-empty { display: flex; flex-direction: column; gap: 10px; }
+.report-budget-empty[hidden] { display: none !important; }
+.report-budget-empty p { margin: 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.report-budget-empty button { width: 100%; min-height: 44px; border-radius: 999px; font-size: 12.5px; }
+.receipt-gallery-card.is-empty .receipt-gallery-filter-details { display: none !important; }
+.receipt-gallery-card.is-empty .receipt-gallery-head p { display: none; }
+.page[data-page="report"] .period-control { gap: 4px !important; max-width: 100%; grid-template-columns: 44px minmax(0, 1fr) 44px !important; }
+.page[data-page="report"] .period-main { min-width: 0; }
+.page[data-page="report"] .period-main .select-shell { min-width: 0 !important; width: 100% !important; }
