@@ -821,7 +821,7 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
       color: var(--green, #1f8a5b);
     }
   </style>
-  <link rel="stylesheet" href="./warm-ui.css?v=20261207.8" />
+  <link rel="stylesheet" href="./warm-ui.css?v=20261218.1" />
 </head>
 <body>
 <div class="shell">
@@ -986,307 +986,141 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
         </section>
       </section>
       <section class="page" data-page="report"><section class="card report-period-card clean-period-card"><div class="seg period-tabs" id="periodSeg"><button data-period="daily" type="button">Hari</button><button data-period="weekly" type="button">Minggu</button><button class="active" data-period="monthly" type="button">Bulan</button><button data-period="yearly" type="button">Tahun</button><button data-period="range" type="button">Rentang</button></div><div id="periodControl" class="period-control"><button class="period-step" data-period-step="-1" type="button" aria-label="Periode sebelumnya">‹</button><div class="period-main"><select id="periodSelect"></select><div id="rangeBox" class="range-box" style="display:none"><input type="hidden" id="rangeStart"><input type="hidden" id="rangeEnd"><button class="report-range-trigger" id="reportCalendarToggle" type="button" aria-expanded="false" aria-controls="reportCalendarPanel"><span class="report-range-icon" aria-hidden="true">▦</span><span class="report-range-copy"><strong id="reportRangeSelectedLabel">Pilih rentang tanggal</strong><small id="reportRangeHint">Ketuk untuk mengatur laporan</small></span><span class="report-range-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></span></button><div class="report-range-calendar" id="reportCalendarPanel" hidden><div class="report-calendar-shortcuts"><button type="button" data-report-calendar-shortcut="7d">7 hari</button><button type="button" data-report-calendar-shortcut="30d">30 hari</button><button type="button" data-report-calendar-shortcut="this-month">Bulan ini</button></div><div class="report-calendar-heading"><button type="button" data-report-calendar-nav="-1" aria-label="Bulan sebelumnya">‹</button><strong id="reportCalendarMonthLabel"></strong><button type="button" data-report-calendar-nav="1" aria-label="Bulan berikutnya">›</button></div><div class="savings-calendar-weekdays" aria-hidden="true"><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span></div><div class="savings-calendar-grid" id="reportCalendarGrid" role="grid" aria-label="Pilih rentang tanggal laporan"></div><div class="report-calendar-footer"><span id="reportCalendarSelectionHint">Pilih tanggal awal</span><button type="button" data-report-calendar-shortcut="this-month">Bulan ini</button></div></div></div></div><button class="period-step" data-period-step="1" type="button" aria-label="Periode berikutnya">›</button></div><div class="grid3 report-summary"><article class="mini-box"><span>Pemasukan</span><strong id="reportIncome">Rp 0</strong></article><article class="mini-box"><span>Pengeluaran</span><strong id="reportExpense">Rp 0</strong></article><article class="mini-box"><span>Saldo</span><strong id="reportNet">Rp 0</strong></article></div></section><section class="card report-chart-card clean-report-card"><div class="report-header-row"><div><h3 style="margin:0">Laporan Arus Kas</h3><p class="muted" id="reportLabel" style="margin:2px 0 0;font-size:12px">Hari ini</p></div><div class="seg report-type-seg" id="reportTypeSeg"><button class="active" data-rtype="expense" type="button">Pengeluaran</button><button data-rtype="income" type="button">Pemasukan</button></div></div><div class="chart-stage" id="chartStage"></div><p class="muted chart-hint" style="font-size:11.5px">Sentuh bagian donat atau rincian kategori untuk melihat transaksi.</p><button id="shareWaBtn" class="primary" type="button" style="width:100%;margin-top:10px;min-height:46px;display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#25D366,#128C7E);font-size:13.5px;font-weight:800;border:0;border-radius:999px;box-shadow:0 8px 20px rgba(37,211,102,.28)"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" style="display:inline-block;vertical-align:middle;flex-shrink:0"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2zm0 18.15c-1.52 0-3-.41-4.3-1.18l-.31-.18-3.19.84.85-3.11-.2-.32a8.163 8.163 0 0 1-1.25-4.29c0-4.52 3.68-8.2 8.2-8.2 2.19 0 4.25.85 5.8 2.4 1.55 1.55 2.4 3.61 2.4 5.8 0 4.52-3.68 8.24-8.2 8.24zm4.49-6.16c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43s-.56-1.34-.76-1.84c-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.44.06-.66.31-.23.25-.88.86-.88 2.1 0 1.24.9 2.45 1.03 2.61.12.17 1.77 2.7 4.28 3.79.6.26 1.07.41 1.43.53.6.19 1.15.16 1.58.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.28z"/></svg><span>Kirim Laporan Keluarga via WhatsApp</span></button></section><div class="section-head"><div><h3>Rincian Kategori</h3><p>Berdasarkan periode aktif</p></div></div><section class="breakdown" id="breakdown"></section></section>
-      <section class="page" data-page="settings" data-legacy-page="shortcut">
-        <!-- 0. Akun & Sinkronisasi Cloud -->
-        <section class="card settings-card" style="margin-top:0">
-          <div class="settings-card-head">
-            <span class="settings-card-icon" style="background:#eaf4ed;color:var(--green)">☁️</span>
-            <div style="flex:1;min-width:0">
-              <strong style="font-size:14px;color:var(--ink);display:block">Akun &amp; Sinkronisasi</strong>
-              <small id="settingsAccountEmail" class="muted" style="font-size:11.5px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Belum masuk akun</small>
-            </div>
-            <span class="theme-badge" id="settingsAccountBadge" style="font-size:10.5px">Lokal</span>
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px">
-            <button class="ghost" type="button" onclick="window.openAccountModal?.()" style="min-height:40px;font-size:12px;font-weight:750">Akun / Login</button>
-            <button class="ghost" id="settingsAccountSyncBtn" type="button" onclick="window.AccountSync?.syncNow?.()" style="min-height:40px;font-size:12px;font-weight:750">Sinkronkan</button>
-          </div>
-          <details class="settings-dev-details" style="margin-top:10px">
-            <summary style="cursor:pointer;font-size:11.5px;font-weight:750;color:var(--muted)">Opsi Lanjutan (AI Perapi Catatan)</summary>
-            <div style="margin-top:8px;display:grid;gap:6px">
-              <small id="settingsAiLastRun" class="muted" style="display:block;font-size:11px">Screening AI otomatis tiap 00:30 WIB</small>
-              <small id="settingsAiUsageSummary" class="muted" style="display:block;font-size:11px">Masuk akun untuk memantau status AI</small>
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
-                <button class="primary" id="settingsAiScreenBtn" data-action="run-ai-screen" type="button" style="min-height:38px;font-size:11.5px;font-weight:800">✨ Rapikan Catatan AI</button>
-                <button class="ghost" id="settingsAiUsageBtn" data-action="open-ai-usage" type="button" style="min-height:38px;font-size:11.5px;font-weight:750">📊 Detail AI</button>
+            <section class="page" data-page="settings" data-legacy-page="shortcut">
+        <div class="settings-wrap">
+          <section class="card settings-card settings-account-card" style="margin-top:0">
+            <div class="settings-account-row">
+              <span class="settings-row-icon" style="width:42px;height:42px;flex:0 0 42px;border-radius:13px">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
+              </span>
+              <div class="settings-account-main">
+                <strong id="settingsAccountEmail">Belum masuk akun</strong>
+                <span class="theme-badge" id="settingsAccountBadge" style="font-size:10.5px">Lokal</span>
               </div>
+              <button class="primary settings-account-btn" type="button" onclick="window.openAccountModal?.()">Kelola</button>
             </div>
-          </details>
-        </section>
-        <!-- Saldo Awal, Dompet & Tagihan Rutin -->
-        <section class="card settings-card">
-          <div class="settings-card-head">
-            <span class="settings-card-icon" style="background:#eef5ff;color:#2d74da">💳</span>
-            <div style="flex:1;min-width:0">
-              <strong style="font-size:14px;color:var(--ink);display:block">Dompet, Saldo Awal &amp; Tagihan Rutin</strong>
-              <small class="muted" style="font-size:11.5px">Tunai, bank, e-wallet, dan kewajiban bulanan</small>
-            </div>
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px">
-            <button class="ghost" type="button" data-action="open-onboarding" style="min-height:40px;font-size:11.5px;font-weight:750">Saldo Awal</button>
-            <button class="ghost" type="button" data-action="manage-wallets" style="min-height:40px;font-size:11.5px;font-weight:750">Dompet</button>
-            <button class="ghost" type="button" data-action="manage-recurring" style="min-height:40px;font-size:11.5px;font-weight:750">Tagihan Rutin</button>
-          </div>
-        </section>
-        <!-- Impor Mutasi Rekening -->
-        <section class="card settings-card">
-          <div class="settings-card-head">
-            <span class="settings-card-icon" style="background:#eef5ff;color:#2d74da">📥</span>
-            <div style="flex:1;min-width:0">
-              <strong style="font-size:14px;color:var(--ink);display:block">Impor Mutasi Rekening</strong>
-              <small class="muted" style="font-size:11.5px">Dari file CSV/TXT/PDF mutasi bank atau e-wallet, bisa diedit sebelum disimpan</small>
-            </div>
-          </div>
-          <div style="margin-top:10px">
-            <button class="ghost" type="button" data-action="open-import-mutasi" style="width:100%;min-height:40px;font-size:12px;font-weight:750">📥 Impor Mutasi Rekening</button>
-          </div>
-        </section>
-        <!-- Kas Bersama Keluarga -->
-        <section class="card settings-card">
-          <div class="settings-card-head">
-            <span class="settings-card-icon" style="background:#fef3eb;color:var(--green2)">🏠</span>
-            <div style="flex:1;min-width:0">
-              <strong style="font-size:14px;color:var(--ink);display:block">Kas Bersama Keluarga</strong>
-              <small id="settingsFamilyStatus" class="muted" style="font-size:11.5px">Catat keuangan bareng pasangan atau anggota keluarga</small>
-            </div>
-          </div>
-          <div style="margin-top:10px">
-            <button class="ghost" type="button" data-action="open-family-modal" style="width:100%;min-height:40px;font-size:12px;font-weight:750">🏠 Kelola Kas Bersama</button>
-          </div>
-        </section>
-        <!-- 1. Tema Tampilan -->
-        <section class="card settings-card">
-          <div class="settings-card-head">
-            <span class="settings-card-icon" style="background:#eaf4ed;color:var(--green)">🎨</span>
-            <div style="flex:1;min-width:0">
-              <strong style="font-size:14px;color:var(--ink);display:block">Tema Tampilan</strong>
-              <small class="muted" style="font-size:11.5px">Mode tampilan visual aplikasi</small>
-            </div>
-            <span class="theme-badge" id="themeLabel" style="font-size:10.5px">Sistem</span>
-          </div>
-          <div class="seg theme-seg" id="themeSeg" style="margin-top:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px">
-            <button data-theme-mode="system" type="button" style="font-size:12px;min-height:36px">📱 Sistem</button>
-            <button data-theme-mode="light" type="button" style="font-size:12px;min-height:36px">☀️ Terang</button>
-            <button data-theme-mode="dark" type="button" style="font-size:12px;min-height:36px">🌙 Gelap</button>
-          </div>
-        </section>
+          </section>
 
-        <!-- Histori Beranda -->
-        <section class="card settings-card">
-          <div class="settings-card-head">
-            <span class="settings-card-icon" style="background:#eaf4ed;color:var(--green)">📋</span>
-            <div style="flex:1;min-width:0">
-              <strong style="font-size:14px;color:var(--ink);display:block">Histori di Beranda</strong>
-              <small class="muted" style="font-size:11.5px">Jumlah transaksi terbaru yang tampil di layar depan</small>
+          <div class="settings-group" role="group" aria-labelledby="settingsGroupUang">
+            <div class="settings-group-title" id="settingsGroupUang">UANG</div>
+            <div class="settings-list">
+              <button class="settings-row" type="button" data-action="open-onboarding">
+                <span class="settings-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M16 12.5h4"/><path d="M3 9.5h18" opacity=".35"/></svg></span>
+                <span class="settings-row-text"><span class="settings-row-title">Saldo awal</span><span class="settings-row-sub">Uang pegangan &amp; rekening saat ini</span></span>
+                <span class="settings-row-chev" aria-hidden="true">›</span>
+              </button>
+              <button class="settings-row" type="button" data-action="manage-wallets">
+                <span class="settings-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/><path d="M6.5 15h4"/></svg></span>
+                <span class="settings-row-text"><span class="settings-row-title">Dompet &amp; rekening</span><span class="settings-row-sub">Tunai, bank, e-wallet</span></span>
+                <span class="settings-row-chev" aria-hidden="true">›</span>
+              </button>
+              <button class="settings-row" type="button" data-action="manage-pockets">
+                <span class="settings-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/><path d="M12 4v2M12 18v2M4 12h2M18 12h2"/></svg></span>
+                <span class="settings-row-text"><span class="settings-row-title">Pos anggaran</span><span class="settings-row-sub">Jatah belanja bulanan per pos</span></span>
+                <span class="settings-row-chev" aria-hidden="true">›</span>
+              </button>
+              <button class="settings-row" type="button" data-action="open-savings-manager">
+                <span class="settings-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-5 9 5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 18h18"/></svg></span>
+                <span class="settings-row-text"><span class="settings-row-title">Tabungan</span><span class="settings-row-sub">Tujuan &amp; riwayat setoran</span></span>
+                <span class="settings-row-chev" aria-hidden="true">›</span>
+              </button>
+              <button class="settings-row" type="button" data-action="manage-recurring">
+                <span class="settings-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>
+                <span class="settings-row-text"><span class="settings-row-title">Tagihan rutin</span><span class="settings-row-sub">Kewajiban bulanan &amp; cicilan</span></span>
+                <span class="settings-row-chev" aria-hidden="true">›</span>
+              </button>
+              <button class="settings-row" type="button" data-action="open-cat-manager">
+                <span class="settings-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11V4h7l10 10-7 7z"/><circle cx="7.5" cy="7.5" r="1.4"/></svg></span>
+                <span class="settings-row-text"><span class="settings-row-title">Kategori transaksi</span><span class="settings-row-sub">Daftar kategori pengeluaran &amp; pemasukan</span></span>
+                <span class="settings-row-chev" aria-hidden="true">›</span>
+              </button>
+              <button class="settings-row" type="button" data-action="open-family-modal">
+                <span class="settings-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.5A5 5 0 0 1 21 19"/></svg></span>
+                <span class="settings-row-text"><span class="settings-row-title">Kas bersama keluarga</span><span class="settings-row-sub">Catat bareng pasangan / keluarga</span></span>
+                <span class="settings-row-chev" aria-hidden="true">›</span>
+              </button>
+              <button class="settings-row" type="button" data-action="open-import-mutasi">
+                <span class="settings-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M4 19h16"/></svg></span>
+                <span class="settings-row-text"><span class="settings-row-title">Impor mutasi rekening</span><span class="settings-row-sub">Dari file CSV/TXT/PDF bank atau e-wallet</span></span>
+                <span class="settings-row-chev" aria-hidden="true">›</span>
+              </button>
             </div>
-            <span class="theme-badge" id="homeTxLimitLabel" style="font-size:10.5px">5 Transaksi</span>
           </div>
-          <div class="seg compact-action-seg" id="homeTxLimitSeg" style="margin-top:10px;display:grid;grid-template-columns:repeat(5,1fr);gap:4px">
-            <button data-home-limit="1" type="button" style="font-size:12px;min-height:36px">1</button>
-            <button data-home-limit="3" type="button" style="font-size:12px;min-height:36px">3</button>
-            <button data-home-limit="5" type="button" class="active" style="font-size:12px;min-height:36px">5</button>
-            <button data-home-limit="10" type="button" style="font-size:12px;min-height:36px">10</button>
-            <button data-home-limit="20" type="button" style="font-size:12px;min-height:36px">20</button>
-          </div>
-        </section>
 
-        <!-- Aksi Tombol Catat (+) -->
-        <section class="card settings-card">
-          <div class="settings-card-head">
-            <span class="settings-card-icon" style="background:#eaf4ed;color:var(--green)">⚡</span>
-            <div style="flex:1;min-width:0">
-              <strong style="font-size:14px;color:var(--ink);display:block">Aksi Tombol Catat</strong>
+          <div class="settings-group" role="group" aria-labelledby="settingsGroupCatat">
+            <div class="settings-group-title" id="settingsGroupCatat">PENCATATAN</div>
+            <div class="settings-list">
+              <button class="settings-row" type="button" data-action="open-add-action-sheet">
+                <span class="settings-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 8.5v7M8.5 12h7"/></svg></span>
+                <span class="settings-row-text"><span class="settings-row-title">Tombol Tambah (+)</span><span class="settings-row-sub">Aksi saat tombol + ditekan</span></span>
+                <span class="settings-row-value" id="addActionLabel"></span>
+                <span class="settings-row-chev" aria-hidden="true">›</span>
+              </button>
+              <button class="settings-row" type="button" data-action="open-shortcut-manager">
+                <span class="settings-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z"/></svg></span>
+                <span class="settings-row-text"><span class="settings-row-title">Pintasan cepat</span><span class="settings-row-sub">Kata kunci hemat waktu, mis. "kopi"</span></span>
+                <span class="settings-row-value" id="scCount"></span>
+                <span class="settings-row-chev" aria-hidden="true">›</span>
+              </button>
+              <button class="settings-row" type="button" data-action="open-payday-modal">
+                <span class="settings-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M12 13v4M10 15h4" opacity=".6"/></svg></span>
+                <span class="settings-row-text"><span class="settings-row-title">Tanggal gajian</span><span class="settings-row-sub" id="paydayCycleBadge"></span></span>
+                <span class="settings-row-value" id="paydayBtnText"></span>
+                <span class="settings-row-chev" aria-hidden="true">›</span>
+              </button>
             </div>
-            <span class="theme-badge" id="addActionLabel" style="font-size:10.5px">Mode Tulis</span>
           </div>
-          <div class="seg compact-action-seg" id="addActionModeSeg" style="margin-top:10px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px">
-            <button data-add-action-mode="chat" type="button" class="active" style="font-size:12px;min-height:36px">⌨️ Tulis</button>
-            <button data-add-action-mode="voice" type="button" style="font-size:12px;min-height:36px">🎙️ Suara</button>
-            <button data-add-action-mode="foto" type="button" style="font-size:12px;min-height:36px">📸 Foto</button>
-          </div>
-        </section>
 
-        <!-- 2. Pos Anggaran Bulanan -->
-        <section class="card settings-card">
-          <div class="settings-card-head">
-            <span class="settings-card-icon" style="background:#eaf4ed;color:var(--green)">🗓️</span>
-            <div style="flex:1;min-width:0">
-              <strong style="font-size:14px;color:var(--ink);display:block">Tanggal Gajian Bulanan</strong>
-              <small class="muted" style="font-size:11.5px">Awal siklus anggaran</small>
+          <div class="settings-group" role="group" aria-labelledby="settingsGroupTampilan">
+            <div class="settings-group-title" id="settingsGroupTampilan">TAMPILAN</div>
+            <div class="settings-list">
+              <button class="settings-row" type="button" data-action="open-theme-sheet">
+                <span class="settings-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/></svg></span>
+                <span class="settings-row-text"><span class="settings-row-title">Tema tampilan</span></span>
+                <span class="settings-row-value" id="themeLabel"></span>
+                <span class="settings-row-chev" aria-hidden="true">›</span>
+              </button>
+              <button class="settings-row" type="button" data-action="open-home-limit-sheet">
+                <span class="settings-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg></span>
+                <span class="settings-row-text"><span class="settings-row-title">Transaksi di Beranda</span><span class="settings-row-sub">Jumlah transaksi terbaru yang tampil</span></span>
+                <span class="settings-row-value" id="homeTxLimitLabel"></span>
+                <span class="settings-row-chev" aria-hidden="true">›</span>
+              </button>
             </div>
           </div>
-          <div style="margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-            <div style="min-width:0;flex:1">
-              <span class="payday-cycle-badge" id="paydayCycleBadge" style="margin:0;max-width:100%;white-space:normal">-</span>
-            </div>
-            <button class="ghost" data-action="open-payday-modal" type="button" style="min-height:42px;padding:0 16px;border-radius:14px;font-size:13px;font-weight:850;display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--green);background:var(--accent-soft);color:var(--green2)">
-              <span>📅</span>
-              <span id="paydayBtnText">Tgl 25</span>
-              <span style="font-size:11px;opacity:.7">▾</span>
-            </button>
-          </div>
-        </section>
 
-        <!-- 3. Pos Anggaran Bulanan -->
-        <section class="card settings-card">
-          <button class="settings-collapse-trigger" type="button" data-settings-toggle="pockets" aria-expanded="false" aria-controls="settingsPocketsPanel">
-            <span class="settings-card-icon" style="background:#fef3eb;color:#e66c48">🎯</span>
-            <span style="flex:1;min-width:0;text-align:left">
-              <strong style="font-size:14px;color:var(--ink);display:block">Pos Anggaran</strong>
-              <small class="muted" style="font-size:11.5px">Atur jatah belanja bulanan</small>
-            </span>
-            <span class="settings-collapse-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></span>
-          </button>
-          <div id="settingsPocketsPanel" hidden>
-          <div style="display:flex;justify-content:flex-end;gap:6px;align-items:center;margin-top:10px">
-            <button class="text-btn" data-action="zero-all-pockets" type="button" style="font-size:11.5px;font-weight:750;color:var(--muted);padding:4px 6px;min-height:30px" title="Kosongkan jatah semua pos menjadi Rp 0">Kosongkan</button>
-            <button class="text-btn" id="pocketToggleSelectBtn" type="button" style="font-size:12px;font-weight:800;color:var(--green);padding:4px 6px;min-height:30px">Pilih</button>
-            <button class="text-btn" data-action="new-pocket" type="button" style="color:var(--green);font-weight:800;font-size:12px;padding:4px 6px;min-height:30px">＋ Pos Baru</button>
-          </div>
-          <div id="pocketManager" class="list" style="padding:4px;margin-top:6px"></div>
-          <div class="bulk-bar" id="pocketBulkBar">
-            <div style="display:flex;align-items:center;gap:6px">
-              <button class="ghost" id="pocketSelectAllBtn" type="button" style="min-height:36px;font-size:12px;padding:0 10px;font-weight:800">Semua</button>
-              <span id="pocketSelCount" style="font-size:12.5px;font-weight:800">0 dipilih</span>
-            </div>
-            <div style="display:flex;gap:6px">
-              <button class="ghost" data-exit-pocket-select type="button" style="min-height:36px;font-size:12px;padding:0 12px;font-weight:700">Batal</button>
-              <button class="ghost" data-action="bulk-zero-pockets" type="button" style="min-height:36px;font-size:12px;padding:0 12px;font-weight:750;border:1px solid var(--line)">Kosongkan</button>
-              <button class="danger" id="pocketBulkDelete" type="button" style="border:0;border-radius:999px;background:#fff1ef;color:var(--danger);font-weight:800;padding:0 14px;min-height:36px">Hapus</button>
+          <div class="settings-group" role="group" aria-labelledby="settingsGroupData">
+            <div class="settings-group-title" id="settingsGroupData">DATA</div>
+            <div class="settings-list">
+              <button class="settings-row" type="button" data-action="open-backup-sheet">
+                <span class="settings-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9"/><path d="M10 13h4"/></svg></span>
+                <span class="settings-row-text"><span class="settings-row-title">Cadangan data</span><span class="settings-row-sub">Unduh atau pulihkan (JSON, CSV)</span></span>
+                <span class="settings-row-chev" aria-hidden="true">›</span>
+              </button>
+              <button class="settings-row" type="button" data-action="open-ai-usage">
+                <span class="settings-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.6 5.4L19 10l-5.4 1.6L12 17l-1.6-5.4L5 10l5.4-1.6z"/><path d="M19 16l.7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7z"/></svg></span>
+                <span class="settings-row-text"><span class="settings-row-title">AI &amp; pemakaian token</span><span class="settings-row-sub">Perapi catatan &amp; pemakaian AI</span></span>
+                <span class="settings-row-chev" aria-hidden="true">›</span>
+              </button>
+              <button class="settings-row" type="button" data-action="seed-dummy">
+                <span class="settings-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"/><path d="M10 3v6l-5 8.5A2 2 0 0 0 6.7 20h10.6a2 2 0 0 0 1.7-2.5L14 9V3"/></svg></span>
+                <span class="settings-row-text"><span class="settings-row-title">Isi data contoh</span><span class="settings-row-sub">Tambahkan transaksi contoh untuk latihan</span></span>
+                <span class="settings-row-chev" aria-hidden="true">›</span>
+              </button>
             </div>
           </div>
-          </div>
-        </section>
 
-        <!-- Tujuan tabungan -->
-        <section class="card settings-card">
-          <button class="settings-collapse-trigger" type="button" data-settings-toggle="savings" aria-expanded="false" aria-controls="settingsSavingsPanel">
-            <span class="settings-card-icon" style="background:#edf5ff;color:#2d74da">🏦</span>
-            <span style="flex:1;min-width:0;text-align:left">
-              <strong style="font-size:14px;color:var(--ink);display:block">Tabungan</strong>
-              <small class="muted" style="font-size:11.5px">Atur tujuan yang tampil di Beranda</small>
-            </span>
-            <span class="settings-collapse-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></span>
-          </button>
-          <div id="settingsSavingsPanel" hidden>
-            <div style="display:flex;justify-content:flex-end;gap:6px;align-items:center;margin-top:10px">
-              <button class="text-btn" data-action="new-savings-goal" type="button" style="color:var(--green);font-weight:800;font-size:12px;padding:4px 6px;min-height:30px">＋ Tujuan Baru</button>
-            </div>
-            <div id="savingsSettingsManager" class="list" style="padding:4px;margin-top:6px"></div>
-          </div>
-        </section>
-
-        <!-- 4. Kelola Kategori -->
-        <section class="card settings-card">
-          <button class="settings-collapse-trigger" type="button" data-settings-toggle="categories" aria-expanded="false" aria-controls="settingsCategoriesPanel">
-            <span class="settings-card-icon" style="background:#f4eeff;color:#7e4bd6">🏷️</span>
-            <span style="flex:1;min-width:0;text-align:left">
-              <strong style="font-size:14px;color:var(--ink);display:block">Kategori Transaksi</strong>
-              <small class="muted" style="font-size:11.5px">Kelola daftar kategori</small>
-            </span>
-            <span class="settings-collapse-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></span>
-          </button>
-          <div id="settingsCategoriesPanel" hidden>
-          <div style="display:flex;justify-content:flex-end;gap:6px;align-items:center;margin-top:10px">
-            <button class="text-btn" id="catToggleSelectBtn" type="button" style="font-size:12px;font-weight:800;color:var(--green);padding:4px 8px;min-height:30px">Pilih</button>
-            <button class="text-btn" data-action="new-category" type="button" style="color:var(--green);font-weight:800;font-size:12px;padding:4px 8px;min-height:30px">＋ Baru</button>
-          </div>
-          <div id="catManager" class="list" style="padding:4px;margin-top:6px"></div>
-          <div class="bulk-bar" id="catBulkBar">
-            <div style="display:flex;align-items:center;gap:6px">
-              <button class="ghost" id="catSelectAllBtn" type="button" style="min-height:36px;font-size:12px;padding:0 10px;font-weight:800">Semua</button>
-              <span id="catSelCount" style="font-size:12.5px;font-weight:800">0 dipilih</span>
-            </div>
-            <div style="display:flex;gap:6px">
-              <button class="ghost" data-exit-cat-select type="button" style="min-height:36px;font-size:12px;padding:0 12px;font-weight:700">Batal</button>
-              <button class="danger" id="catBulkDelete" type="button" style="border:0;border-radius:999px;background:#fff1ef;color:var(--danger);font-weight:800;padding:0 14px;min-height:36px">Hapus</button>
+          <div class="settings-group" role="group" aria-labelledby="settingsGroupBahaya">
+            <div class="settings-group-title" id="settingsGroupBahaya">ZONA BAHAYA</div>
+            <div class="settings-list">
+              <button class="settings-row danger" type="button" data-action="clear-data">
+                <span class="settings-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9.5 7V4.5h5V7"/><path d="M6.5 7l1 12.5h9l1-12.5"/><path d="M10 11v5.5M14 11v5.5"/></svg></span>
+                <span class="settings-row-text"><span class="settings-row-title">Hapus semua data</span><span class="settings-row-sub">Transaksi, nota, tabungan, pos, pintasan</span></span>
+                <span class="settings-row-chev" aria-hidden="true">›</span>
+              </button>
             </div>
           </div>
-          </div>
-        </section>
-
-        <!-- Pintasan Cepat -->
-        <section class="card settings-card">
-          <button class="settings-collapse-trigger" type="button" data-settings-toggle="shortcuts" aria-expanded="false" aria-controls="settingsShortcutsPanel">
-            <span class="settings-card-icon" style="background:#edf5ff;color:#2d74da">⚡</span>
-            <span style="flex:1;min-width:0;text-align:left">
-              <strong style="font-size:14px;color:var(--ink);display:block">Pintasan Cepat</strong>
-              <small class="muted" style="font-size:11.5px" id="scCount">0 pintasan</small>
-            </span>
-            <span class="settings-collapse-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></span>
-          </button>
-          <div id="settingsShortcutsPanel" hidden>
-          <div style="display:flex;justify-content:flex-end;gap:6px;align-items:center;margin-top:10px">
-            <button class="text-btn" id="scToggleSelectBtn" type="button" style="font-size:12px;font-weight:800;color:var(--green);padding:4px 8px;min-height:30px">Pilih</button>
-            <button class="text-btn" data-action="open-shortcut-editor" type="button" style="color:var(--green);font-weight:800;font-size:12px;padding:4px 8px;min-height:30px">＋ Buat Baru</button>
-          </div>
-          <div class="shortcut-editor-box" id="shortcutEditor" style="margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--surface)">
-            <div class="row">
-              <strong style="font-size:13px;color:var(--ink)">Formulir Pintasan</strong>
-              <button class="text-btn" data-action="close-shortcut-editor" type="button" style="font-size:11.5px;min-height:28px">Tutup</button>
-            </div>
-            <form class="form-grid" id="shortcutForm" autocomplete="off" style="margin-top:10px">
-              <input type="hidden" id="scId">
-              <label>Kode Pintasan<input id="scCode" required placeholder="Contoh: bbm, kopi" autocomplete="off"></label>
-              <label>Nama Transaksi<input id="scTitle" required placeholder="Contoh: Beli Bensin, Kopi Pagi" autocomplete="off"></label>
-              <div class="wide" style="display:grid;grid-template-columns:1fr 72px;gap:10px;align-items:start">
-                <label>Kategori<select id="scCategory" required style="margin-bottom:4px"></select><input id="scCategoryNew" style="display:none" placeholder="Nama kategori baru" autocomplete="off"></label>
-                <label style="text-align:center">Ikon<input id="scIcon" placeholder="☕" autocomplete="off" style="text-align:center;font-size:18px"></label>
-              </div>
-              <label>Tipe<select id="scType"><option value="expense">Pengeluaran</option><option value="income">Pemasukan</option></select></label>
-              <label>Nilai Uang (Opsional)<input id="scAmount" inputmode="numeric" placeholder="Contoh: 25.000" autocomplete="off"></label>
-              <label class="wide">Tujuan Pos<select id="scTargetPocket"><option value="auto">Otomatis mengikuti input</option><option value="none">Uang Bebas</option></select></label>
-              <label class="wide">Komentar / Catatan<input id="scNote" placeholder="Opsional" autocomplete="off"></label>
-              <label class="wide check-row"><input type="checkbox" id="scShowHome" checked><span>Tampilkan pintasan ini di Beranda</span></label>
-              <div class="wide" style="margin-top:6px"><div class="emoji-picker" id="iconPicker"></div></div>
-              <button class="primary wide" type="submit" style="min-height:38px;font-size:12.5px;margin-top:4px">Simpan Pintasan</button>
-            </form>
-          </div>
-          <section class="list" id="shortcutList" style="padding:4px;margin-top:8px"></section>
-          <div class="bulk-bar" id="scBulkBar">
-            <div style="display:flex;align-items:center;gap:6px">
-              <button class="ghost" id="scSelectAllBtn" type="button" style="min-height:36px;font-size:12px;padding:0 10px;font-weight:800">Semua</button>
-              <span id="scSelCount" style="font-size:12.5px;font-weight:800">0 dipilih</span>
-            </div>
-            <div style="display:flex;gap:6px">
-              <button class="ghost" data-exit-sc-select type="button" style="min-height:36px;font-size:12px;padding:0 12px;font-weight:700">Batal</button>
-              <button class="danger" id="scBulkDelete" type="button" style="border:0;border-radius:999px;background:#fff1ef;color:var(--danger);font-weight:800;padding:0 14px;min-height:36px">Hapus</button>
-            </div>
-          </div>
-          </div>
-        </section>
-        <section class="card settings-card settings-backup-card">
-          <div class="settings-card-head">
-            <span class="settings-card-icon" style="background:#eaf8f4;color:var(--green)">📥</span>
-            <div style="flex:1;min-width:0">
-              <strong style="font-size:14px;color:var(--ink);display:block">Cadangan Data</strong>
-              <small class="muted" style="font-size:11.5px">JSON = cadangan lengkap (disarankan). CSV = laporan.</small>
-            </div>
-          </div>
-          <div class="settings-backup-actions">
-            <button class="primary" data-action="export-json" type="button">Unduh JSON</button>
-            <button class="ghost" data-action="import-json" type="button">Pulihkan JSON</button>
-          </div>
-          <div class="settings-backup-actions" style="margin-top:6px">
-            <button class="ghost" data-action="export-csv" type="button">Unduh CSV</button>
-            <button class="ghost" data-action="import-csv" type="button">Pulihkan CSV</button>
-          </div>
-        </section>
-
-        <!-- Pengaturan Lanjutan -->
-        <section class="card settings-card settings-advanced-card" style="margin-bottom:28px;border-color:#ffdcd8">
-          <div class="settings-card-head">
-            <span class="settings-card-icon" style="background:#fff1ef;color:var(--danger)">⚠️</span>
-            <div style="flex:1;min-width:0">
-              <strong style="font-size:13.5px;color:var(--danger);display:block">Pengaturan Lanjutan</strong>
-              <small class="muted" style="font-size:11.5px">Isi data contoh untuk latihan atau hapus data dari perangkat</small>
-            </div>
-          </div>
-          <div class="settings-advanced-actions">
-            <button class="ghost" data-action="seed-dummy" type="button">Isi Dummy</button>
-            <button class="danger" data-action="clear-data" type="button">Hapus Data</button>
-          </div>
-        </section>
+        </div>
       </section>
     </section>
     <nav class="nav" id="nav">
@@ -1811,7 +1645,7 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
 <div class="modal" id="photoChoiceModal" aria-hidden="true"><div class="sheet" role="dialog" aria-modal="true" style="max-width:380px;text-align:center;border-radius:26px;padding:22px 18px"><div style="width:52px;height:52px;border-radius:50%;background:#eaf6ef;color:var(--green);font-size:26px;display:grid;place-items:center;margin:0 auto 12px">📷</div><h3 style="margin:0 0 6px;font-size:18px">Pilih Sumber Nota</h3><p class="muted" style="margin:0 0 18px;font-size:12.5px;line-height:1.4">Ambil foto struk dengan kamera, atau pilih foto/PDF nota (rental mobil, tiket kapal) dari perangkat.</p><div style="display:grid;gap:10px"><button class="primary" id="btnTakePhoto" type="button" style="min-height:48px;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px"><span>📸</span><span>Ambil Foto (Kamera Langsung)</span></button><button class="ghost" id="btnPickGallery" type="button" style="min-height:48px;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--surface2);border:1px solid var(--line)"><span>🖼️</span><span>Pilih dari Galeri / PDF</span></button><button class="ghost" id="btnCancelPhotoChoice" type="button" style="min-height:42px;font-size:13px;font-weight:700">Batal</button></div></div></div>
 <div class="modal" id="voiceNoticeModal" aria-hidden="true"><div class="sheet" role="dialog" aria-modal="true" style="max-width:390px;text-align:center;border-radius:26px;padding:22px 18px"><div style="width:52px;height:52px;border-radius:50%;background:#eaf6ef;color:var(--green);font-size:26px;display:grid;place-items:center;margin:0 auto 12px">🎙️</div><h3 style="margin:0 0 6px;font-size:18px">Fitur Suara di HP</h3><p class="muted" style="margin:0 0 16px;font-size:12.5px;line-height:1.45">Browser HP membatasi akses mikrofon web pada jaringan <strong>HTTP lokal</strong>. Untuk mencatat dengan suara:</p><div style="display:grid;gap:10px;text-align:left"><div style="background:var(--surface2);border:1px solid var(--line);border-radius:16px;padding:12px"><strong style="display:block;font-size:13px;color:var(--ink);margin-bottom:3px">1. Gunakan Dikte Keyboard HP (Paling Praktis)</strong><span class="muted" style="font-size:12px;line-height:1.35;display:block">Ketuk kotak input teks, lalu tekan tombol <strong>Mikrofon (🎙️)</strong> pada keyboard bawaan HP Anda.</span></div><div style="background:var(--surface2);border:1px solid var(--line);border-radius:16px;padding:12px"><strong style="display:block;font-size:13px;color:var(--ink);margin-bottom:3px">2. Buka Versi Resmi HTTPS</strong><span class="muted" style="font-size:12px;line-height:1.35;display:block">Buka web resmi ber-HTTPS di mana izin mikrofon diizinkan penuh oleh Google Chrome.</span><a href="https://kas.bpservice.web.id/" target="_blank" rel="noopener" class="primary" style="display:inline-flex;align-items:center;justify-content:center;margin-top:8px;padding:8px 14px;border-radius:999px;font-size:12px;text-decoration:none">Buka https://kas.bpservice.web.id/ ↗</a></div></div><div class="dialog-actions" style="margin-top:16px"><button class="primary" id="voiceNoticeClose" type="button" style="width:100%;min-height:44px">Saya Mengerti</button></div></div></div>
 <div class="modal" id="scanModal" aria-hidden="true"><div class="sheet" role="dialog" aria-modal="true" style="max-width:440px"><div class="row"><h3 style="margin:0">Catat dari Nota</h3><button class="icon-btn" data-action="close-scan-modal" type="button">×</button></div><div style="margin:10px 0;text-align:center"><img id="scanPreviewImg" src="" alt="Pratinjau Nota" style="max-height:160px;max-width:100%;border-radius:14px;border:1px solid var(--line);object-fit:contain;background:var(--surface2)"></div><div id="scanStatusBox" class="pratinjau" style="margin-bottom:12px;display:block"></div><button class="ghost" id="scanAiRetryBtn" type="button" hidden style="width:100%;margin:0 0 10px;min-height:42px;font-weight:800">🤖 Baca ulang dengan AI</button><input type="hidden" id="scanApiKeyInput"><button type="button" id="scanAnalyzeBtn" style="display:none"></button><div id="scanDraftSection" hidden style="margin-bottom:12px"><div id="scanDraftSummary" style="font-size:12px;font-weight:800;color:var(--muted);margin-bottom:6px"></div><div id="scanDraftList" style="display:grid;gap:8px"></div><button class="ghost" id="scanDraftAddBtn" type="button" style="width:100%;margin-top:8px;min-height:40px;font-size:12.5px;font-weight:800">＋ Tambah baris</button><button class="primary" id="scanDraftSaveBtn" type="button" style="width:100%;margin-top:8px;min-height:44px">Simpan Semua</button></div><div class="form-grid" id="scanManualSection"><label class="wide">Pos Anggaran<select id="scanManualPocketSelect" style="width:100%"></select></label><label>Keterangan / Toko<input id="scanManualTitle" placeholder="Contoh: Indomaret, Makan Siang" autocomplete="off"></label><label>Nominal<input id="scanManualAmount" inputmode="numeric" placeholder="Contoh: 45.000" autocomplete="off"></label><label class="wide">Tanggal nota<input id="scanManualDate" type="date"></label><label class="wide" id="scanSplitRow" hidden><span style="display:flex;align-items:center;gap:8px;font-weight:800"><input type="checkbox" id="scanSplitToggle" style="width:18px;height:18px;margin:0;flex:0 0 auto"><span id="scanSplitLabel">Pecah per hari</span></span></label><label class="wide">Kategori<select id="scanManualCategory"></select></label></div><div class="dialog-actions" style="margin-top:14px"><button class="ghost" data-action="close-scan-modal" type="button">Batal</button><button class="primary" id="scanManualSaveBtn" type="button">Simpan Transaksi</button></div></div></div>
-<div class="modal" id="aiUsageModal" aria-hidden="true"><div class="sheet" role="dialog" aria-modal="true" style="max-width:460px"><div class="row"><div><h3 style="margin:0">Pengeluaran & Beban Token AI</h3><p id="aiUsageSub" class="muted" style="margin:3px 0 0;font-size:11.5px">Memuat data pemakaian...</p></div><button class="icon-btn" data-action="close-ai-usage" type="button" aria-label="Tutup">×</button></div><div id="aiUsageBody" style="margin-top:10px;display:grid;gap:10px;max-height:65vh;overflow-y:auto"></div><div class="dialog-actions" style="margin-top:12px"><button class="ghost" data-action="probe-ai-usage" id="aiUsageProbeBtn" type="button">⚡ Uji Beban Token</button><button class="primary" data-action="close-ai-usage" type="button">Tutup</button></div></div></div>
+<div class="modal" id="aiUsageModal" aria-hidden="true"><div class="sheet" role="dialog" aria-modal="true" style="max-width:460px"><div class="row"><div><h3 style="margin:0">Pengeluaran & Beban Token AI</h3><p id="aiUsageSub" class="muted" style="margin:3px 0 0;font-size:11.5px">Memuat data pemakaian...</p></div><button class="icon-btn" data-action="close-ai-usage" type="button" aria-label="Tutup">×</button></div><div style="display:grid;gap:3px;margin-top:8px"><small id="settingsAiLastRun" class="muted" style="font-size:11px">Screening AI otomatis tiap 00:30 WIB</small><small id="settingsAiUsageSummary" class="muted" style="font-size:11px">Masuk akun untuk memantau status AI</small></div><div id="aiUsageBody" style="margin-top:10px;display:grid;gap:10px;max-height:60vh;overflow-y:auto"></div><button class="ghost" id="settingsAiScreenBtn" data-action="run-ai-screen" type="button" style="width:100%;min-height:40px;font-size:12px;font-weight:750;margin-top:10px">✨ Rapikan Catatan AI</button><div class="dialog-actions" style="margin-top:12px"><button class="ghost" data-action="probe-ai-usage" id="aiUsageProbeBtn" type="button">⚡ Uji Beban Token</button><button class="primary" data-action="close-ai-usage" type="button">Tutup</button></div></div></div>
 <div class="modal" id="onboardingModal" aria-hidden="true">
   <div class="sheet sweep-sheet" role="dialog" aria-modal="true" aria-labelledby="onboardingModalTitle" style="max-width:440px">
     <div class="row">
@@ -2001,6 +1835,172 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
   </div>
 </div>
 
+<!-- Settings sheets (v2) -->
+<div class="modal" id="themeSheetModal" aria-hidden="true">
+  <div class="sheet sweep-sheet" role="dialog" aria-modal="true" style="max-width:420px">
+    <div class="row">
+      <div>
+        <h3 style="margin:0">Tema tampilan</h3>
+        <p class="muted" style="margin:3px 0 0;font-size:12px">Berlaku di seluruh aplikasi.</p>
+      </div>
+      <button class="icon-btn" data-action="close-sheet" data-sheet="themeSheetModal" type="button" aria-label="Tutup">×</button>
+    </div>
+    <div class="seg theme-seg" id="themeSeg" style="margin-top:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px">
+      <button data-theme-mode="system" type="button" style="font-size:12px;min-height:40px">Sistem</button>
+      <button data-theme-mode="light" type="button" style="font-size:12px;min-height:40px">Terang</button>
+      <button data-theme-mode="dark" type="button" style="font-size:12px;min-height:40px">Gelap</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="homeLimitSheetModal" aria-hidden="true">
+  <div class="sheet sweep-sheet" role="dialog" aria-modal="true" style="max-width:420px">
+    <div class="row">
+      <div>
+        <h3 style="margin:0">Transaksi di Beranda</h3>
+        <p class="muted" style="margin:3px 0 0;font-size:12px">Berapa transaksi terbaru yang tampil di Beranda.</p>
+      </div>
+      <button class="icon-btn" data-action="close-sheet" data-sheet="homeLimitSheetModal" type="button" aria-label="Tutup">×</button>
+    </div>
+    <div class="seg compact-action-seg" id="homeTxLimitSeg" style="margin-top:14px;display:grid;grid-template-columns:repeat(5,1fr);gap:4px">
+      <button data-home-limit="1" type="button" style="font-size:13px;min-height:40px">1</button>
+      <button data-home-limit="3" type="button" style="font-size:13px;min-height:40px">3</button>
+      <button data-home-limit="5" type="button" style="font-size:13px;min-height:40px">5</button>
+      <button data-home-limit="10" type="button" style="font-size:13px;min-height:40px">10</button>
+      <button data-home-limit="20" type="button" style="font-size:13px;min-height:40px">20</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="addActionSheetModal" aria-hidden="true">
+  <div class="sheet sweep-sheet" role="dialog" aria-modal="true" style="max-width:420px">
+    <div class="row">
+      <div>
+        <h3 style="margin:0">Tombol Tambah (+)</h3>
+        <p class="muted" style="margin:3px 0 0;font-size:12px">Yang langsung terbuka saat tombol + ditekan.</p>
+      </div>
+      <button class="icon-btn" data-action="close-sheet" data-sheet="addActionSheetModal" type="button" aria-label="Tutup">×</button>
+    </div>
+    <div class="seg compact-action-seg" id="addActionModeSeg" style="margin-top:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px">
+      <button data-add-action-mode="chat" type="button" style="font-size:12px;min-height:40px">Tulis</button>
+      <button data-add-action-mode="voice" type="button" style="font-size:12px;min-height:40px">Suara</button>
+      <button data-add-action-mode="foto" type="button" style="font-size:12px;min-height:40px">Foto struk</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="savingsManagerModal" aria-hidden="true">
+  <div class="sheet sweep-sheet" role="dialog" aria-modal="true" style="max-width:440px">
+    <div class="row">
+      <div>
+        <h3 style="margin:0">Tabungan</h3>
+        <p class="muted" style="margin:3px 0 0;font-size:12px">Atur tujuan yang tampil di Beranda.</p>
+      </div>
+      <button class="icon-btn" data-action="close-sheet" data-sheet="savingsManagerModal" type="button" aria-label="Tutup">×</button>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:6px;align-items:center;margin-top:10px">
+      <button class="text-btn" data-action="new-savings-goal" type="button" style="color:var(--green);font-weight:800;font-size:12px;padding:4px 6px;min-height:34px">＋ Tujuan Baru</button>
+    </div>
+    <div id="savingsSettingsManager" class="list" style="padding:4px;margin-top:6px;max-height:60vh;overflow:auto"></div>
+  </div>
+</div>
+
+<div class="modal" id="catManagerModal" aria-hidden="true">
+  <div class="sheet sweep-sheet" role="dialog" aria-modal="true" style="max-width:440px">
+    <div class="row">
+      <div>
+        <h3 style="margin:0">Kategori transaksi</h3>
+        <p class="muted" style="margin:3px 0 0;font-size:12px">Kelola daftar kategori pengeluaran &amp; pemasukan.</p>
+      </div>
+      <button class="icon-btn" data-action="close-sheet" data-sheet="catManagerModal" type="button" aria-label="Tutup">×</button>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:6px;align-items:center;margin-top:10px">
+      <button class="text-btn" id="catToggleSelectBtn" type="button" style="font-size:12px;font-weight:800;color:var(--green);padding:4px 8px;min-height:34px">Pilih</button>
+      <button class="text-btn" data-action="new-category" type="button" style="color:var(--green);font-weight:800;font-size:12px;padding:4px 8px;min-height:34px">＋ Baru</button>
+    </div>
+    <div id="catManager" class="list" style="padding:4px;margin-top:6px;max-height:50vh;overflow:auto"></div>
+    <div class="bulk-bar" id="catBulkBar">
+      <div style="display:flex;align-items:center;gap:6px">
+        <button class="ghost" id="catSelectAllBtn" type="button" style="min-height:36px;font-size:12px;padding:0 10px;font-weight:800">Semua</button>
+        <span id="catSelCount" style="font-size:12.5px;font-weight:800">0 dipilih</span>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button class="ghost" data-exit-cat-select type="button" style="min-height:36px;font-size:12px;padding:0 12px;font-weight:700">Batal</button>
+        <button class="danger" id="catBulkDelete" type="button" style="border:0;border-radius:999px;background:#fff1ef;color:var(--danger);font-weight:800;padding:0 14px;min-height:36px">Hapus</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="shortcutManagerModal" aria-hidden="true">
+  <div class="sheet sweep-sheet" role="dialog" aria-modal="true" style="max-width:440px">
+    <div class="row">
+      <div>
+        <h3 style="margin:0">Pintasan cepat</h3>
+        <p class="muted" style="margin:3px 0 0;font-size:12px">Kata kunci untuk mencatat lebih cepat, mis. "kopi".</p>
+      </div>
+      <button class="icon-btn" data-action="close-sheet" data-sheet="shortcutManagerModal" type="button" aria-label="Tutup">×</button>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:6px;align-items:center;margin-top:10px">
+      <button class="text-btn" id="scToggleSelectBtn" type="button" style="font-size:12px;font-weight:800;color:var(--green);padding:4px 8px;min-height:34px">Pilih</button>
+      <button class="text-btn" data-action="open-shortcut-editor" type="button" style="color:var(--green);font-weight:800;font-size:12px;padding:4px 8px;min-height:34px">＋ Buat Baru</button>
+    </div>
+    <div class="shortcut-editor-box" id="shortcutEditor" style="margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--surface)">
+      <div class="row">
+        <strong style="font-size:13px;color:var(--ink)">Formulir Pintasan</strong>
+        <button class="text-btn" data-action="close-shortcut-editor" type="button" style="font-size:11.5px;min-height:28px">Tutup</button>
+      </div>
+      <form class="form-grid" id="shortcutForm" autocomplete="off" style="margin-top:10px">
+        <input type="hidden" id="scId">
+        <label>Kode Pintasan<input id="scCode" required placeholder="Contoh: bbm, kopi" autocomplete="off"></label>
+        <label>Nama Transaksi<input id="scTitle" required placeholder="Contoh: Beli Bensin, Kopi Pagi" autocomplete="off"></label>
+        <div class="wide" style="display:grid;grid-template-columns:1fr 72px;gap:10px;align-items:start">
+          <label>Kategori<select id="scCategory" required style="margin-bottom:4px"></select><input id="scCategoryNew" style="display:none" placeholder="Nama kategori baru" autocomplete="off"></label>
+          <label style="text-align:center">Ikon<input id="scIcon" placeholder="☕" autocomplete="off" style="text-align:center;font-size:18px"></label>
+        </div>
+        <label>Tipe<select id="scType"><option value="expense">Pengeluaran</option><option value="income">Pemasukan</option></select></label>
+        <label>Nilai Uang (Opsional)<input id="scAmount" inputmode="numeric" placeholder="Contoh: 25.000" autocomplete="off"></label>
+        <label class="wide">Tujuan Pos<select id="scTargetPocket"><option value="auto">Otomatis mengikuti input</option><option value="none">Uang Bebas</option></select></label>
+        <label class="wide">Komentar / Catatan<input id="scNote" placeholder="Opsional" autocomplete="off"></label>
+        <label class="wide check-row"><input type="checkbox" id="scShowHome" checked><span>Tampilkan pintasan ini di Beranda</span></label>
+        <div class="wide" style="margin-top:6px"><div class="emoji-picker" id="iconPicker"></div></div>
+        <button class="primary wide" type="submit" style="min-height:38px;font-size:12.5px;margin-top:4px">Simpan Pintasan</button>
+      </form>
+    </div>
+    <section class="list" id="shortcutList" style="padding:4px;margin-top:8px;max-height:46vh;overflow:auto"></section>
+    <div class="bulk-bar" id="scBulkBar">
+      <div style="display:flex;align-items:center;gap:6px">
+        <button class="ghost" id="scSelectAllBtn" type="button" style="min-height:36px;font-size:12px;padding:0 10px;font-weight:800">Semua</button>
+        <span id="scSelCount" style="font-size:12.5px;font-weight:800">0 dipilih</span>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button class="ghost" data-exit-sc-select type="button" style="min-height:36px;font-size:12px;padding:0 12px;font-weight:700">Batal</button>
+        <button class="danger" id="scBulkDelete" type="button" style="border:0;border-radius:999px;background:#fff1ef;color:var(--danger);font-weight:800;padding:0 14px;min-height:36px">Hapus</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="backupSheetModal" aria-hidden="true">
+  <div class="sheet sweep-sheet" role="dialog" aria-modal="true" style="max-width:440px">
+    <div class="row">
+      <div>
+        <h3 style="margin:0">Cadangan data</h3>
+        <p class="muted" style="margin:3px 0 0;font-size:12px">Simpan salinan atau pulihkan data di perangkat ini.</p>
+      </div>
+      <button class="icon-btn" data-action="close-sheet" data-sheet="backupSheetModal" type="button" aria-label="Tutup">×</button>
+    </div>
+    <div class="settings-backup-actions" style="margin-top:14px">
+      <button class="primary" data-action="export-json" type="button">Unduh JSON</button>
+      <button class="ghost" data-action="import-json" type="button">Pulihkan JSON</button>
+    </div>
+    <div class="settings-backup-actions" style="margin-top:8px">
+      <button class="ghost" data-action="export-csv" type="button">Unduh CSV</button>
+      <button class="ghost" data-action="import-csv" type="button">Pulihkan CSV</button>
+    </div>
+    <p class="muted" style="font-size:11.5px;margin:12px 0 0;line-height:1.45">JSON = cadangan lengkap (disarankan). CSV = laporan untuk dibuka di Excel, bukan cadangan penuh.</p>
+  </div>
+</div>
 <div class="modal" id="familyModal" aria-hidden="true">
   <div class="sheet sweep-sheet" role="dialog" aria-modal="true" aria-labelledby="familyModalTitle" style="max-width:450px">
     <div class="row">
@@ -2055,7 +2055,7 @@ document.addEventListener('focusout',e=>{
     },100);
   }
 });
-const APP_VERSION='10.36', APP_RELEASE_NOTE='Impor Mutasi Rekening: unggah CSV/TXT/PDF mutasi bank atau e-wallet, edit baris, lalu simpan.';
+const APP_VERSION='10.37', APP_RELEASE_NOTE='Halaman Pengaturan ditata ulang: daftar berkelompok (Uang, Pencatatan, Tampilan, Data, Zona bahaya) dengan sub-sheet.';
 const KEY_TX='aruskas_transactions_v4_st', KEY_SC='aruskas_shortcuts_v3_fixed', KEY_CATMEM='aruskas_catmem_v1', KEY_POCKETMEM='aruskas_pocketmem_v1', KEY_TITLEMEM='aruskas_titlemem_v1', KEY_THEME='aruskas_theme_mode_v1', KEY_CATDEL='aruskas_deleted_categories_v1', KEY_CATREC='aruskas_category_records_v1', KEY_GEMINI_API='aruskas_gemini_api_key', KEY_POCKETS='aruskas_budget_pockets_v1', KEY_POCKET_TRANSFERS='aruskas_budget_transfers_v1', KEY_FREE_BALANCE_ADJUSTMENTS='aruskas_free_balance_adjustments_v1', KEY_SAVINGS='aruskas_savings_goals_v1', KEY_SHARE_WA='aruskas_share_wa_prefs_v1', KEY_ADD_ACTION='aruskas_add_action_v1', KEY_POCKET_ORDER='aruskas_pocket_order_v1', KEY_FREE_CUSTOM_CONFIG='aruskas_free_custom_config_v1', KEY_HOME_TX_LIMIT='aruskas_home_tx_limit_v1', KEY_HOME_DONUT_RANGE='aruskas_home_donut_range_v1';
 const savingsCore=window.AruskasSavings;
 let savingsFilter='active', selectedSavingsGoalId='', editingSavingsGoalId='', editingSavingsGoalReturn='';
@@ -8906,6 +8906,15 @@ $('importMutasiRows')?.addEventListener('change',e=>{
   else if(e.target.classList.contains('import-category')){row.category=e.target.value;}
   else if(e.target.classList.contains('import-pocket')){row.pocketId=e.target.value;}
 });
+/* settings v2: sheets with segmented choices close after a pick */
+document.addEventListener('click',e=>{
+  if(e.target.closest('#themeSeg [data-theme-mode]'))setTimeout(()=>closeModalLayer('themeSheetModal'),140);
+  else if(e.target.closest('#homeTxLimitSeg [data-home-limit]'))setTimeout(()=>closeModalLayer('homeLimitSheetModal'),140);
+  else if(e.target.closest('#addActionModeSeg [data-add-action-mode]'))setTimeout(()=>closeModalLayer('addActionSheetModal'),140);
+});
+$('backupSheetModal')?.addEventListener('click',e=>{
+  if(e.target.closest('[data-action="export-json"],[data-action="import-json"],[data-action="export-csv"],[data-action="import-csv"]'))setTimeout(()=>closeModalLayer('backupSheetModal'),250);
+});
 $('geminiApiKeyInput')?.addEventListener('input', e=>setGeminiApiKey(e.target.value));
 $('geminiApiKeyInput')?.addEventListener('change', e=>setGeminiApiKey(e.target.value));
 function checkUpdateNotice(){
@@ -9248,6 +9257,139 @@ function initShareWaHandlers(){
     const text=generateCustomWhatsAppRecap({periodLabel:period.label,targetDate:period.start,txList,pockets:getPockets(),includeTransactions:true,summary:sum(txList)});
     window.open('https://api.whatsapp.com/send?text='+encodeURIComponent(text),'_blank','noopener');
   });
+  
+  $('shareWaPeriodSeg')?.addEventListener('click', e => {
+    const btn = e.target.closest('[data-scope]');
+    if(!btn) return;
+    document.querySelectorAll('#shareWaPeriodSeg button').forEach(b => b.classList.toggle('active', b === btn));
+    setShareWaDatesFromScope(btn.dataset.scope);
+    updateShareWaPreview();
+  });
+  ['shareWaFrom','shareWaTo'].forEach(id=>$(id)?.addEventListener('change',()=>{
+    document.querySelectorAll('#shareWaPeriodSeg button').forEach(button=>button.classList.remove('active'));
+    updateShareWaCalendar();
+    updateShareWaPreview();
+  }));
+
+  $('shareWaCalendarToggle')?.addEventListener('click', ()=>{
+    setShareWaCalendarOpen($('shareWaCalendarPanel')?.hidden);
+  });
+
+  $('shareWaCalendarPanel')?.addEventListener('click', event=>{
+    const shortcut=event.target.closest('[data-sharewa-shortcut]');
+    if(shortcut){applyShareWaShortcut(shortcut.dataset.sharewaShortcut);return}
+    const day=event.target.closest('[data-sharewa-calendar-date]');
+    if(day){handleShareWaDateClick(day.dataset.sharewaCalendarDate);return}
+    const nav=event.target.closest('[data-sharewa-calendar-nav]');
+    if(nav){
+      shareWaCalendarCursor=new Date(shareWaCalendarCursor.getFullYear(),shareWaCalendarCursor.getMonth()+Number(nav.dataset.sharewaCalendarNav),1);
+      updateShareWaCalendar();
+      return;
+    }
+    const action=event.target.closest('[data-sharewa-calendar-action]');
+    if(!action)return;
+    if(action.dataset.sharewaCalendarAction==='reset'){
+      shareWaRangeSelecting=false;
+      setShareWaDatesFromScope('active');
+      $('shareWaPeriodActive')?.classList.add('active');
+      $('shareWaPeriodMonth')?.classList.remove('active');
+      updateShareWaPreview();
+      return;
+    }
+    if(action.dataset.sharewaCalendarAction==='close'){
+      setShareWaCalendarOpen(false);
+      return;
+    }
+  });
+
+  const shareWaGrid = $('shareWaCalendarGrid');
+  if(shareWaGrid){
+    attachCalendarSwipe(shareWaGrid, ()=>{
+      shareWaCalendarCursor=new Date(shareWaCalendarCursor.getFullYear(),shareWaCalendarCursor.getMonth()+1,1);
+      updateShareWaCalendar();
+    }, ()=>{
+      shareWaCalendarCursor=new Date(shareWaCalendarCursor.getFullYear(),shareWaCalendarCursor.getMonth()-1,1);
+      updateShareWaCalendar();
+    });
+  }
+  document.querySelectorAll('[name="shareWaMode"]').forEach(input=>input.addEventListener('change',updateShareWaPreview));
+  
+  ['shareWaIncSummary', 'shareWaIncPockets', 'shareWaIncCategories'].forEach(id => {
+    $(id)?.addEventListener('change', () => {
+      updateShareWaPocketListVisibility();
+      updateShareWaPreview();
+    });
+  });
+  
+  $('shareWaPocketCheckboxes')?.addEventListener('change', e => {
+    if(e.target.classList.contains('share-wa-pocket-cb')){
+      updateShareWaPreview();
+    }
+  });
+  
+  $('shareWaSelectAllPockets')?.addEventListener('click', () => {
+    const cbs = document.querySelectorAll('.share-wa-pocket-cb');
+    const allChecked = Array.from(cbs).every(cb => cb.checked);
+    cbs.forEach(cb => cb.checked = !allChecked);
+    $('shareWaSelectAllPockets').textContent = allChecked ? 'Pilih Semua' : 'Batal Semua';
+    updateShareWaPreview();
+  });
+  
+  $('shareWaNote')?.addEventListener('input', () => {
+    updateShareWaPreview();
+  });
+  
+  $('shareWaCopyBtn')?.addEventListener('click',()=>{
+    const text=$('shareWaPreview')?.value || '';
+    if(!text)return;
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(()=>{
+        toast('Teks rekap berhasil disalin ke clipboard! 📋');
+      }).catch(()=>{
+        const el=$('shareWaPreview');
+        if(el){ el.select(); document.execCommand('copy'); toast('Teks rekap berhasil disalin ke clipboard! 📋'); }
+      });
+    } else {
+      const el=$('shareWaPreview');
+      if(el){ el.select(); document.execCommand('copy'); toast('Teks rekap berhasil disalin ke clipboard! 📋'); }
+    }
+  });
+  
+  $('shareWaSendBtn')?.addEventListener('click',async()=>{
+    const text=$('shareWaPreview')?.value || '';
+    const data=getShareWaActiveData();
+    if(!text||!data.plan.valid)return;
+    if(data.mode==='pdf'){
+      const send=$('shareWaSendBtn');
+      send.disabled=true;
+      send.textContent='Membuat PDF…';
+      try{
+        const pdf=await window.ReceiptGallery.buildReceiptPdf(data.plan.receiptIds);
+        const from=$('shareWaFrom').value,to=$('shareWaTo').value;
+        const filename=`nota-${from}-sampai-${to}.pdf`;
+        const url=URL.createObjectURL(pdf);
+        const link=document.createElement('a');link.href=url;link.download=filename;document.body.appendChild(link);link.click();link.remove();
+        setTimeout(()=>URL.revokeObjectURL(url),30000);
+        closeModalLayer('shareWaModal');
+        toast(`${data.plan.receiptIds.length} nota disimpan sebagai PDF.`);
+      }catch(error){console.error('[ArusKas] PDF nota gagal dibuat:',error);toast('PDF gagal dibuat: '+(error.message||error))}
+      finally{send.disabled=false;send.textContent='Unduh PDF nota'}
+      return;
+    }
+    if(data.mode==='list'){
+      window.open('https://api.whatsapp.com/send?text='+encodeURIComponent(text),'_blank');
+      closeModalLayer('shareWaModal');
+      return;
+    }
+    const files=shareWaPreparedFiles;
+    if(!files.length||files.length!==data.plan.receiptIds.length)return;
+    try{
+      const result=await window.ReceiptGallery.shareSelectedReceipts(files,text,navigator);
+      if(result==='unsupported')openReceiptShareFallback(files,text);
+      else if(result==='shared')closeModalLayer('shareWaModal');
+    }catch(error){console.warn('[ArusKas] Berbagi foto gagal:',error);openReceiptShareFallback(files,text)}
+  });
+}
 
 async function runLocalAiExpenseRevision(){
   if(!hasConfiguredCustomAi() && !getGeminiApiKey()) return { checkedCount: 0, updatedCount: 0 };
@@ -9456,139 +9598,6 @@ async function probeAiUsage(){
   }finally{
     if(btn)btn.disabled=false;
   }
-}
-  
-  $('shareWaPeriodSeg')?.addEventListener('click', e => {
-    const btn = e.target.closest('[data-scope]');
-    if(!btn) return;
-    document.querySelectorAll('#shareWaPeriodSeg button').forEach(b => b.classList.toggle('active', b === btn));
-    setShareWaDatesFromScope(btn.dataset.scope);
-    updateShareWaPreview();
-  });
-  ['shareWaFrom','shareWaTo'].forEach(id=>$(id)?.addEventListener('change',()=>{
-    document.querySelectorAll('#shareWaPeriodSeg button').forEach(button=>button.classList.remove('active'));
-    updateShareWaCalendar();
-    updateShareWaPreview();
-  }));
-
-  $('shareWaCalendarToggle')?.addEventListener('click', ()=>{
-    setShareWaCalendarOpen($('shareWaCalendarPanel')?.hidden);
-  });
-
-  $('shareWaCalendarPanel')?.addEventListener('click', event=>{
-    const shortcut=event.target.closest('[data-sharewa-shortcut]');
-    if(shortcut){applyShareWaShortcut(shortcut.dataset.sharewaShortcut);return}
-    const day=event.target.closest('[data-sharewa-calendar-date]');
-    if(day){handleShareWaDateClick(day.dataset.sharewaCalendarDate);return}
-    const nav=event.target.closest('[data-sharewa-calendar-nav]');
-    if(nav){
-      shareWaCalendarCursor=new Date(shareWaCalendarCursor.getFullYear(),shareWaCalendarCursor.getMonth()+Number(nav.dataset.sharewaCalendarNav),1);
-      updateShareWaCalendar();
-      return;
-    }
-    const action=event.target.closest('[data-sharewa-calendar-action]');
-    if(!action)return;
-    if(action.dataset.sharewaCalendarAction==='reset'){
-      shareWaRangeSelecting=false;
-      setShareWaDatesFromScope('active');
-      $('shareWaPeriodActive')?.classList.add('active');
-      $('shareWaPeriodMonth')?.classList.remove('active');
-      updateShareWaPreview();
-      return;
-    }
-    if(action.dataset.sharewaCalendarAction==='close'){
-      setShareWaCalendarOpen(false);
-      return;
-    }
-  });
-
-  const shareWaGrid = $('shareWaCalendarGrid');
-  if(shareWaGrid){
-    attachCalendarSwipe(shareWaGrid, ()=>{
-      shareWaCalendarCursor=new Date(shareWaCalendarCursor.getFullYear(),shareWaCalendarCursor.getMonth()+1,1);
-      updateShareWaCalendar();
-    }, ()=>{
-      shareWaCalendarCursor=new Date(shareWaCalendarCursor.getFullYear(),shareWaCalendarCursor.getMonth()-1,1);
-      updateShareWaCalendar();
-    });
-  }
-  document.querySelectorAll('[name="shareWaMode"]').forEach(input=>input.addEventListener('change',updateShareWaPreview));
-  
-  ['shareWaIncSummary', 'shareWaIncPockets', 'shareWaIncCategories'].forEach(id => {
-    $(id)?.addEventListener('change', () => {
-      updateShareWaPocketListVisibility();
-      updateShareWaPreview();
-    });
-  });
-  
-  $('shareWaPocketCheckboxes')?.addEventListener('change', e => {
-    if(e.target.classList.contains('share-wa-pocket-cb')){
-      updateShareWaPreview();
-    }
-  });
-  
-  $('shareWaSelectAllPockets')?.addEventListener('click', () => {
-    const cbs = document.querySelectorAll('.share-wa-pocket-cb');
-    const allChecked = Array.from(cbs).every(cb => cb.checked);
-    cbs.forEach(cb => cb.checked = !allChecked);
-    $('shareWaSelectAllPockets').textContent = allChecked ? 'Pilih Semua' : 'Batal Semua';
-    updateShareWaPreview();
-  });
-  
-  $('shareWaNote')?.addEventListener('input', () => {
-    updateShareWaPreview();
-  });
-  
-  $('shareWaCopyBtn')?.addEventListener('click',()=>{
-    const text=$('shareWaPreview')?.value || '';
-    if(!text)return;
-    if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(text).then(()=>{
-        toast('Teks rekap berhasil disalin ke clipboard! 📋');
-      }).catch(()=>{
-        const el=$('shareWaPreview');
-        if(el){ el.select(); document.execCommand('copy'); toast('Teks rekap berhasil disalin ke clipboard! 📋'); }
-      });
-    } else {
-      const el=$('shareWaPreview');
-      if(el){ el.select(); document.execCommand('copy'); toast('Teks rekap berhasil disalin ke clipboard! 📋'); }
-    }
-  });
-  
-  $('shareWaSendBtn')?.addEventListener('click',async()=>{
-    const text=$('shareWaPreview')?.value || '';
-    const data=getShareWaActiveData();
-    if(!text||!data.plan.valid)return;
-    if(data.mode==='pdf'){
-      const send=$('shareWaSendBtn');
-      send.disabled=true;
-      send.textContent='Membuat PDF…';
-      try{
-        const pdf=await window.ReceiptGallery.buildReceiptPdf(data.plan.receiptIds);
-        const from=$('shareWaFrom').value,to=$('shareWaTo').value;
-        const filename=`nota-${from}-sampai-${to}.pdf`;
-        const url=URL.createObjectURL(pdf);
-        const link=document.createElement('a');link.href=url;link.download=filename;document.body.appendChild(link);link.click();link.remove();
-        setTimeout(()=>URL.revokeObjectURL(url),30000);
-        closeModalLayer('shareWaModal');
-        toast(`${data.plan.receiptIds.length} nota disimpan sebagai PDF.`);
-      }catch(error){console.error('[ArusKas] PDF nota gagal dibuat:',error);toast('PDF gagal dibuat: '+(error.message||error))}
-      finally{send.disabled=false;send.textContent='Unduh PDF nota'}
-      return;
-    }
-    if(data.mode==='list'){
-      window.open('https://api.whatsapp.com/send?text='+encodeURIComponent(text),'_blank');
-      closeModalLayer('shareWaModal');
-      return;
-    }
-    const files=shareWaPreparedFiles;
-    if(!files.length||files.length!==data.plan.receiptIds.length)return;
-    try{
-      const result=await window.ReceiptGallery.shareSelectedReceipts(files,text,navigator);
-      if(result==='unsupported')openReceiptShareFallback(files,text);
-      else if(result==='shared')closeModalLayer('shareWaModal');
-    }catch(error){console.warn('[ArusKas] Berbagi foto gagal:',error);openReceiptShareFallback(files,text)}
-  });
 }
 
 async function downloadWorkReport(){
@@ -10293,6 +10302,14 @@ document.addEventListener('click',e=>{
   if(act==='close-paste-mutasi'){closeModalLayer('pasteMutasiModal');return}
   if(act==='open-import-mutasi'){openImportMutasiModal();return}
   if(act==='close-import-mutasi'){closeModalLayer('importMutasiModal');return}
+  if(act==='close-sheet'){const sheetId=btn.dataset.sheet||'';if(sheetId)closeModalLayer(sheetId);return}
+  if(act==='open-savings-manager'){renderSavingsSettingsManager();openModalLayer('savingsManagerModal');return}
+  if(act==='open-cat-manager'){renderCatManager();openModalLayer('catManagerModal');return}
+  if(act==='open-shortcut-manager'){renderSC();openModalLayer('shortcutManagerModal');return}
+  if(act==='open-theme-sheet'){openModalLayer('themeSheetModal');return}
+  if(act==='open-home-limit-sheet'){openModalLayer('homeLimitSheetModal');return}
+  if(act==='open-add-action-sheet'){openModalLayer('addActionSheetModal');return}
+  if(act==='open-backup-sheet'){openModalLayer('backupSheetModal');return}
   if(act==='open-family-modal'){openFamilyModal();return}
   if(act==='close-family-modal'){closeModalLayer('familyModal');return}
   if(act==='use-quick-template'){const cmd=btn.dataset.cmd||'';if(btn.dataset.instant==='1'){addFrom('quickInput',cmd);}else{const qi=$('quickInput');if(qi){qi.value=cmd;qi.focus();pratinjau('quickInput','quickPreview');}}return}
