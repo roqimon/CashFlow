@@ -22,6 +22,12 @@
   const PENDING_RECEIPTS='aruskas_sync_pending_receipts_v1';
   const PENDING_RECEIPT_DELETES='aruskas_sync_deleted_receipts_v1';
   const KNOWN_IDS='aruskas_sync_known_ids_v1';
+  // API_BASE dipakai kemasan APK (origin https://localhost) supaya request akun/AI tetap ke server produksi.
+  const API_BASE=String(((root.__APP_CONFIG__||{}).API_BASE)||'').replace(/\/+$/,'');
+  const TOKEN_KEY='aruskas_api_token_v1';
+  const getApiToken=()=>{try{return localStorage.getItem(TOKEN_KEY)||''}catch{return ''}};
+  const setApiToken=value=>{try{if(value)localStorage.setItem(TOKEN_KEY,value);else localStorage.removeItem(TOKEN_KEY)}catch{}};
+  const apiUrl=path=>`${API_BASE}/api/account/${path}`;
   const DB_NAME='aruskas_account_cache_v1';
   let user=null, busy=false, applying=false, timer=null, dbPromise=null;
 
@@ -36,9 +42,17 @@
   const serverCall=async(path,{method='GET',body}={})=>{
     const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);
     try{
-      const response=await fetch(`/api/account/${path}`,{method,credentials:'same-origin',headers:body?{'Content-Type':'application/json'}:undefined,body:body?JSON.stringify(body):undefined,cache:'no-store',signal:controller.signal});
+      const headers={};
+      if(body)headers['Content-Type']='application/json';
+      const token=getApiToken();
+      if(token)headers.Authorization=`Bearer ${token}`;
+      const response=await fetch(apiUrl(path),{method,credentials:API_BASE?'omit':'same-origin',headers:Object.keys(headers).length?headers:undefined,body:body?JSON.stringify(body):undefined,cache:'no-store',signal:controller.signal});
       const data=await response.json().catch(()=>({error:'Respons server tidak terbaca.'}));
-      if(!response.ok)throw new Error(data.error||'Permintaan gagal.');
+      if(!response.ok){
+        if(response.status===401&&token)setApiToken('');
+        throw new Error(data.error||'Permintaan gagal.');
+      }
+      if(data&&data.authenticated&&typeof data.token==='string'&&data.token)setApiToken(data.token);
       return data;
     }finally{clearTimeout(timeout)}
   };
@@ -311,7 +325,8 @@
     for(const r of remoteList){
       if(localById.has(String(r.id)))continue;
       try{
-        const res=await fetch(`/api/account/receipts/${encodeURIComponent(r.id)}`,{credentials:'same-origin',cache:'no-store'});
+        const rToken=getApiToken();
+        const res=await fetch(apiUrl(`receipts/${encodeURIComponent(r.id)}`),{credentials:API_BASE?'omit':'same-origin',headers:rToken?{Authorization:`Bearer ${rToken}`}:undefined,cache:'no-store'});
         if(!res.ok)continue;
         const blob=await res.blob();
         await root.ReceiptStore.put({id:r.id,blob,mimeType:r.mimeType||blob.type||'image/jpeg',fileName:r.fileName||'',title:r.title||'Nota',capturedAt:r.capturedAt||r.createdAt||new Date().toISOString(),categoryNames:r.categoryNames||[],transactionIds:r.transactionIds||[]});
@@ -458,12 +473,12 @@
     let serverAnswered=false;
     try{const check=await serverCall('check',{method:'POST',body:{}});serverAnswered=true;if(check.authenticated){await activateAccount(check);return}}
     catch(error){if(navigator.onLine)setMessage(error.message,'error')}
-    if(serverAnswered){localStorage.removeItem(USER_KEY);user=null;renderUser()}
+    if(serverAnswered){localStorage.removeItem(USER_KEY);setApiToken('');user=null;renderUser()}
     const cached=readJson(USER_KEY,null);
     if(cached&&localStorage.getItem(OWNER_KEY)===cached.id){user=cached;renderUser();setMessage('Offline · data tersimpan di HP dan menunggu koneksi untuk sinkron.','warning')}
   }
   async function submitFormWithToken(form,route,extra){const body={...Object.fromEntries(new FormData(form).entries()),...extra};busy=true;renderUser();try{const result=await serverCall(route,{method:'POST',body});setMessage(result.message,'success');form.reset();form.hidden=true;if(route==='reset')setAccountFormMode('login');const url=new URL(location.href);url.searchParams.delete('account_token');url.searchParams.delete('account_action');history.replaceState({},'',url.pathname+url.search+url.hash)}catch(error){setMessage(error.message,'error')}finally{busy=false;renderUser()}}
-  async function logout(route){if(!user)return;busy=true;renderUser();try{await serverCall(route,{method:'POST',body:{}});user=null;localStorage.removeItem(USER_KEY);if(el('accountOnboarding'))el('accountOnboarding').hidden=true;if(el('accountNewUserOnboarding'))el('accountNewUserOnboarding').hidden=true;setMessage('Keluar berhasil. Data yang sudah tersimpan di HP tetap tersedia di perangkat ini.','success')}catch(error){setMessage(error.message,'error')}finally{busy=false;renderUser()}}
+  async function logout(route){if(!user)return;busy=true;renderUser();try{await serverCall(route,{method:'POST',body:{}});user=null;setApiToken('');localStorage.removeItem(USER_KEY);if(el('accountOnboarding'))el('accountOnboarding').hidden=true;if(el('accountNewUserOnboarding'))el('accountNewUserOnboarding').hidden=true;setMessage('Keluar berhasil. Data yang sudah tersimpan di HP tetap tersedia di perangkat ini.','success')}catch(error){setMessage(error.message,'error')}finally{busy=false;renderUser()}}
   const FAMILY_CACHE_KEY='aruskas_family_ledger_cache_v1';
   const FAMILY_PREFS_KEY='aruskas_family_prefs_v1';
   function getFamilyLedgerCache(){return readJson(FAMILY_CACHE_KEY,null)}

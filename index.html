@@ -2163,14 +2163,14 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
 <script src="./receipt-analysis.js?v=20261212.1"></script>
 <script src="./mutation-import.js?v=1"></script>
 <script src="./shortcut-date.js?v=20261212.2"></script>
-<script src="./account-client.js?v=20261213.1"></script>
+<script src="./account-client.js?v=20261218.1"></script>
 <script>
 (function(){
 'use strict';
 let deferredInstallPrompt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e;window.__deferredInstallPrompt=e;window.dispatchEvent(new Event('aruskas-install-available'));const b=document.getElementById('installBtn');if(b)b.style.display='block'});window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;window.__deferredInstallPrompt=null;window.dispatchEvent(new Event('aruskas-installed'));const b=document.getElementById('installBtn');if(b)b.style.display='none';if(typeof toast==='function')toast('ArusKas sudah dipasang di HP.')});
 if('serviceWorker' in navigator){
   navigator.serviceWorker.addEventListener('controllerchange',()=>{/* do not auto reload on background controller change */});
-  window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js?v=20261207.6').then(reg=>{reg.update()}).catch(()=>{})});
+  window.addEventListener('load',()=>{if(window.__APP_CONFIG__&&window.__APP_CONFIG__.NATIVE)return;navigator.serviceWorker.register('./sw.js?v=20261207.6').then(reg=>{reg.update()}).catch(()=>{})});
 }
 if(window.visualViewport){
   const onVPChange=()=>{
@@ -2191,7 +2191,7 @@ document.addEventListener('focusout',e=>{
   }
 });
 document.addEventListener('focusin',e=>{const el=e.target;if(!el||!el.matches||!el.matches('input:not([type=checkbox]):not([type=radio]),textarea,select'))return;setTimeout(()=>{if(document.activeElement!==el)return;try{const r=el.getBoundingClientRect();const vh=window.visualViewport?window.visualViewport.height:window.innerHeight;if(r.bottom>vh-10)el.scrollIntoView({block:'center',behavior:'smooth'});}catch(_){}},280);});
-const APP_VERSION='10.53', APP_RELEASE_NOTE='Tanggal transaksi dari notifikasi bank/e-wallet (tgl 15/12/2026, 14-12-2026, 12 Des 2026) kini ikut tercatat, bukan selalu hari ini; tanggal masa depan/tidak valid diabaikan.';
+const APP_VERSION='10.54', APP_RELEASE_NOTE='Dukungan kemasan APK Android: akun/AI tersambung ke server produksi lewat token, plus jembatan native untuk unduh cadangan, cetak PDF, notifikasi pengingat, dan bagikan WhatsApp.';
 const KEY_TX='aruskas_transactions_v4_st', KEY_SC='aruskas_shortcuts_v3_fixed', KEY_CATMEM='aruskas_catmem_v1', KEY_POCKETMEM='aruskas_pocketmem_v1', KEY_TITLEMEM='aruskas_titlemem_v1', KEY_THEME='aruskas_theme_mode_v1', KEY_CATDEL='aruskas_deleted_categories_v1', KEY_CATREC='aruskas_category_records_v1', KEY_GEMINI_API='aruskas_gemini_api_key', KEY_POCKETS='aruskas_budget_pockets_v1', KEY_POCKET_TRANSFERS='aruskas_budget_transfers_v1', KEY_FREE_BALANCE_ADJUSTMENTS='aruskas_free_balance_adjustments_v1', KEY_SAVINGS='aruskas_savings_goals_v1', KEY_SHARE_WA='aruskas_share_wa_prefs_v1', KEY_ADD_ACTION='aruskas_add_action_v1', KEY_POCKET_ORDER='aruskas_pocket_order_v1', KEY_FREE_CUSTOM_CONFIG='aruskas_free_custom_config_v1', KEY_HOME_TX_LIMIT='aruskas_home_tx_limit_v1', KEY_HOME_DONUT_RANGE='aruskas_home_donut_range_v1';
 const savingsCore=window.AruskasSavings;
 let savingsFilter='active', selectedSavingsGoalId='', editingSavingsGoalId='', editingSavingsGoalReturn='';
@@ -3586,7 +3586,7 @@ window.addEventListener('popstate',e=>{if(closeActiveLayer())return;const fallba
 function updateBackButton(){const b=$('backBtn');const openModal=document.querySelector('.modal.active');b.classList.toggle('visible',page!=='home'||!!openModal||selectMode||pocketSelectMode||scSelectMode||catSelectMode)}
 function isStandalone(){return window.matchMedia?.('(display-mode: standalone)').matches||window.matchMedia?.('(display-mode: fullscreen)').matches||window.navigator.standalone===true}
 function updateNativeHint(){const hint=$('nativeHint');if(!hint)return;hint.textContent=isStandalone()?'Aplikasi berjalan dalam mode layar utama. URL bar browser sudah tidak tampil.':'Agar tampil tanpa URL bar dan navigasi peramban, pasang aplikasi ke layar utama. Jika tombol Pasang tidak muncul, gunakan menu peramban lalu pilih Tambahkan ke layar utama.'}
-function updateInstallCard(){const card=$('installCard');if(!card)return;try{if(isStandalone()){card.hidden=true;return}const dis=Number(localStorage.getItem('aruskas_install_dismissed_v1')||0);if(dis&&(Date.now()-dis)<7*86400000){card.hidden=true;return}const ios=/iphone|ipad|ipod/i.test(navigator.userAgent||'')&&!window.MSStream;const hasPrompt=!!window.__deferredInstallPrompt;if(!hasPrompt&&!ios){card.hidden=true;return}const btn=$('installCardBtn'),sub=$('installCardSub');if(btn)btn.textContent=hasPrompt?'Pasang':'Lihat cara';if(sub)sub.textContent=hasPrompt?'Buka dari layar utama, tanpa alamat browser, tetap jalan saat offline.':'Lewat Safari: ketuk Bagikan lalu "Tambah ke Layar Utama".';card.hidden=false}catch(_){card.hidden=true}}async function promptInstallApp(){const ev=window.__deferredInstallPrompt;if(ev&&typeof ev.prompt==='function'){try{await ev.prompt();const pick=await ev.userChoice;window.__deferredInstallPrompt=null;updateInstallCard();if(pick&&pick.outcome==='accepted'&&typeof toast==='function')toast('Menyiapkan ArusKas untuk dipasang…')}catch(_){updateInstallCard()}return}openModalLayer('installHelpSheet')}function dismissInstallCard(){try{localStorage.setItem('aruskas_install_dismissed_v1',String(Date.now()))}catch(_){}const c=$('installCard');if(c)c.hidden=true}function initInstallCard(){updateInstallCard();window.addEventListener('aruskas-install-available',updateInstallCard);window.addEventListener('aruskas-installed',updateInstallCard)}
+function updateInstallCard(){const card=$('installCard');if(!card)return;try{if(window.__APP_CONFIG__&&window.__APP_CONFIG__.NATIVE){card.hidden=true;return}if(isStandalone()){card.hidden=true;return}const dis=Number(localStorage.getItem('aruskas_install_dismissed_v1')||0);if(dis&&(Date.now()-dis)<7*86400000){card.hidden=true;return}const ios=/iphone|ipad|ipod/i.test(navigator.userAgent||'')&&!window.MSStream;const hasPrompt=!!window.__deferredInstallPrompt;if(!hasPrompt&&!ios){card.hidden=true;return}const btn=$('installCardBtn'),sub=$('installCardSub');if(btn)btn.textContent=hasPrompt?'Pasang':'Lihat cara';if(sub)sub.textContent=hasPrompt?'Buka dari layar utama, tanpa alamat browser, tetap jalan saat offline.':'Lewat Safari: ketuk Bagikan lalu "Tambah ke Layar Utama".';card.hidden=false}catch(_){card.hidden=true}}async function promptInstallApp(){const ev=window.__deferredInstallPrompt;if(ev&&typeof ev.prompt==='function'){try{await ev.prompt();const pick=await ev.userChoice;window.__deferredInstallPrompt=null;updateInstallCard();if(pick&&pick.outcome==='accepted'&&typeof toast==='function')toast('Menyiapkan ArusKas untuk dipasang…')}catch(_){updateInstallCard()}return}openModalLayer('installHelpSheet')}function dismissInstallCard(){try{localStorage.setItem('aruskas_install_dismissed_v1',String(Date.now()))}catch(_){}const c=$('installCard');if(c)c.hidden=true}function initInstallCard(){updateInstallCard();window.addEventListener('aruskas-install-available',updateInstallCard);window.addEventListener('aruskas-installed',updateInstallCard)}
 /* ===== v10.48: pengingat cadangan, pengingat harian, laporan PDF ===== */
 function backupLastAt(){try{return Number(localStorage.getItem('aruskas_last_backup_v1')||0)}catch(_){return 0}}
 function updateBackupReminder(){
@@ -3620,9 +3620,14 @@ function renderReminderSheet(){
 async function saveReminderSettings(){
   const en=!!($('reminderEnabled')?.checked); let time=($('reminderTime')?.value||'20:00'); if(!/^\d{2}:\d{2}$/.test(time))time='20:00';
   if(en){
-    if(!('Notification' in window)){toast('Browser ini tidak mendukung notifikasi.');return}
-    if(Notification.permission==='default'){try{await Notification.requestPermission()}catch(_){}}
-    if(Notification.permission!=='granted'){toast('Izin notifikasi belum diberikan browser.');return}
+    if(window.AruskasNative&&typeof window.AruskasNative.requestNotify==='function'){
+      const allowed=await window.AruskasNative.requestNotify().catch(()=>false);
+      if(!allowed){toast('Izin notifikasi belum diberikan.');return}
+    }else{
+      if(!('Notification' in window)){toast('Browser ini tidak mendukung notifikasi.');return}
+      if(Notification.permission==='default'){try{await Notification.requestPermission()}catch(_){}}
+      if(Notification.permission!=='granted'){toast('Izin notifikasi belum diberikan browser.');return}
+    }
   }
   const prev=readReminder()||{};
   writeReminder({enabled:en,time,lastDate:prev.lastDate||''});
@@ -3632,6 +3637,7 @@ async function saveReminderSettings(){
 async function fireDailyReminder(){
   try{
     const opts={body:'Catat pengeluaran hari ini biar catatan tetap rapi.',icon:'./icons/icon-192-v3.png',badge:'./icons/icon-192-v3.png',tag:'aruskas-daily'};
+    if(window.AruskasNative&&typeof window.AruskasNative.notify==='function'){if(await window.AruskasNative.notify('Aruskas — waktunya catat',opts.body))return}
     const reg=(navigator.serviceWorker&&navigator.serviceWorker.controller)?await navigator.serviceWorker.ready:null;
     if(reg&&reg.showNotification){await reg.showNotification('ArusKas — waktunya catat',opts)}
     else{new Notification('ArusKas — waktunya catat',opts)}
@@ -3647,6 +3653,7 @@ function checkDailyReminderNow(){
   if(diff>=0&&diff<4*3600000){fireDailyReminder();const nxt=readReminder()||c;nxt.lastDate=today;try{localStorage.setItem(REMINDER_KEY,JSON.stringify(nxt))}catch(_){}}
 }
 function scheduleDailyReminder(){
+  if(window.AruskasNative&&typeof window.AruskasNative.scheduleDaily==='function'){try{if(window.AruskasNative.scheduleDaily(readReminder()))return}catch(_){}}
   if(reminderTimer){clearTimeout(reminderTimer);reminderTimer=null}
   const c=readReminder(); if(!c)return;
   const now=new Date(); const parts=(c.time||'20:00').split(':').map(Number);
@@ -3695,7 +3702,7 @@ function exportReportPDF(){
     document.body.appendChild(f);
     const d=f.contentDocument||f.contentWindow.document;
     d.open(); d.write(html); d.close();
-    setTimeout(()=>{ try{ f.contentWindow.focus(); f.contentWindow.print(); }catch(err){ toast('Gagal membuka dialog cetak.'); } setTimeout(()=>{ try{f.remove()}catch(_){} }, 60000); }, 380);
+    setTimeout(()=>{ try{ if(window.AruskasNative&&typeof window.AruskasNative.printHtml==='function'&&window.AruskasNative.printHtml(html)){ setTimeout(()=>{ try{f.remove()}catch(_){} }, 60000); return; } f.contentWindow.focus(); f.contentWindow.print(); }catch(err){ toast('Gagal membuka dialog cetak.'); } setTimeout(()=>{ try{f.remove()}catch(_){} }, 60000); }, 380);
     toast('Pilih "Simpan sebagai PDF" pada dialog cetak.');
   }catch(err){ toast('Laporan PDF belum bisa dibuat.'); }
 }
@@ -5942,6 +5949,7 @@ function fillSC(s={}){$('scId').value=s.id||'';$('scCode').value=s.code||'';$('s
 function clearShortcutForm(){fillSC({})}
 function downloadFile(content, fileName, contentType) {
   try {
+    if(window.AruskasNative&&typeof window.AruskasNative.download==='function'&&window.AruskasNative.download(content,fileName,contentType))return true;
     const a = document.createElement('a');
     const file = new Blob([content], { type: contentType });
     a.href = URL.createObjectURL(file);

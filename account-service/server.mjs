@@ -37,6 +37,22 @@ const DEFAULT_INCOME_CATS = ['Gaji', 'Usaha & Jualan', 'Bonus', 'Pemasukan'];
 const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 8, idleTimeoutMillis: 30000 });
 let mailer;
 const SECURE_COOKIE = new URL(APP_ORIGIN).protocol === 'https:';
+// Origin tambahan (APK Capacitor: https://localhost) untuk CORS + Bearer token.
+const EXTRA_ORIGINS = String(process.env.EXTRA_ORIGINS || '').split(',').map(item => item.trim()).filter(Boolean);
+const ALLOWED_ORIGINS = new Set([APP_ORIGIN, ...EXTRA_ORIGINS]);
+const isAllowedOrigin = origin => !!origin && ALLOWED_ORIGINS.has(origin);
+const isExtraOrigin = origin => isAllowedOrigin(origin) && origin !== APP_ORIGIN;
+function applyCors(req, res) {
+  const origin = String(req.headers.origin || '');
+  if (!isAllowedOrigin(origin)) return false;
+  res.setHeader('Access-Control-Allow-Origin', origin);
+  res.setHeader('Vary', 'Origin');
+  res.setHeader('Access-Control-Allow-Credentials', 'true');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
+  res.setHeader('Access-Control-Max-Age', '86400');
+  return true;
+}
 
 const sha256 = value => createHash('sha256').update(String(value)).digest('hex');
 const opaqueToken = () => randomBytes(32).toString('base64url');
@@ -53,6 +69,11 @@ function cookieOptions() {
 function setSession(res, token) { res.setHeader('Set-Cookie', `aruskas_session=${token}; ${cookieOptions()}`); }
 function clearSession(res) { res.setHeader('Set-Cookie', `aruskas_session=; Path=/; HttpOnly;${SECURE_COOKIE ? ' Secure;' : ''} SameSite=Lax; Max-Age=0`); }
 function requestToken(req) {
+  const auth = String(req.headers.authorization || '');
+  if (auth.toLowerCase().startsWith('bearer ')) {
+    const bearer = auth.slice(7).trim();
+    if (bearer) return bearer;
+  }
   const part = String(req.headers.cookie || '').split(';').map(x => x.trim()).find(x => x.startsWith('aruskas_session='));
   return part ? part.slice('aruskas_session='.length) : '';
 }
@@ -148,7 +169,7 @@ async function currentAccount(req) {
   return rows[0] || null;
 }
 function requireSameOrigin(req) {
-  if (req.headers.origin !== APP_ORIGIN) throw Object.assign(new Error('Asal permintaan tidak valid.'), { status: 403 });
+  if (!isAllowedOrigin(req.headers.origin)) throw Object.assign(new Error('Asal permintaan tidak valid.'), { status: 403 });
 }
 function validateTransaction(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
@@ -901,6 +922,8 @@ async function familyGet(accountId, res) {
 }
 
 async function handle(req, res) {
+  applyCors(req, res);
+  if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return; }
   const url = new URL(req.url, APP_ORIGIN);
   if (url.pathname === '/health') return json(res, 200, { ok: true, service: 'cashflow-account' });
   if (!url.pathname.startsWith('/api/account/')) return json(res, 404, { error: 'Rute tidak ditemukan.' });
@@ -1298,7 +1321,8 @@ async function handle(req, res) {
       const token = opaqueToken();
       await pool.query('INSERT INTO cashflow_sessions(token_hash, account_id, expires_at) VALUES ($1, $2, now() + interval \'30 days\')', [tokenHash(token), account.id]);
       setSession(res, token);
-      return json(res, 200, { authenticated: true, id: account.id, email: account.email });
+      // Aplikasi (origin tambahan) memakai Bearer token; web tetap memakai cookie HttpOnly.
+      return json(res, 200, { authenticated: true, id: account.id, email: account.email, ...(isExtraOrigin(req.headers.origin) ? { token } : {}) });
     }
     if (route === 'check') {
       const account = await currentAccount(req);
