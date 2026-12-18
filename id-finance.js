@@ -158,6 +158,15 @@
     const raw = String(text || '').toLowerCase();
     const list = Array.isArray(wallets) && wallets.length ? wallets : getWallets();
     const byType = type => list.find(w => w.type === type)?.id || list[0]?.id || 'wallet-cash';
+    const EW_RE = /\b(gopay|ovo|dana|shopeepay|spay|linkaja|isaku)\b/i;
+    const BANK_RE = /\b(bca|bri|bni|mandiri|bsi|cimb|permata|danamon|jago|seabank|blu|livin|brimo|jenius|m-?banking|mbanking)\b/i;
+    // Awalan notifikasi ("BNI: …", "DANA: …") = sumber dompet paling kuat
+    // (mengalahkan nama dompet lain yang kebetulan disebut, mis. "tunai").
+    const prefix = raw.match(/^\s*(?:notif(?:ikasi)?\s*)?([a-z][a-z0-9.&-]{1,24})\s*[:\-\u2013]/);
+    if (prefix && prefix[1]) {
+      if (BANK_RE.test(prefix[1])) return byType('bank');
+      if (EW_RE.test(prefix[1])) return byType('ewallet');
+    }
     for (const w of list) {
       const wName = w.name.toLowerCase();
       if (wName.length >= 3 && new RegExp(`\\b${wName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(raw)) {
@@ -265,34 +274,71 @@
   function parseBankOrQrisText(raw) {
     const text = String(raw || '').replace(/\s+/g, ' ').trim();
     if (!text) return null;
-    const amtMatch = text.match(/(?:rp\.?|idr)\s*(\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?)/i);
-    if (!amtMatch) return null;
-    let numStr = amtMatch[1];
-    // Handle Indonesian formatting like 45.000,00 or 45,000.00
-    if (/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(numStr)) {
-      numStr = numStr.replace(/\./g, '').replace(',', '.');
-    } else if (/^\d{1,3}(,\d{3})+(\.\d{1,2})?$/.test(numStr)) {
-      numStr = numStr.replace(/,/g, '');
-    } else {
-      numStr = numStr.replace(/\./g, '').replace(',', '.');
-    }
-    const amount = Math.round(parseFloat(numStr) || 0);
-    if (amount <= 0) return null;
 
-    const isIncome = /\b(masuk|diterima|kredit|transfer dari|dari\s+[a-z]|cashback|top\s?up berhasil dari)\b/i.test(text) && !/\b(pembayaran|qris|bayar|ke\s+|merchant)\b/i.test(text);
-    let merchant = '';
-    const merchantMatch = text.match(/(?:merchant|toko|di|ke|kepada|penerima)\s+([A-Za-z0-9\s.&'_-]{2,40}?)(?=\s+(?:via|ref|berhasil|sukses|pada|sebesar|nominal|rp|idr|tgl|tanggal|jam|\d{2}[\/-])|\s*$)/i);
-    if (merchantMatch && merchantMatch[1]) {
-      merchant = merchantMatch[1].replace(/\b(?:pt|cv|tbk|rek|rekening|berhasil|sukses)\b/gi, '').trim();
+    const toAmount = numStr => {
+      let s = numStr;
+      // Format Indonesia (45.000,00) atau internasional (45,000.00).
+      if (/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(s)) s = s.replace(/\./g, '').replace(',', '.');
+      else if (/^\d{1,3}(,\d{3})+(\.\d{1,2})?$/.test(s)) s = s.replace(/,/g, '');
+      else s = s.replace(/\./g, '').replace(',', '.');
+      return Math.round(parseFloat(s) || 0);
+    };
+    // Kumpulkan semua nominal Rp/IDR; nominal saldo ("Saldo kini Rp …") dilewati
+    // selama ada nominal transaksi lain di teks yang sama.
+    const amtRe = /(?:rp\.?|idr)\s*(\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?)/ig;
+    const candidates = [];
+    let mm;
+    while ((mm = amtRe.exec(text))) {
+      const before = text.slice(Math.max(0, mm.index - 28), mm.index).toLowerCase();
+      const after = text.slice(mm.index + mm[0].length, mm.index + mm[0].length + 18).toLowerCase();
+      const isBalance = /\b(saldo|balance)\b/.test(before) || /^\s*[),-]?\s*(?:adalah\s+|jadi\s+)?(?:saldo|sisa\s+saldo)\b/.test(after);
+      const amount = toAmount(mm[1]);
+      if (amount > 0) candidates.push({ amount, balance: isBalance });
     }
-    if (!merchant) merchant = isIncome ? 'Transfer Masuk' : 'Pembayaran QRIS';
+    if (!candidates.length) return null;
+    const amount = (candidates.find(c => !c.balance) || candidates[0]).amount;
+
+    // "kartu kredit" adalah transaksi keluar, bukan pemasukan.
+    const dirText = text.replace(/\bkartu\s+kredit\b/gi, 'kartu');
+    const PAY_WORDS = /\b(pembayaran|bayar|membayar|dibayar|pembelian|belanja|berbelanja|qris|kirim|mengirim|transfer\s+ke|kirim\s+ke|debit|db|penarikan|tarik\s+tunai|tagihan|biaya\s+admin|purchase|payment)\b/i;
+    const INCOME_WORDS = /\b(transfer\s+masuk|dana\s+masuk|uang\s+masuk|pemasukan|kredit|cr|menerima|diterima|anda\s+terima|kamu\s+terima|cashback|refund|pengembalian\s+dana|setoran|reversal|pembatalan\s+transaksi)\b/i;
+    const FROM_CUE = /\b(?:transfer|dana|dikirim|diterima)\b.{0,40}\bdari\s+[a-z]/i;
+    const isIncome = INCOME_WORDS.test(dirText) ? !PAY_WORDS.test(dirText) : (!PAY_WORDS.test(dirText) && FROM_CUE.test(dirText));
+
+    const titleCaseName = s => {
+      const clean = String(s || '').replace(/\s+/g, ' ').trim().replace(/[.,;:]+$/, '');
+      if (!clean) return '';
+      // Biarkan nama yang sudah campuran huruf ("Andi", "Kopi Kenangan").
+      if (clean !== clean.toUpperCase()) return clean;
+      const keep = { pt: 'PT', cv: 'CV', tbk: 'Tbk', dr: 'dr.', ir: 'Ir.', hj: 'Hj.' };
+      return clean.split(' ').map(w => keep[w.toLowerCase()] || (w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())).join(' ');
+    };
+
+    let title = '';
+    if (isIncome) {
+      const senderMatch = text.match(/\b(?:dari|dr\.?)\s+(?:(?:rek(?:ening)?|akun|nama)\s+)?([A-Za-z][A-Za-z .'@_-]{1,40}?)(?=\s+(?:tgl|tanggal|pada|jam|pukul|ref|no\.?\s*ref|nomor|berhasil|sukses|saldo|cabang|ke|di|rp|idr|sebesar|sebanyak|via|melalui|lewat|dengan)\b|\s*[.,;]|\s*$)/i);
+      title = senderMatch ? titleCaseName(senderMatch[1]) : '';
+      if (!title) title = 'Transfer Masuk';
+    } else {
+      const merchantMatch = text.match(/(?:merchant|toko|di|ke|kepada|penerima)\s+([A-Za-z0-9\s.&'_-]{2,40}?)(?=\s+(?:via|ref|berhasil|sukses|pada|sebesar|nominal|rp|idr|tgl|tanggal|jam|\d{2}[\/-])|\s*[.,;]|\s*$)/i);
+      if (merchantMatch && merchantMatch[1]) {
+        title = titleCaseName(merchantMatch[1].replace(/\b(?:pt|cv|tbk|rek|rekening|berhasil|sukses)\b/gi, ''));
+      }
+      if (!title) {
+        title = /\bkartu\s+kredit\b/i.test(text) ? 'Pembayaran Kartu Kredit'
+          : /\b(?:top\s?up|isi\s+saldo)\b/i.test(text) ? 'Top Up'
+          : /\b(?:penarikan|tarik\s+tunai)\b/i.test(text) ? 'Penarikan Tunai'
+          : 'Pembayaran QRIS';
+      }
+    }
+
     const walletId = inferWalletId(text);
     return {
-      title: merchant,
+      title,
       amount,
       type: isIncome ? 'income' : 'expense',
       walletId,
-      formattedInput: `${isIncome ? '+' : ''}${merchant} ${amount}`
+      formattedInput: `${isIncome ? '+' : ''}${title} ${amount}`
     };
   }
 

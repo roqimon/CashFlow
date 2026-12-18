@@ -46,6 +46,69 @@ test('parseBankOrQrisText extracts merchant, amount, and wallet hint', () => {
   assert.equal(res.walletId, 'wallet-bank');
 });
 
+test('parseBankOrQrisText: notifikasi transfer masuk terbaca sebagai pemasukan + nama pengirim utuh', () => {
+  const bca = idFin.parseBankOrQrisText('BCA: Transfer masuk Rp1.500.000 dari BUDI SANTOSO tgl 18/12/2026');
+  assert.equal(bca.type, 'income');
+  assert.equal(bca.amount, 1500000);
+  assert.equal(bca.title, 'Budi Santoso');
+  assert.equal(bca.walletId, 'wallet-bank');
+  assert.equal(bca.formattedInput, '+Budi Santoso 1500000');
+
+  const dana = idFin.parseBankOrQrisText('DANA: Kamu menerima transfer Rp 250.000 dari Ani. Saldo kini Rp 1.250.000');
+  assert.equal(dana.type, 'income');
+  assert.equal(dana.amount, 250000, 'nominal saldo tidak boleh dipakai');
+  assert.equal(dana.title, 'Ani');
+  assert.equal(dana.walletId, 'wallet-ewallet');
+
+  const ovo = idFin.parseBankOrQrisText('OVO: Transfer dari Andi Rp 100.000 berhasil diterima');
+  assert.equal(ovo.type, 'income');
+  assert.equal(ovo.title, 'Andi');
+  assert.equal(ovo.amount, 100000);
+
+  const bni = idFin.parseBankOrQrisText('BNI: Dana masuk Rp 350.000 dari PT MAJU JAYA via transfer');
+  assert.equal(bni.type, 'income');
+  assert.equal(bni.title, 'PT Maju Jaya');
+  assert.equal(bni.walletId, 'wallet-bank');
+});
+
+test('parseBankOrQrisText: pengeluaran tetap pengeluaran, nominal saldo & dompet awalan benar', () => {
+  const gopay = idFin.parseBankOrQrisText('GoPay: Pembayaran ke Tokopedia Rp125.500 berhasil. Ref 123456');
+  assert.equal(gopay.type, 'expense');
+  assert.equal(gopay.title, 'Tokopedia');
+  assert.equal(gopay.amount, 125500);
+  assert.equal(gopay.walletId, 'wallet-ewallet');
+
+  const debit = idFin.parseBankOrQrisText('BRI: Transaksi debit Rp 75.000 di Indomaret tgl 18-12-2026 pukul 14:03');
+  assert.equal(debit.type, 'expense');
+  assert.equal(debit.title, 'Indomaret');
+  assert.equal(debit.walletId, 'wallet-bank');
+
+  const cc = idFin.parseBankOrQrisText('BCA: Kartu kredit Anda digunakan Rp 500.000 di TOKOPEDIA');
+  assert.equal(cc.type, 'expense');
+  assert.equal(cc.title, 'Tokopedia');
+
+  const ccPay = idFin.parseBankOrQrisText('BCA: Pembayaran kartu kredit Rp 750.000 berhasil');
+  assert.equal(ccPay.type, 'expense');
+  assert.equal(ccPay.title, 'Pembayaran Kartu Kredit');
+
+  const topup = idFin.parseBankOrQrisText('GoPay: Top up berhasil Rp 100.000');
+  assert.equal(topup.type, 'expense');
+  assert.equal(topup.title, 'Top Up');
+
+  // Saldo disebut lebih dulu, nominal transaksi tetap yang dipilih.
+  const saldoDulu = idFin.parseBankOrQrisText('Saldo Anda Rp 1.250.000. Transfer masuk Rp 250.000 dari Ani');
+  assert.equal(saldoDulu.amount, 250000);
+  assert.equal(saldoDulu.type, 'income');
+  assert.equal(saldoDulu.title, 'Ani');
+
+  // Awalan bank menang atas kata "tunai" di teks.
+  const tarik = idFin.parseBankOrQrisText('Mandiri: Penarikan tunai Rp 200.000 di ATM Sudirman');
+  assert.equal(tarik.type, 'expense');
+  assert.equal(tarik.walletId, 'wallet-bank');
+
+  assert.equal(idFin.parseBankOrQrisText('tidak ada nominal di sini'), null);
+});
+
 test('getPendingBillsForCycle excludes paid bills for current cycle', () => {
   const cycleStart = new Date(2026, 10, 25);
   const cKey = idFin.cycleKeyFromDate(cycleStart);
