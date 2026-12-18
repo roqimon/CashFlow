@@ -821,7 +821,7 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
       color: var(--green, #1f8a5b);
     }
   </style>
-  <link rel="stylesheet" href="./warm-ui.css?v=20261218.8" />
+  <link rel="stylesheet" href="./warm-ui.css?v=20261218.9" />
 </head>
 <body>
 <div class="shell">
@@ -1019,6 +1019,18 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
               </div>
               <button class="primary settings-account-btn" type="button" onclick="window.openAccountModal?.()">Kelola</button>
             </div>
+          </section>
+
+          <section class="card install-card" id="installCard" hidden aria-label="Pasang aplikasi">
+            <div class="install-card-head">
+              <span class="install-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.6"/><path d="M12 6.8v6.2"/><path d="m9.5 10.4 2.5 2.6 2.5-2.6"/><path d="M10.5 18.3h3"/></svg></span>
+              <div class="install-card-text">
+                <strong>Pasang ArusKas di HP</strong>
+                <span id="installCardSub">Buka dari layar utama, tanpa alamat browser, tetap jalan saat offline.</span>
+              </div>
+              <button class="install-card-close" type="button" data-action="dismiss-install" aria-label="Tutup sementara">×</button>
+            </div>
+            <button class="primary install-card-btn" type="button" data-action="install-app" id="installCardBtn">Pasang</button>
           </section>
 
           <div class="settings-group" role="group" aria-labelledby="settingsGroupUang">
@@ -2021,6 +2033,23 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
     <p class="muted" style="font-size:11.5px;margin:12px 0 0;line-height:1.45">JSON = cadangan lengkap (disarankan). CSV = laporan untuk dibuka di Excel, bukan cadangan penuh.</p>
   </div>
 </div>
+<div class="modal" id="installHelpSheet" aria-hidden="true">
+  <div class="sheet sweep-sheet" role="dialog" aria-modal="true" aria-labelledby="installHelpTitle" style="max-width:420px">
+    <div class="row">
+      <div>
+        <h3 id="installHelpTitle" style="margin:0">Pasang di iPhone/iPad</h3>
+        <p class="muted" style="margin:3px 0 0;font-size:12px">Tiga ketukan di Safari, lalu ArusKas tampil seperti aplikasi.</p>
+      </div>
+      <button class="icon-btn" data-action="close-sheet" data-sheet="installHelpSheet" type="button" aria-label="Tutup">×</button>
+    </div>
+    <ol class="install-help-steps">
+      <li>Ketuk tombol <strong>Bagikan</strong> (kotak dengan panah ke atas) di bilah bawah Safari.</li>
+      <li>Pilih <strong>Tambah ke Layar Utama</strong>, lalu ketuk <strong>Tambah</strong>.</li>
+      <li>Buka ArusKas dari ikon di layar utama — tampil layar penuh.</li>
+    </ol>
+    <button class="primary" type="button" style="margin-top:14px;width:100%;min-height:44px" data-action="close-sheet" data-sheet="installHelpSheet">Mengerti</button>
+  </div>
+</div>
 <div class="modal" id="familyModal" aria-hidden="true">
   <div class="sheet sweep-sheet" role="dialog" aria-modal="true" aria-labelledby="familyModalTitle" style="max-width:450px">
     <div class="row">
@@ -2052,7 +2081,7 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
 <script>
 (function(){
 'use strict';
-let deferredInstallPrompt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e;const b=document.getElementById('installBtn');if(b)b.style.display='block'});window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;const b=document.getElementById('installBtn');if(b)b.style.display='none';toast('ArusKas sudah dipasang di HP.')});
+let deferredInstallPrompt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e;window.__deferredInstallPrompt=e;window.dispatchEvent(new Event('aruskas-install-available'));const b=document.getElementById('installBtn');if(b)b.style.display='block'});window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;window.__deferredInstallPrompt=null;window.dispatchEvent(new Event('aruskas-installed'));const b=document.getElementById('installBtn');if(b)b.style.display='none';if(typeof toast==='function')toast('ArusKas sudah dipasang di HP.')});
 if('serviceWorker' in navigator){
   navigator.serviceWorker.addEventListener('controllerchange',()=>{/* do not auto reload on background controller change */});
   window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js?v=20261207.6').then(reg=>{reg.update()}).catch(()=>{})});
@@ -2076,7 +2105,7 @@ document.addEventListener('focusout',e=>{
   }
 });
 document.addEventListener('focusin',e=>{const el=e.target;if(!el||!el.matches||!el.matches('input:not([type=checkbox]):not([type=radio]),textarea,select'))return;setTimeout(()=>{if(document.activeElement!==el)return;try{const r=el.getBoundingClientRect();const vh=window.visualViewport?window.visualViewport.height:window.innerHeight;if(r.bottom>vh-10)el.scrollIntoView({block:'center',behavior:'smooth'});}catch(_){}},280);});
-const APP_VERSION='10.43', APP_RELEASE_NOTE='Fokus mobile/PWA: aplikasi lengkap saat offline (config.js & ikon ikut tersimpan), respons sentuh lebih gesit, fokus kolom input otomatis terlihat saat keyboard terbuka.';
+const APP_VERSION='10.44', APP_RELEASE_NOTE='Fokus mobile/PWA: kartu "Pasang ArusKas di HP" di Pengaturan (Android/Chrome langsung pasang; iPhone/iPad panduan 3 langkah).';
 const KEY_TX='aruskas_transactions_v4_st', KEY_SC='aruskas_shortcuts_v3_fixed', KEY_CATMEM='aruskas_catmem_v1', KEY_POCKETMEM='aruskas_pocketmem_v1', KEY_TITLEMEM='aruskas_titlemem_v1', KEY_THEME='aruskas_theme_mode_v1', KEY_CATDEL='aruskas_deleted_categories_v1', KEY_CATREC='aruskas_category_records_v1', KEY_GEMINI_API='aruskas_gemini_api_key', KEY_POCKETS='aruskas_budget_pockets_v1', KEY_POCKET_TRANSFERS='aruskas_budget_transfers_v1', KEY_FREE_BALANCE_ADJUSTMENTS='aruskas_free_balance_adjustments_v1', KEY_SAVINGS='aruskas_savings_goals_v1', KEY_SHARE_WA='aruskas_share_wa_prefs_v1', KEY_ADD_ACTION='aruskas_add_action_v1', KEY_POCKET_ORDER='aruskas_pocket_order_v1', KEY_FREE_CUSTOM_CONFIG='aruskas_free_custom_config_v1', KEY_HOME_TX_LIMIT='aruskas_home_tx_limit_v1', KEY_HOME_DONUT_RANGE='aruskas_home_donut_range_v1';
 const savingsCore=window.AruskasSavings;
 let savingsFilter='active', selectedSavingsGoalId='', editingSavingsGoalId='', editingSavingsGoalReturn='';
@@ -3454,7 +3483,7 @@ function weekNum(d){const s=startWeek(d);const y=new Date(s.getFullYear(),0,1);r
 function inRange(t,s,e){const x=new Date(t.createdAt).getTime();return x>=s.getTime()&&x<=e.getTime()} function sorted(a){return [...a].sort((x,y)=>new Date(y.createdAt)-new Date(x.createdAt))}
 function appHash(p=page,layer=''){return '#'+(p||'home')+(layer?'/'+layer:'')}
 function parseAppHash(){const raw=location.hash.replace(/^#/,'');const parts=raw.split('/').filter(Boolean);return{page:parts[0]||'home',layer:parts[1]||''}}
-function navigate(p,updateHistory=true){const prevPage=page;if(selectMode)exitSelectMode();if(pocketSelectMode)exitPocketSelectMode();if(scSelectMode)exitScSelectMode();if(typeof catSelectMode !== 'undefined' && catSelectMode) exitCatSelectMode();if(p==='shortcut')p='settings';if(!document.querySelector(`[data-page="${p}"]`))p='home';page=p;try{localStorage.setItem('aruskas_active_page',p)}catch(e){}document.querySelectorAll('.page').forEach(el=>el.classList.toggle('active',el.dataset.page===p));const activeNav=(p==='savings'||p==='home')?'home':p;document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('active',b.dataset.nav===activeNav||(b.dataset.nav==='settings'&&(p==='settings'||p==='shortcut'))));const meta={home:['Beranda','Ringkasan dan input cepat'],transactions:['Transaksi','Daftar lengkap, rincian, ubah, dan saring'],add:['Tambah','Input fokus satu baris'],report:['Laporan','Diagram porsi dan tren arus kas'],settings:['Pengaturan',''],shortcut:['Pengaturan',''],savings:['Tabungan','Pantau tujuan dan setoranmu']}[p]||['Beranda','Ringkasan'];document.querySelector('.topbar')?.classList.toggle('report-centered',p==='report'||p==='transactions'||p==='settings');document.querySelector('.topbar')?.classList.toggle('home-topbar',p==='home');$('pageTitle').textContent=meta[0];$('pageSubtitle').textContent=meta[1];$('settingsUpdateButton')?.toggleAttribute('hidden',p!=='settings');if(p==='home'){activeInputDestination='auto';txFilter={type:'all',search:'',category:'',start:null,end:null,source:'all',session:null,pocket:null};}if(p==='settings'){renderThemeControls();renderAddClickActionControls();renderHomeTxLimitControls();updateNativeHint();if($('geminiApiKeyInput'))$('geminiApiKeyInput').value=getGeminiApiKey();}document.querySelectorAll('#typeFilter button').forEach(b=>b.classList.toggle('active',b.dataset.type===txFilter.type));document.querySelectorAll('#sourceFilter button').forEach(b=>b.classList.toggle('active',b.dataset.source===txFilter.source));render();if(p==='add'){syncSaveState('focusInput');setTimeout(()=>$('focusInput')?.focus({preventScroll:true}),80);}if(updateHistory&&prevPage!==p){pageStack.push(prevPage);try{if(p==='home')history.pushState({app:true,page:'home',guard:true},'',appHash('home','guard'));else history.pushState({app:true,page:p},'',appHash(p))}catch{}}updateBackButton()}
+function navigate(p,updateHistory=true){const prevPage=page;if(selectMode)exitSelectMode();if(pocketSelectMode)exitPocketSelectMode();if(scSelectMode)exitScSelectMode();if(typeof catSelectMode !== 'undefined' && catSelectMode) exitCatSelectMode();if(p==='shortcut')p='settings';if(!document.querySelector(`[data-page="${p}"]`))p='home';page=p;try{localStorage.setItem('aruskas_active_page',p)}catch(e){}document.querySelectorAll('.page').forEach(el=>el.classList.toggle('active',el.dataset.page===p));const activeNav=(p==='savings'||p==='home')?'home':p;document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('active',b.dataset.nav===activeNav||(b.dataset.nav==='settings'&&(p==='settings'||p==='shortcut'))));const meta={home:['Beranda','Ringkasan dan input cepat'],transactions:['Transaksi','Daftar lengkap, rincian, ubah, dan saring'],add:['Tambah','Input fokus satu baris'],report:['Laporan','Diagram porsi dan tren arus kas'],settings:['Pengaturan',''],shortcut:['Pengaturan',''],savings:['Tabungan','Pantau tujuan dan setoranmu']}[p]||['Beranda','Ringkasan'];document.querySelector('.topbar')?.classList.toggle('report-centered',p==='report'||p==='transactions'||p==='settings');document.querySelector('.topbar')?.classList.toggle('home-topbar',p==='home');$('pageTitle').textContent=meta[0];$('pageSubtitle').textContent=meta[1];$('settingsUpdateButton')?.toggleAttribute('hidden',p!=='settings');if(p==='home'){activeInputDestination='auto';txFilter={type:'all',search:'',category:'',start:null,end:null,source:'all',session:null,pocket:null};}if(p==='settings'){renderThemeControls();renderAddClickActionControls();renderHomeTxLimitControls();updateNativeHint();updateInstallCard();if($('geminiApiKeyInput'))$('geminiApiKeyInput').value=getGeminiApiKey();}document.querySelectorAll('#typeFilter button').forEach(b=>b.classList.toggle('active',b.dataset.type===txFilter.type));document.querySelectorAll('#sourceFilter button').forEach(b=>b.classList.toggle('active',b.dataset.source===txFilter.source));render();if(p==='add'){syncSaveState('focusInput');setTimeout(()=>$('focusInput')?.focus({preventScroll:true}),80);}if(updateHistory&&prevPage!==p){pageStack.push(prevPage);try{if(p==='home')history.pushState({app:true,page:'home',guard:true},'',appHash('home','guard'));else history.pushState({app:true,page:p},'',appHash(p))}catch{}}updateBackButton()}
 function currentHistoryPage(){return page||'home'}
 function ensureHomeHistoryGuard(){if(page!=='home')return;try{const st=history.state||{};if(st.app&&st.page==='home'&&st.guard&&!st.layer)return;if(st.page!=='home'||st.layer){history.replaceState({app:true,page:'home',root:true},'',appHash('home'))}history.pushState({app:true,page:'home',guard:true},'',appHash('home','guard'))}catch(e){}}
 function initHistoryGuard(){try{const cur=page||'home';if(cur==='home'){history.replaceState({app:true,page:'home',root:true},'',appHash('home'));history.pushState({app:true,page:'home',guard:true},'',appHash('home','guard'));}else{history.replaceState({app:true,page:cur},'',appHash(cur));}}catch(e){}}
@@ -3471,6 +3500,7 @@ window.addEventListener('popstate',e=>{if(closeActiveLayer())return;const fallba
 function updateBackButton(){const b=$('backBtn');const openModal=document.querySelector('.modal.active');b.classList.toggle('visible',page!=='home'||!!openModal||selectMode||pocketSelectMode||scSelectMode||catSelectMode)}
 function isStandalone(){return window.matchMedia?.('(display-mode: standalone)').matches||window.matchMedia?.('(display-mode: fullscreen)').matches||window.navigator.standalone===true}
 function updateNativeHint(){const hint=$('nativeHint');if(!hint)return;hint.textContent=isStandalone()?'Aplikasi berjalan dalam mode layar utama. URL bar browser sudah tidak tampil.':'Agar tampil tanpa URL bar dan navigasi peramban, pasang aplikasi ke layar utama. Jika tombol Pasang tidak muncul, gunakan menu peramban lalu pilih Tambahkan ke layar utama.'}
+function updateInstallCard(){const card=$('installCard');if(!card)return;try{if(isStandalone()){card.hidden=true;return}const dis=Number(localStorage.getItem('aruskas_install_dismissed_v1')||0);if(dis&&(Date.now()-dis)<7*86400000){card.hidden=true;return}const ios=/iphone|ipad|ipod/i.test(navigator.userAgent||'')&&!window.MSStream;const hasPrompt=!!window.__deferredInstallPrompt;if(!hasPrompt&&!ios){card.hidden=true;return}const btn=$('installCardBtn'),sub=$('installCardSub');if(btn)btn.textContent=hasPrompt?'Pasang':'Lihat cara';if(sub)sub.textContent=hasPrompt?'Buka dari layar utama, tanpa alamat browser, tetap jalan saat offline.':'Lewat Safari: ketuk Bagikan lalu "Tambah ke Layar Utama".';card.hidden=false}catch(_){card.hidden=true}}async function promptInstallApp(){const ev=window.__deferredInstallPrompt;if(ev&&typeof ev.prompt==='function'){try{await ev.prompt();const pick=await ev.userChoice;window.__deferredInstallPrompt=null;updateInstallCard();if(pick&&pick.outcome==='accepted'&&typeof toast==='function')toast('Menyiapkan ArusKas untuk dipasang…')}catch(_){updateInstallCard()}return}openModalLayer('installHelpSheet')}function dismissInstallCard(){try{localStorage.setItem('aruskas_install_dismissed_v1',String(Date.now()))}catch(_){}const c=$('installCard');if(c)c.hidden=true}function initInstallCard(){updateInstallCard();window.addEventListener('aruskas-install-available',updateInstallCard);window.addEventListener('aruskas-installed',updateInstallCard)}
 (function(){let sx=0,sy=0,st=0,active=false,target=null;const ignore='input,textarea,select,button,a,.seg,.pill,.chips,.select-shell,.emoji-picker,.chart-click,.pocket-toggle-label,.pocket-toggle-input,[contenteditable="true"]';document.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;target=e.target;sx=e.touches[0].clientX;sy=e.touches[0].clientY;active=sx<92||!target.closest(ignore);st=Date.now()},{passive:true});document.addEventListener('touchend',e=>{if(!active)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy,dt=Date.now()-st;active=false;if(dt>650||dx<82||Math.abs(dy)>70||Math.abs(dx)<Math.abs(dy)*1.35)return;goBack()},{passive:true})})()
 
 
@@ -8490,7 +8520,7 @@ if(a==='toggle-clear-all'){
   if($('clearToggleAllBtn')) $('clearToggleAllBtn').textContent = allChecked ? 'Pilih Semua' : 'Batal Pilih Semua';
   updateClearSummary();
 }
-if(a==='close-scan-modal'){cancelReceiptScan();}if(a==='finish-voice'){if(voiceSilenceTimer)clearTimeout(voiceSilenceTimer);if(voiceMaxTimer)clearTimeout(voiceMaxTimer);if(recognition){try{recognition.stop()}catch(e){}}}if(a==='cancel-voice'){cancelVoiceSession();}if(a==='import-csv'){$('importCsvFileInput')?.click();}if(a==='import-json'){$('importJsonFileInput')?.click();}if(a==='install-pwa'){if(deferredInstallPrompt){deferredInstallPrompt.prompt();deferredInstallPrompt.userChoice.finally(()=>{deferredInstallPrompt=null;const b=document.getElementById('installBtn');if(b)b.style.display='none';updateNativeHint()})}}if(a==='ai-fix'){const tid=escBtn.dataset.target||(page==='add'?'focusInput':'quickInput');triggerAiCorrection(tid);return;}
+if(a==='close-scan-modal'){cancelReceiptScan();}if(a==='finish-voice'){if(voiceSilenceTimer)clearTimeout(voiceSilenceTimer);if(voiceMaxTimer)clearTimeout(voiceMaxTimer);if(recognition){try{recognition.stop()}catch(e){}}}if(a==='cancel-voice'){cancelVoiceSession();}if(a==='import-csv'){$('importCsvFileInput')?.click();}if(a==='import-json'){$('importJsonFileInput')?.click();}if(a==='install-pwa'||a==='install-app'){promptInstallApp();return}if(a==='dismiss-install'){dismissInstallCard();return}if(a==='ai-fix'){const tid=escBtn.dataset.target||(page==='add'?'focusInput':'quickInput');triggerAiCorrection(tid);return;}
 if(a==='force-update'){
   try{
     sessionStorage.setItem('aruskas_just_updated','1');
@@ -10385,7 +10415,7 @@ $('recurringNotifToggle')?.addEventListener('change',async e=>{
   window.AruskasID.setDueNotifEnabled(e.target.checked);
   toast(e.target.checked?'Pengingat jatuh tempo diaktifkan.':'Pengingat notifikasi dimatikan.');
 });
-boot();initQuickAddRadialGesture();const startupTransactions=getTX();if(normalizePersonalIncomeCategories(startupTransactions))saveTX(startupTransactions);const initialPage=(location.hash?parseAppHash().page:null)||localStorage.getItem('aruskas_active_page')||'home';navigate(initialPage);render();checkUpdateNotice();initHistoryGuard();updateNativeHint();pratinjau('quickInput','quickPreview');pratinjau('focusInput','focusPreview');initThousandsFormatter();checkShareTargetPayload();
+boot();initQuickAddRadialGesture();const startupTransactions=getTX();if(normalizePersonalIncomeCategories(startupTransactions))saveTX(startupTransactions);const initialPage=(location.hash?parseAppHash().page:null)||localStorage.getItem('aruskas_active_page')||'home';navigate(initialPage);render();checkUpdateNotice();initHistoryGuard();updateNativeHint();initInstallCard();pratinjau('quickInput','quickPreview');pratinjau('focusInput','focusPreview');initThousandsFormatter();checkShareTargetPayload();
 function renderPaydayControls(){
   const curDay=getPaydaySetting();
   const gridEl=$('paydayCalendarGrid');
