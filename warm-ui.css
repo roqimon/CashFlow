@@ -1914,3 +1914,7 @@ button, a, [role="button"], select, summary, .settings-row, .tx-item, .home-pock
   .page[data-page], .page[data-page].active { padding-bottom: 0 !important; }
   .screen { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important; }
 }
+
+/* v10.46: meta transaksi satu baris, potong rapi bila kepanjangan */
+.tx-item > div { min-width: 0; }
+.home-recent-transactions .tx-meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
