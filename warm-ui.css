@@ -1918,3 +1918,27 @@ button, a, [role="button"], select, summary, .settings-row, .tx-item, .home-pock
 /* v10.46: meta transaksi satu baris, potong rapi bila kepanjangan */
 .tx-item > div { min-width: 0; }
 .home-recent-transactions .tx-meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* v10.47: kunci aplikasi + aksi geser transaksi */
+.lock-screen { position: fixed; inset: 0; z-index: 900; background: var(--bg); display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; }
+.lock-screen[hidden] { display: none !important; }
+.lock-box { width: 100%; max-width: 320px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.lock-badge { width: 58px; height: 58px; border-radius: 50%; background: var(--surface2); display: flex; align-items: center; justify-content: center; color: var(--ink); margin-bottom: 14px; }
+.lock-badge svg { width: 26px; height: 26px; }
+.lock-box h2 { margin: 0; font-size: 19px; color: var(--ink); }
+.lock-sub { margin: 4px 0 16px; font-size: 12.5px; color: var(--muted); }
+.lock-dots { display: flex; gap: 10px; margin-bottom: 18px; min-height: 14px; }
+.lock-dot { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--line); background: transparent; transition: .12s; }
+.lock-dot.filled { background: #bd6041; border-color: #bd6041; }
+.lock-pad { display: grid; grid-template-columns: repeat(3, 68px); gap: 12px; justify-content: center; }
+.lock-key { width: 68px; height: 56px; border-radius: 18px; border: 1px solid var(--line); background: var(--card-glass); color: var(--ink); font-size: 20px; font-weight: 800; display: flex; align-items: center; justify-content: center; touch-action: manipulation; cursor: pointer; }
+.lock-key:active { transform: scale(.96); background: var(--surface2); }
+.lock-key svg { width: 22px; height: 22px; }
+.lock-key-blank { border-color: transparent; background: transparent; pointer-events: none; }
+.lock-key-del { font-size: 18px; }
+.lock-error { min-height: 18px; margin: 12px 0 0; font-size: 12px; color: var(--danger); }
+body.app-locked { overflow: hidden; }
+.tx-item.tx-swiping { transition: none !important; will-change: transform; }
+.tx-action-buttons { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.tx-action-buttons button { min-height: 46px; width: 100%; }
+.field-label { display: block; font-size: 11.5px; font-weight: 800; color: var(--muted); margin: 0 0 5px; }

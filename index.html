@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-title" content="ArusKas" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="format-detection" content="telephone=no" />
-  <link rel="manifest" href="./manifest.json?v=20261218-1" />
+  <link rel="manifest" href="./manifest.json?v=20261218-2" />
   <link rel="icon" type="image/png" sizes="16x16" href="./icons/favicon-16-v2.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32-v2.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192-v3.png" />
@@ -821,9 +821,19 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
       color: var(--green, #1f8a5b);
     }
   </style>
-  <link rel="stylesheet" href="./warm-ui.css?v=20261218.11" />
+  <link rel="stylesheet" href="./warm-ui.css?v=20261218.12" />
 </head>
 <body>
+<div id="lockScreen" class="lock-screen" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-label="Kunci aplikasi">
+  <div class="lock-box">
+    <div class="lock-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.6"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/><circle cx="12" cy="15.4" r="1.2"/></svg></div>
+    <h2>ArusKas terkunci</h2>
+    <p class="lock-sub" id="lockSub">Masukkan PIN untuk membuka</p>
+    <div class="lock-dots" id="lockDots" aria-hidden="true"></div>
+    <div class="lock-pad" id="lockPad"></div>
+    <p class="lock-error" id="lockError" role="alert"></p>
+  </div>
+</div>
 <div class="shell">
   <aside class="panel"><h1>Arus Kas<br>Sesederhana Itu.</h1><p>Catat pemasukan dan pengeluaran semudah mengetik. Pintasan membuat input makin cepat.</p><div class="feature"><span>⚡</span><div><strong>Input cepat</strong><small>Catat transaksi secara instan.</small></div></div><div class="feature"><span>◎</span><div><strong>Laporan interaktif</strong><small>Klik kategori untuk melihat transaksi terkait.</small></div></div><div class="feature"><span>🔒</span><div><strong>Offline & sinkron</strong><small>Data tetap di HP saat offline; akun menyinkronkan antarperangkat.</small></div></div></aside>
   <main class="phone">
@@ -1116,6 +1126,18 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
                 <span class="settings-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg></span>
                 <span class="settings-row-text"><span class="settings-row-title">Transaksi di Beranda</span><span class="settings-row-sub">Jumlah transaksi terbaru yang tampil</span></span>
                 <span class="settings-row-value" id="homeTxLimitLabel"></span>
+                <span class="settings-row-chev" aria-hidden="true">›</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="settings-group" role="group" aria-labelledby="settingsGroupKeamanan">
+            <div class="settings-group-title" id="settingsGroupKeamanan">KEAMANAN</div>
+            <div class="settings-list">
+              <button class="settings-row" type="button" data-action="open-lock-sheet">
+                <span class="settings-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.6"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/><circle cx="12" cy="15.4" r="1.2"/></svg></span>
+                <span class="settings-row-text"><span class="settings-row-title">Kunci aplikasi</span><span class="settings-row-sub">PIN atau sidik jari saat membuka</span></span>
+                <span class="settings-row-value" id="appLockLabel">Mati</span>
                 <span class="settings-row-chev" aria-hidden="true">›</span>
               </button>
             </div>
@@ -2033,6 +2055,34 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
     <p class="muted" style="font-size:11.5px;margin:12px 0 0;line-height:1.45">JSON = cadangan lengkap (disarankan). CSV = laporan untuk dibuka di Excel, bukan cadangan penuh.</p>
   </div>
 </div>
+<div class="modal" id="appLockSheet" aria-hidden="true">
+  <div class="sheet sweep-sheet" role="dialog" aria-modal="true" aria-labelledby="appLockSheetTitle" style="max-width:440px">
+    <div class="row">
+      <div>
+        <h3 id="appLockSheetTitle" style="margin:0">Kunci aplikasi</h3>
+        <p class="muted" style="margin:3px 0 0;font-size:12px">Minta PIN atau sidik jari saat ArusKas dibuka.</p>
+      </div>
+      <button class="icon-btn" data-action="close-sheet" data-sheet="appLockSheet" type="button" aria-label="Tutup">×</button>
+    </div>
+    <div id="appLockSheetBody" style="margin-top:12px"></div>
+  </div>
+</div>
+<div class="modal" id="txActionSheet" aria-hidden="true">
+  <div class="sheet sweep-sheet" role="dialog" aria-modal="true" aria-label="Aksi transaksi" style="max-width:420px">
+    <div class="row">
+      <div style="min-width:0">
+        <h3 id="txActionTitle" style="margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Aksi</h3>
+        <p class="muted" id="txActionSub" style="margin:3px 0 0;font-size:12px"></p>
+      </div>
+      <button class="icon-btn" data-action="close-sheet" data-sheet="txActionSheet" type="button" aria-label="Tutup">×</button>
+    </div>
+    <div class="tx-action-buttons">
+      <button class="ghost" type="button" data-action="tx-action-edit">Edit transaksi</button>
+      <button class="ghost danger" type="button" data-action="tx-action-delete">Hapus transaksi</button>
+    </div>
+    <p class="muted" style="margin:10px 0 0;font-size:11.5px">Geser ke kiri pada transaksi untuk membuka menu ini.</p>
+  </div>
+</div>
 <div class="modal" id="installHelpSheet" aria-hidden="true">
   <div class="sheet sweep-sheet" role="dialog" aria-modal="true" aria-labelledby="installHelpTitle" style="max-width:420px">
     <div class="row">
@@ -2105,7 +2155,7 @@ document.addEventListener('focusout',e=>{
   }
 });
 document.addEventListener('focusin',e=>{const el=e.target;if(!el||!el.matches||!el.matches('input:not([type=checkbox]):not([type=radio]),textarea,select'))return;setTimeout(()=>{if(document.activeElement!==el)return;try{const r=el.getBoundingClientRect();const vh=window.visualViewport?window.visualViewport.height:window.innerHeight;if(r.bottom>vh-10)el.scrollIntoView({block:'center',behavior:'smooth'});}catch(_){}},280);});
-const APP_VERSION='10.46', APP_RELEASE_NOTE='Baris keterangan transaksi lebih ringkas: nama dompet tanpa emoji sehingga tidak pecah dua baris.';
+const APP_VERSION='10.47', APP_RELEASE_NOTE='Kunci aplikasi (PIN + sidik jari), aksi geser transaksi (edit/hapus), dan shortcut ikon aplikasi.';
 const KEY_TX='aruskas_transactions_v4_st', KEY_SC='aruskas_shortcuts_v3_fixed', KEY_CATMEM='aruskas_catmem_v1', KEY_POCKETMEM='aruskas_pocketmem_v1', KEY_TITLEMEM='aruskas_titlemem_v1', KEY_THEME='aruskas_theme_mode_v1', KEY_CATDEL='aruskas_deleted_categories_v1', KEY_CATREC='aruskas_category_records_v1', KEY_GEMINI_API='aruskas_gemini_api_key', KEY_POCKETS='aruskas_budget_pockets_v1', KEY_POCKET_TRANSFERS='aruskas_budget_transfers_v1', KEY_FREE_BALANCE_ADJUSTMENTS='aruskas_free_balance_adjustments_v1', KEY_SAVINGS='aruskas_savings_goals_v1', KEY_SHARE_WA='aruskas_share_wa_prefs_v1', KEY_ADD_ACTION='aruskas_add_action_v1', KEY_POCKET_ORDER='aruskas_pocket_order_v1', KEY_FREE_CUSTOM_CONFIG='aruskas_free_custom_config_v1', KEY_HOME_TX_LIMIT='aruskas_home_tx_limit_v1', KEY_HOME_DONUT_RANGE='aruskas_home_donut_range_v1';
 const savingsCore=window.AruskasSavings;
 let savingsFilter='active', selectedSavingsGoalId='', editingSavingsGoalId='', editingSavingsGoalReturn='';
@@ -3483,7 +3533,7 @@ function weekNum(d){const s=startWeek(d);const y=new Date(s.getFullYear(),0,1);r
 function inRange(t,s,e){const x=new Date(t.createdAt).getTime();return x>=s.getTime()&&x<=e.getTime()} function sorted(a){return [...a].sort((x,y)=>new Date(y.createdAt)-new Date(x.createdAt))}
 function appHash(p=page,layer=''){return '#'+(p||'home')+(layer?'/'+layer:'')}
 function parseAppHash(){const raw=location.hash.replace(/^#/,'');const parts=raw.split('/').filter(Boolean);return{page:parts[0]||'home',layer:parts[1]||''}}
-function navigate(p,updateHistory=true){const prevPage=page;if(selectMode)exitSelectMode();if(pocketSelectMode)exitPocketSelectMode();if(scSelectMode)exitScSelectMode();if(typeof catSelectMode !== 'undefined' && catSelectMode) exitCatSelectMode();if(p==='shortcut')p='settings';if(!document.querySelector(`[data-page="${p}"]`))p='home';page=p;try{localStorage.setItem('aruskas_active_page',p)}catch(e){}document.querySelectorAll('.page').forEach(el=>el.classList.toggle('active',el.dataset.page===p));const activeNav=(p==='savings'||p==='home')?'home':p;document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('active',b.dataset.nav===activeNav||(b.dataset.nav==='settings'&&(p==='settings'||p==='shortcut'))));const meta={home:['Beranda','Ringkasan dan input cepat'],transactions:['Transaksi','Daftar lengkap, rincian, ubah, dan saring'],add:['Tambah','Input fokus satu baris'],report:['Laporan','Diagram porsi dan tren arus kas'],settings:['Pengaturan',''],shortcut:['Pengaturan',''],savings:['Tabungan','Pantau tujuan dan setoranmu']}[p]||['Beranda','Ringkasan'];document.querySelector('.topbar')?.classList.toggle('report-centered',p==='report'||p==='transactions'||p==='settings');document.querySelector('.topbar')?.classList.toggle('home-topbar',p==='home');$('pageTitle').textContent=meta[0];$('pageSubtitle').textContent=meta[1];$('settingsUpdateButton')?.toggleAttribute('hidden',p!=='settings');if(p==='home'){activeInputDestination='auto';txFilter={type:'all',search:'',category:'',start:null,end:null,source:'all',session:null,pocket:null};}if(p==='settings'){renderThemeControls();renderAddClickActionControls();renderHomeTxLimitControls();updateNativeHint();updateInstallCard();if($('geminiApiKeyInput'))$('geminiApiKeyInput').value=getGeminiApiKey();}document.querySelectorAll('#typeFilter button').forEach(b=>b.classList.toggle('active',b.dataset.type===txFilter.type));document.querySelectorAll('#sourceFilter button').forEach(b=>b.classList.toggle('active',b.dataset.source===txFilter.source));render();if(p==='add'){syncSaveState('focusInput');setTimeout(()=>$('focusInput')?.focus({preventScroll:true}),80);}if(updateHistory&&prevPage!==p){pageStack.push(prevPage);try{if(p==='home')history.pushState({app:true,page:'home',guard:true},'',appHash('home','guard'));else history.pushState({app:true,page:p},'',appHash(p))}catch{}}updateBackButton()}
+function navigate(p,updateHistory=true){const prevPage=page;if(selectMode)exitSelectMode();if(pocketSelectMode)exitPocketSelectMode();if(scSelectMode)exitScSelectMode();if(typeof catSelectMode !== 'undefined' && catSelectMode) exitCatSelectMode();if(p==='shortcut')p='settings';if(!document.querySelector(`[data-page="${p}"]`))p='home';page=p;try{localStorage.setItem('aruskas_active_page',p)}catch(e){}document.querySelectorAll('.page').forEach(el=>el.classList.toggle('active',el.dataset.page===p));const activeNav=(p==='savings'||p==='home')?'home':p;document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('active',b.dataset.nav===activeNav||(b.dataset.nav==='settings'&&(p==='settings'||p==='shortcut'))));const meta={home:['Beranda','Ringkasan dan input cepat'],transactions:['Transaksi','Daftar lengkap, rincian, ubah, dan saring'],add:['Tambah','Input fokus satu baris'],report:['Laporan','Diagram porsi dan tren arus kas'],settings:['Pengaturan',''],shortcut:['Pengaturan',''],savings:['Tabungan','Pantau tujuan dan setoranmu']}[p]||['Beranda','Ringkasan'];document.querySelector('.topbar')?.classList.toggle('report-centered',p==='report'||p==='transactions'||p==='settings');document.querySelector('.topbar')?.classList.toggle('home-topbar',p==='home');$('pageTitle').textContent=meta[0];$('pageSubtitle').textContent=meta[1];$('settingsUpdateButton')?.toggleAttribute('hidden',p!=='settings');if(p==='home'){activeInputDestination='auto';txFilter={type:'all',search:'',category:'',start:null,end:null,source:'all',session:null,pocket:null};}if(p==='settings'){renderThemeControls();renderAddClickActionControls();renderHomeTxLimitControls();updateNativeHint();updateInstallCard();updateAppLockLabel();if($('geminiApiKeyInput'))$('geminiApiKeyInput').value=getGeminiApiKey();}document.querySelectorAll('#typeFilter button').forEach(b=>b.classList.toggle('active',b.dataset.type===txFilter.type));document.querySelectorAll('#sourceFilter button').forEach(b=>b.classList.toggle('active',b.dataset.source===txFilter.source));render();if(p==='add'){syncSaveState('focusInput');setTimeout(()=>$('focusInput')?.focus({preventScroll:true}),80);}if(updateHistory&&prevPage!==p){pageStack.push(prevPage);try{if(p==='home')history.pushState({app:true,page:'home',guard:true},'',appHash('home','guard'));else history.pushState({app:true,page:p},'',appHash(p))}catch{}}updateBackButton()}
 function currentHistoryPage(){return page||'home'}
 function ensureHomeHistoryGuard(){if(page!=='home')return;try{const st=history.state||{};if(st.app&&st.page==='home'&&st.guard&&!st.layer)return;if(st.page!=='home'||st.layer){history.replaceState({app:true,page:'home',root:true},'',appHash('home'))}history.pushState({app:true,page:'home',guard:true},'',appHash('home','guard'))}catch(e){}}
 function initHistoryGuard(){try{const cur=page||'home';if(cur==='home'){history.replaceState({app:true,page:'home',root:true},'',appHash('home'));history.pushState({app:true,page:'home',guard:true},'',appHash('home','guard'));}else{history.replaceState({app:true,page:cur},'',appHash(cur));}}catch(e){}}
@@ -3501,6 +3551,49 @@ function updateBackButton(){const b=$('backBtn');const openModal=document.queryS
 function isStandalone(){return window.matchMedia?.('(display-mode: standalone)').matches||window.matchMedia?.('(display-mode: fullscreen)').matches||window.navigator.standalone===true}
 function updateNativeHint(){const hint=$('nativeHint');if(!hint)return;hint.textContent=isStandalone()?'Aplikasi berjalan dalam mode layar utama. URL bar browser sudah tidak tampil.':'Agar tampil tanpa URL bar dan navigasi peramban, pasang aplikasi ke layar utama. Jika tombol Pasang tidak muncul, gunakan menu peramban lalu pilih Tambahkan ke layar utama.'}
 function updateInstallCard(){const card=$('installCard');if(!card)return;try{if(isStandalone()){card.hidden=true;return}const dis=Number(localStorage.getItem('aruskas_install_dismissed_v1')||0);if(dis&&(Date.now()-dis)<7*86400000){card.hidden=true;return}const ios=/iphone|ipad|ipod/i.test(navigator.userAgent||'')&&!window.MSStream;const hasPrompt=!!window.__deferredInstallPrompt;if(!hasPrompt&&!ios){card.hidden=true;return}const btn=$('installCardBtn'),sub=$('installCardSub');if(btn)btn.textContent=hasPrompt?'Pasang':'Lihat cara';if(sub)sub.textContent=hasPrompt?'Buka dari layar utama, tanpa alamat browser, tetap jalan saat offline.':'Lewat Safari: ketuk Bagikan lalu "Tambah ke Layar Utama".';card.hidden=false}catch(_){card.hidden=true}}async function promptInstallApp(){const ev=window.__deferredInstallPrompt;if(ev&&typeof ev.prompt==='function'){try{await ev.prompt();const pick=await ev.userChoice;window.__deferredInstallPrompt=null;updateInstallCard();if(pick&&pick.outcome==='accepted'&&typeof toast==='function')toast('Menyiapkan ArusKas untuk dipasang…')}catch(_){updateInstallCard()}return}openModalLayer('installHelpSheet')}function dismissInstallCard(){try{localStorage.setItem('aruskas_install_dismissed_v1',String(Date.now()))}catch(_){}const c=$('installCard');if(c)c.hidden=true}function initInstallCard(){updateInstallCard();window.addEventListener('aruskas-install-available',updateInstallCard);window.addEventListener('aruskas-installed',updateInstallCard)}
+/* ===== v10.47: kunci aplikasi (PIN / sidik jari) ===== */
+const APP_LOCK_KEY='aruskas_app_lock_v1';
+let __lockOpen=false,__lockBuf='',__lockBusy=false,__hiddenAt=0,__lockSheetMode='set',__lockCovered=false;
+function readAppLock(){try{const v=JSON.parse(localStorage.getItem(APP_LOCK_KEY)||'null');return (v&&v.enabled)?v:null}catch(_){return null}}
+function writeAppLock(cfg){try{if(cfg)localStorage.setItem(APP_LOCK_KEY,JSON.stringify(cfg));else localStorage.removeItem(APP_LOCK_KEY)}catch(_){}updateAppLockLabel();}
+function updateAppLockLabel(){const el=$('appLockLabel');if(!el)return;const cfg=readAppLock();el.textContent=cfg?(cfg.bioId?'PIN + sidik jari':'PIN aktif'):'Mati';}
+function lockHex(buf){return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('')}
+function lockRandHex(n){return lockHex(crypto.getRandomValues(new Uint8Array(n)))}
+function lockB64(buf){let t='';const b=new Uint8Array(buf);for(let i=0;i<b.length;i++)t+=String.fromCharCode(b[i]);return btoa(t)}
+function lockUnB64(str){const bin=atob(str);const b=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);return b}
+async function lockHash(pin,salt){const data=new TextEncoder().encode(String(salt)+':'+String(pin));const dig=await crypto.subtle.digest('SHA-256',data);return lockHex(dig)}
+let __bioAvailPromise=null;
+function lockBioAvailable(){if(!__bioAvailPromise){__bioAvailPromise=(async()=>{try{return !!(window.PublicKeyCredential&&navigator.credentials&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(_){return false}})()}return __bioAvailPromise}
+async function registerAppBio(){const cred=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'ArusKas'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'aruskas-lokal',displayName:'ArusKas'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:60000}});if(!cred)throw new Error('Tidak ada kredensial');return lockB64(cred.rawId)}
+async function unlockAppBio(){const cfg=readAppLock();if(!cfg||!cfg.bioId)return false;const res=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:lockUnB64(cfg.bioId),transports:['internal']}],userVerification:'required',timeout:60000}});return !!res}
+function renderLockPad(){const pad=$('lockPad');if(!pad)return;const cfg=readAppLock();const bio=!!(cfg&&cfg.bioId);let html='';for(const k of '123456789')html+=`<button type="button" class="lock-key" data-lock-key="${k}">${k}</button>`;html+=bio?`<button type="button" class="lock-key" data-lock-key="bio" aria-label="Buka dengan sidik jari"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4a8 8 0 0 1 8 8v3a2 2 0 0 1-4 0v-3a4 4 0 0 0-8 0v3a2 2 0 0 1-4 0v-3a8 8 0 0 1 8-8z"/><path d="M12 12v5"/></svg></button>`:`<span class="lock-key lock-key-blank" aria-hidden="true"></span>`;html+=`<button type="button" class="lock-key" data-lock-key="0">0</button><button type="button" class="lock-key lock-key-del" data-lock-key="del" aria-label="Hapus angka">⌫</button>`;pad.innerHTML=html}
+function renderLockDots(){const el=$('lockDots');if(!el)return;const cfg=readAppLock();const len=(cfg&&cfg.pinLen)||4;el.innerHTML=Array.from({length:len},(_,i)=>`<span class="lock-dot${i<__lockBuf.length?' filled':''}"></span>`).join('')}
+function showLockScreen(cover){const cfg=readAppLock();if(!cfg)return;__lockOpen=true;__lockCovered=!!cover;__lockBuf='';const ls=$('lockScreen');if(!ls)return;ls.hidden=false;ls.setAttribute('aria-hidden','false');const err=$('lockError');if(err)err.textContent='';const sub=$('lockSub');if(sub)sub.textContent='Masukkan PIN untuk membuka ArusKas';renderLockPad();renderLockDots();document.body.classList.add('app-locked');}
+function hideLockScreen(){__lockOpen=false;__lockBuf='';const ls=$('lockScreen');if(ls){ls.hidden=true;ls.setAttribute('aria-hidden','true')}document.body.classList.remove('app-locked');if(window.__quickShortcut||window.__afterUnlockFocusQuick){const f=window.__afterUnlockFocusQuick||(()=>{try{const q=$('quickInput');if(q){q.scrollIntoView({block:'center'});q.focus()}}catch(_){}});window.__afterUnlockFocusQuick=null;window.__quickShortcut=false;setTimeout(f,260)}}
+async function verifyAppPin(){const cfg=readAppLock();if(!cfg||__lockBusy)return;const len=cfg.pinLen||4;if(__lockBuf.length<len)return;__lockBusy=true;let ok=false;try{ok=(await lockHash(__lockBuf,cfg.salt||''))===cfg.hash}catch(_){}__lockBusy=false;if(ok){hideLockScreen();return}__lockBuf='';renderLockDots();const err=$('lockError');if(err)err.textContent='PIN salah. Coba lagi.';try{navigator.vibrate&&navigator.vibrate(30)}catch(_){}}
+function lockKeyInput(key){if(!__lockOpen||__lockBusy)return;const cfg=readAppLock();if(!cfg)return;const len=cfg.pinLen||4;if(key==='del'){__lockBuf=__lockBuf.slice(0,-1);renderLockDots();return}if(key==='bio'){if(!cfg.bioId)return;const err=$('lockError');if(err)err.textContent='';unlockAppBio().then(ok=>{if(ok)hideLockScreen()}).catch(()=>{if(err)err.textContent='Sidik jari tidak dikenali.'});return}if(/^[0-9]$/.test(key)){if(__lockBuf.length>=len)return;__lockBuf+=key;renderLockDots();if(__lockBuf.length===len)verifyAppPin();}}
+function renderAppLockSheet(mode){
+  const body=$('appLockSheetBody');
+  if(!body)return;
+  const cfg=readAppLock();
+  __lockSheetMode=mode||'set';
+  const bioRow=(id,checked)=>"<label style=\"display:flex;gap:8px;align-items:center;margin-top:12px;font-size:12.5px;color:var(--ink)\"><input type=\"checkbox\" id=\""+id+"\""+(checked?" checked":"")+" style=\"width:18px;height:18px;accent-color:var(--ink)\"> Buka dengan sidik jari / wajah</label>";
+  if(!cfg||mode==='change'){
+    body.innerHTML='<label class="field-label" for="appLockPin1">PIN baru (4–6 angka)</label><input class="input" id="appLockPin1" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="••••"><label class="field-label" for="appLockPin2" style="margin-top:10px">Ulangi PIN</label><input class="input" id="appLockPin2" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="••••">'+bioRow('appLockBio',!!(cfg&&cfg.bioId))+'<p class="muted" id="appLockNote" style="font-size:11.5px;margin:8px 0 0;line-height:1.4"></p><button class="primary" type="button" style="width:100%;min-height:44px;margin-top:12px" data-action="applock-save">'+(cfg?'Simpan PIN baru':'Aktifkan kunci')+'</button>'+(cfg?'<button class="ghost" type="button" style="width:100%;min-height:44px;margin-top:8px" data-action="applock-manage">Batal</button>':'');
+    lockBioAvailable().then(ok=>{const cb=$('appLockBio');if(cb&&!ok){cb.disabled=true;if(cb.parentElement)cb.parentElement.style.opacity='.55'}const note=$('appLockNote');if(note)note.textContent=ok?'Sidik jari memakai sensor sidik jari HP ini.':'Perangkat/browser ini belum mendukung sidik jari — cukup pakai PIN.'});
+  }else{
+    body.innerHTML='<p class="muted" style="font-size:12.5px;margin:0;line-height:1.45">Kunci aktif dengan PIN '+'•'.repeat(cfg.pinLen||4)+'. ArusKas meminta PIN saat dibuka ulang atau setelah ditinggal.</p>'+bioRow('appLockBio2',!!cfg.bioId)+'<label class="field-label" for="appLockDelaySel" style="margin-top:12px">Kunci otomatis saat ditinggal</label><select id="appLockDelaySel" class="input"><option value="30"'+(Number(cfg.delay)===30?' selected':'')+'>30 detik</option><option value="60"'+(Number(cfg.delay||60)===60?' selected':'')+'>1 menit</option><option value="300"'+(Number(cfg.delay)===300?' selected':'')+'>5 menit</option></select><button class="ghost" type="button" style="width:100%;min-height:44px;margin-top:12px" data-action="applock-change">Ganti PIN</button><button class="ghost danger" type="button" style="width:100%;min-height:44px;margin-top:8px" data-action="applock-disable">Matikan kunci</button>';
+    lockBioAvailable().then(ok=>{const cb=$('appLockBio2');if(cb&&!ok){cb.disabled=true;if(cb.parentElement)cb.parentElement.style.opacity='.55'}});
+    $('appLockDelaySel')?.addEventListener('change',e=>{const c=readAppLock();if(c){c.delay=Number(e.target.value)||60;writeAppLock(c);toast('Pengaturan kunci disimpan.')}});
+    $('appLockBio2')?.addEventListener('change',async e=>{const c=readAppLock();if(!c)return;if(e.target.checked){try{c.bioId=await registerAppBio();writeAppLock(c);toast('Sidik jari aktif.')}catch(err){e.target.checked=false;toast('Sidik jari belum bisa diaktifkan.')}}else{c.bioId='';writeAppLock(c);toast('Sidik jari dimatikan.')}});
+  }
+}
+async function saveAppLockPin(){const p1=($('appLockPin1')?.value||'').trim(),p2=($('appLockPin2')?.value||'').trim();if(!/^\d{4,6}$/.test(p1)){toast('PIN harus 4–6 angka.');return}if(p1!==p2){toast('Ulangan PIN tidak sama.');return}const prev=readAppLock();const salt=lockRandHex(8);const hash=await lockHash(p1,salt);const cfg={enabled:true,salt,hash,pinLen:p1.length,delay:Number(prev?.delay||60),bioId:(prev&&prev.bioId)||''};const wantBio=!!($('appLockBio')?.checked);if(wantBio&&!cfg.bioId){try{cfg.bioId=await registerAppBio()}catch(err){toast('Sidik jari gagal didaftarkan — kunci tetap aktif dengan PIN.')}}if(!wantBio)cfg.bioId='';writeAppLock(cfg);toast(prev?'PIN kunci diperbarui.':'Kunci aplikasi aktif.');renderAppLockSheet('manage')}
+async function disableAppLock(){const ok=await confirmBox({title:'Matikan kunci aplikasi?',message:'ArusKas bisa dibuka siapa pun yang memegang HP ini.',okText:'Matikan',tone:'danger'});if(!ok)return;writeAppLock(null);toast('Kunci aplikasi dimatikan.');renderAppLockSheet('set')}
+function initAppLock(){updateAppLockLabel();if(readAppLock())showLockScreen();document.addEventListener('click',e=>{const k=e.target.closest('[data-lock-key]');if(k){lockKeyInput(k.dataset.lockKey)}});document.addEventListener('visibilitychange',()=>{const cfg=readAppLock();if(!cfg)return;if(document.hidden){__hiddenAt=Date.now();if(!__lockOpen)showLockScreen(true)}else{if(!__lockOpen)return;const delay=Number(cfg.delay||60)*1000;if(__lockCovered&&__hiddenAt&&Date.now()-__hiddenAt<delay){hideLockScreen()}else{__lockCovered=false;__lockBuf='';renderLockDots();const sub=$('lockSub');if(sub)sub.textContent='Masukkan PIN untuk membuka ArusKas'}}})}
+/* ===== v10.47: aksi geser transaksi (swipe kiri) ===== */
+function openTxActionSheet(id){const t=getTX().find(x=>x.id===id);if(!t)return;selectedId=id;const ti=$('txActionTitle'),sub=$('txActionSub');if(ti)ti.textContent=t.title||'Transaksi';if(sub)sub.textContent=money(t.amount)+(t.category?' · '+t.category:'');openModalLayer('txActionSheet')}
+(function(){let row=null,sx=0,sy=0,st=0,dx=0,active=false;const reset=(r)=>{if(!r)return;r.style.transition='transform .18s ease';r.style.transform='';setTimeout(()=>{r.style.transition='';r.classList.remove('tx-swiping')},200)};document.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;const r=e.target.closest('.tx-item[data-tx-id]');if(!r||selectMode)return;if(e.target.closest('.tx-cb'))return;row=r;sx=e.touches[0].clientX;sy=e.touches[0].clientY;st=Date.now();dx=0;active=true},{passive:true});document.addEventListener('touchmove',e=>{if(!active||!row)return;const x=e.touches[0].clientX-sx,y=e.touches[0].clientY-sy;if(Math.abs(y)>Math.abs(x)&&Math.abs(dx)<6){active=false;row.style.transform='';row.classList.remove('tx-swiping');row=null;return}dx=Math.max(-92,Math.min(0,x));if(dx<-8){row.classList.add('tx-swiping');row.style.transform='translateX('+dx+'px)'}},{passive:true});const finish=()=>{if(!active||!row)return;active=false;const r=row,moved=dx;row=null;reset(r);if(moved<=-56&&Date.now()-st<650){suppressTxClick=true;setTimeout(()=>suppressTxClick=false,380);try{navigator.vibrate&&navigator.vibrate(10)}catch(_){}openTxActionSheet(r.dataset.txId)}};document.addEventListener('touchend',finish,{passive:true});document.addEventListener('touchcancel',()=>{if(row){row.style.transform='';row.classList.remove('tx-swiping')}row=null;active=false},{passive:true})})();
 (function(){let sx=0,sy=0,st=0,active=false,target=null;const ignore='input,textarea,select,button,a,.seg,.pill,.chips,.select-shell,.emoji-picker,.chart-click,.pocket-toggle-label,.pocket-toggle-input,[contenteditable="true"]';document.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;target=e.target;sx=e.touches[0].clientX;sy=e.touches[0].clientY;active=sx<92||!target.closest(ignore);st=Date.now()},{passive:true});document.addEventListener('touchend',e=>{if(!active)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy,dt=Date.now()-st;active=false;if(dt>650||dx<82||Math.abs(dy)>70||Math.abs(dx)<Math.abs(dy)*1.35)return;goBack()},{passive:true})})()
 
 
@@ -8544,7 +8637,7 @@ if(a==='force-update'){
   u.hash='#'+page;
   window.location.replace(u.toString());
   return;
-}if(a==='manual'){const now=new Date();populateWalletOptions($('manWalletSelect'),window.AruskasID?.getWallets()[0]?.id||'');populatePocketOptions($('manPocketSelect'),'');if($('manDate'))$('manDate').value=dateInput(now);if($('manTime'))$('manTime').value=`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;refreshFancySelect($('manWalletSelect'));refreshFancySelect($('manPocketSelect'));openModalLayer('manualModal');}if(a==='close-manual'){closeModalLayer('manualModal');}if(a==='save-manual')saveManual();if(a==='close-modal'){closeModalLayer('txModal');}if(a==='edit-tx')editMode();if(a==='cancel-edit')closeEditLayer();if(a==='save-edit')saveEdit();if(a==='duplicate-tx')duplicateTx();if(a==='delete-tx')deleteTx();if(a==='undo-ai-tx'){undoAiTransaction(escBtn.dataset.txId);return}if(a==='run-ai-screen'){runManualAiScreening();return}if(a==='open-ai-usage'){openAiUsageModal();return}if(a==='close-ai-usage'){closeModalLayer('aiUsageModal');return}if(a==='probe-ai-usage'){probeAiUsage();return}if(a==='reset-keyword'){const t=getTX().find(x=>x.id===escBtn.dataset.txId);if(t)resetKeyword(t.rawInput,t.category)}
+}if(a==='manual'){const now=new Date();populateWalletOptions($('manWalletSelect'),window.AruskasID?.getWallets()[0]?.id||'');populatePocketOptions($('manPocketSelect'),'');if($('manDate'))$('manDate').value=dateInput(now);if($('manTime'))$('manTime').value=`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;refreshFancySelect($('manWalletSelect'));refreshFancySelect($('manPocketSelect'));openModalLayer('manualModal');}if(a==='close-manual'){closeModalLayer('manualModal');}if(a==='save-manual')saveManual();if(a==='close-modal'){closeModalLayer('txModal');}if(a==='edit-tx')editMode();if(a==='tx-action-edit'){closeModalLayer('txActionSheet');openTx(selectedId);editMode();return}if(a==='tx-action-delete'){closeModalLayer('txActionSheet');deleteTx();return}if(a==='cancel-edit')closeEditLayer();if(a==='save-edit')saveEdit();if(a==='duplicate-tx')duplicateTx();if(a==='delete-tx')deleteTx();if(a==='undo-ai-tx'){undoAiTransaction(escBtn.dataset.txId);return}if(a==='run-ai-screen'){runManualAiScreening();return}if(a==='open-ai-usage'){openAiUsageModal();return}if(a==='close-ai-usage'){closeModalLayer('aiUsageModal');return}if(a==='probe-ai-usage'){probeAiUsage();return}if(a==='reset-keyword'){const t=getTX().find(x=>x.id===escBtn.dataset.txId);if(t)resetKeyword(t.rawInput,t.category)}
 if(a==='open-home-donut-range'){openHomeDonutRangeModal();return}
 if(a==='close-home-donut-range'){closeModalLayer('homeDonutRangeModal');return}
 if(a==='toggle-home-donut'){toggleHomeDonutExpand();return}
@@ -10406,6 +10499,11 @@ document.addEventListener('click',e=>{
   if(act==='open-home-limit-sheet'){openModalLayer('homeLimitSheetModal');return}
   if(act==='open-add-action-sheet'){openModalLayer('addActionSheetModal');return}
   if(act==='open-backup-sheet'){openModalLayer('backupSheetModal');return}
+   if(act==='open-lock-sheet'){renderAppLockSheet('set');openModalLayer('appLockSheet');return}
+   if(act==='applock-save'){saveAppLockPin();return}
+   if(act==='applock-change'){renderAppLockSheet('change');return}
+   if(act==='applock-manage'){renderAppLockSheet('manage');return}
+   if(act==='applock-disable'){disableAppLock();return}
   if(act==='open-family-modal'){openFamilyModal();return}
   if(act==='close-family-modal'){closeModalLayer('familyModal');return}
   if(act==='use-quick-template'){const cmd=btn.dataset.cmd||'';if(btn.dataset.instant==='1'){addFrom('quickInput',cmd);}else{const qi=$('quickInput');if(qi){qi.value=cmd;qi.focus();pratinjau('quickInput','quickPreview');}}return}
@@ -10420,7 +10518,7 @@ $('recurringNotifToggle')?.addEventListener('change',async e=>{
   window.AruskasID.setDueNotifEnabled(e.target.checked);
   toast(e.target.checked?'Pengingat jatuh tempo diaktifkan.':'Pengingat notifikasi dimatikan.');
 });
-boot();initQuickAddRadialGesture();const startupTransactions=getTX();if(normalizePersonalIncomeCategories(startupTransactions))saveTX(startupTransactions);const initialPage=(location.hash?parseAppHash().page:null)||localStorage.getItem('aruskas_active_page')||'home';navigate(initialPage);render();checkUpdateNotice();initHistoryGuard();updateNativeHint();initInstallCard();pratinjau('quickInput','quickPreview');pratinjau('focusInput','focusPreview');initThousandsFormatter();checkShareTargetPayload();
+boot();initQuickAddRadialGesture();const startupTransactions=getTX();if(normalizePersonalIncomeCategories(startupTransactions))saveTX(startupTransactions);const __bootLayer=(location.hash?parseAppHash().layer:'');const initialPage=(location.hash?parseAppHash().page:null)||localStorage.getItem('aruskas_active_page')||'home';navigate(initialPage);render();if(__bootLayer==='quick'){window.__quickShortcut=true;if(!readAppLock()){const __fq=()=>{try{const q=$('quickInput');if(q){q.scrollIntoView({block:'center'});q.focus()}}catch(_){}};setTimeout(()=>{__fq();window.__quickShortcut=false},420)}}checkUpdateNotice();initHistoryGuard();updateNativeHint();initInstallCard();initAppLock();pratinjau('quickInput','quickPreview');pratinjau('focusInput','focusPreview');initThousandsFormatter();checkShareTargetPayload();
 function renderPaydayControls(){
   const curDay=getPaydaySetting();
   const gridEl=$('paydayCalendarGrid');
