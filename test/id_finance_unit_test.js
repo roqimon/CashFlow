@@ -52,7 +52,8 @@ test('parseBankOrQrisText: notifikasi transfer masuk terbaca sebagai pemasukan +
   assert.equal(bca.amount, 1500000);
   assert.equal(bca.title, 'Budi Santoso');
   assert.equal(bca.walletId, 'wallet-bank');
-  assert.equal(bca.formattedInput, '+Budi Santoso 1500000');
+  assert.equal(bca.date, '2026-12-18');
+  assert.equal(bca.formattedInput, '+Budi Santoso 1500000 18/12/2026');
 
   const dana = idFin.parseBankOrQrisText('DANA: Kamu menerima transfer Rp 250.000 dari Ani. Saldo kini Rp 1.250.000');
   assert.equal(dana.type, 'income');
@@ -107,6 +108,38 @@ test('parseBankOrQrisText: pengeluaran tetap pengeluaran, nominal saldo & dompet
   assert.equal(tarik.walletId, 'wallet-bank');
 
   assert.equal(idFin.parseBankOrQrisText('tidak ada nominal di sini'), null);
+});
+
+test('parseBankOrQrisText: tanggal notifikasi ikut tercatat (dd/mm/yyy, dd-mm-yyyy, "18 Des 2026", ISO)', () => {
+  const slash = idFin.parseBankOrQrisText('BCA: Transfer masuk Rp1.500.000 dari BUDI SANTOSO tgl 15/12/2026');
+  assert.equal(slash.date, '2026-12-15');
+  assert.equal(slash.formattedInput, '+Budi Santoso 1500000 15/12/2026');
+
+  const dash = idFin.parseBankOrQrisText('BRI: Transaksi debit Rp 75.000 di Indomaret tgl 14-12-2026 pukul 14:03');
+  assert.equal(dash.date, '2026-12-14');
+  assert.equal(dash.type, 'expense');
+
+  const teks = idFin.parseBankOrQrisText('DANA: Kamu menerima transfer Rp 250.000 dari Ani tgl 12 Des 2026. Saldo kini Rp 1.250.000');
+  assert.equal(teks.date, '2026-12-12');
+  assert.equal(teks.title, 'Ani');
+
+  const iso = idFin.parseBankOrQrisText('BNI: Dana masuk Rp 350.000 dari PT MAJU JAYA 2026-12-10');
+  assert.equal(iso.date, '2026-12-10');
+  assert.equal(iso.title, 'PT Maju Jaya');
+
+  // Tanggal masa depan / tidak valid diabaikan, nominal tetap terbaca.
+  const future = idFin.parseBankOrQrisText('BCA: Transfer masuk Rp 1.500.000 dari BUDI tgl 31/12/2099');
+  assert.equal(future.date, null);
+  assert.equal(future.amount, 1500000);
+  assert.equal(future.formattedInput, '+Budi 1500000');
+
+  const bad = idFin.parseBankOrQrisText('BCA: Transfer masuk Rp 1.500.000 dari BUDI tgl 32/13/2026');
+  assert.equal(bad.date, null);
+
+  // Notif tanpa tanggal tetap tanpa token tanggal.
+  const none = idFin.parseBankOrQrisText('Pembayaran QRIS Rp 45.000 di Kopi Kenangan via BCA berhasil');
+  assert.equal(none.date, null);
+  assert.equal(none.formattedInput, 'Kopi Kenangan 45000');
 });
 
 test('getPendingBillsForCycle excludes paid bills for current cycle', () => {

@@ -2153,7 +2153,7 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
 <datalist id="catOptions"></datalist>
 <script src="./ui-icons.js?v=20261023.1"></script>
 <script src="./savings-core.js?v=20261024.3"></script>
-<script src="./id-finance.js?v=20261218.1"></script>
+<script src="./id-finance.js?v=20261218.2"></script>
 <script src="./receipt-store.js?v=20261021.1"></script>
 <script src="./receipt-pdf.js?v=20261021.1"></script>
 <script src="./receipt-pdf-text.js?v=20261212.1"></script>
@@ -2191,7 +2191,7 @@ document.addEventListener('focusout',e=>{
   }
 });
 document.addEventListener('focusin',e=>{const el=e.target;if(!el||!el.matches||!el.matches('input:not([type=checkbox]):not([type=radio]),textarea,select'))return;setTimeout(()=>{if(document.activeElement!==el)return;try{const r=el.getBoundingClientRect();const vh=window.visualViewport?window.visualViewport.height:window.innerHeight;if(r.bottom>vh-10)el.scrollIntoView({block:'center',behavior:'smooth'});}catch(_){}},280);});
-const APP_VERSION='10.52', APP_RELEASE_NOTE='Notifikasi transfer masuk (BCA, DANA, OVO, dll) kini terbaca sebagai pemasukan dengan nama pengirim utuh dan dompet sesuai bank/e-wallet; nominal saldo tidak lagi tertukar dengan nominal transaksi.';
+const APP_VERSION='10.53', APP_RELEASE_NOTE='Tanggal transaksi dari notifikasi bank/e-wallet (tgl 15/12/2026, 14-12-2026, 12 Des 2026) kini ikut tercatat, bukan selalu hari ini; tanggal masa depan/tidak valid diabaikan.';
 const KEY_TX='aruskas_transactions_v4_st', KEY_SC='aruskas_shortcuts_v3_fixed', KEY_CATMEM='aruskas_catmem_v1', KEY_POCKETMEM='aruskas_pocketmem_v1', KEY_TITLEMEM='aruskas_titlemem_v1', KEY_THEME='aruskas_theme_mode_v1', KEY_CATDEL='aruskas_deleted_categories_v1', KEY_CATREC='aruskas_category_records_v1', KEY_GEMINI_API='aruskas_gemini_api_key', KEY_POCKETS='aruskas_budget_pockets_v1', KEY_POCKET_TRANSFERS='aruskas_budget_transfers_v1', KEY_FREE_BALANCE_ADJUSTMENTS='aruskas_free_balance_adjustments_v1', KEY_SAVINGS='aruskas_savings_goals_v1', KEY_SHARE_WA='aruskas_share_wa_prefs_v1', KEY_ADD_ACTION='aruskas_add_action_v1', KEY_POCKET_ORDER='aruskas_pocket_order_v1', KEY_FREE_CUSTOM_CONFIG='aruskas_free_custom_config_v1', KEY_HOME_TX_LIMIT='aruskas_home_tx_limit_v1', KEY_HOME_DONUT_RANGE='aruskas_home_donut_range_v1';
 const savingsCore=window.AruskasSavings;
 let savingsFilter='active', selectedSavingsGoalId='', editingSavingsGoalId='', editingSavingsGoalReturn='';
@@ -5612,7 +5612,10 @@ async function addFrom(inputId,overrideValue,opts={}){
     const fromVoice=!!(opts&&opts.fromVoice);
     const el=$(inputId);
     let val=overrideValue!==undefined?overrideValue:(el?el.value:'');
+    const rawBeforeSanitize=String(val||'');
     val=sanitizeBankNotificationText(val);
+    let notifInfo=null;
+    if(val!==rawBeforeSanitize&&window.AruskasID&&typeof window.AruskasID.parseBankOrQrisText==='function'){try{notifInfo=window.AruskasID.parseBankOrQrisText(rawBeforeSanitize)}catch(e){}}
     val=window.ShortcutDate?.normalizeTranscript(val)||val;
     val=convertSpokenIndonesianNumbers(val);
     val=cleanSpeechDuplicates(val);
@@ -5726,7 +5729,8 @@ async function addFrom(inputId,overrideValue,opts={}){
       const inferredW=window.AruskasID.inferWalletId(val);
       r.item.walletId=inferredW||window.AruskasID.getWallets()[0]?.id||'';
     }
-    if(opts&&opts.walletId&&window.AruskasID&&window.AruskasID.getWallets().some(w=>w.id===opts.walletId)) r.item.walletId=opts.walletId;
+    const forcedWallet=(opts&&opts.walletId)||(notifInfo&&notifInfo.walletId);
+    if(forcedWallet&&window.AruskasID&&window.AruskasID.getWallets().some(w=>w.id===forcedWallet)) r.item.walletId=forcedWallet;
     const famLedger=window.AccountSync?.getCachedFamily?.();
     if(famLedger&&($('homeFamilyToggle')?.checked||window.AruskasID?.getFamilyPrefs?.().autoShareNewTx)){
       r.item.familyLedgerId=famLedger.id;
@@ -10587,7 +10591,9 @@ function updatePasteMutasiPreview(){
   }
   box.className='pratinjau';
   const wLabel=getWalletDisplayName(parsed.walletId)||'Dompet utama';
-  box.innerHTML=`<strong>${esc(parsed.title)}</strong> · ${parsed.type==='income'?'+':'−'} ${money(parsed.amount)} · ${esc(wLabel)}`;
+  let dateTxt='';
+  if(parsed.date){const [dy,dm,dd]=parsed.date.split('-').map(Number);dateTxt=' · '+new Date(dy,dm-1,dd,12).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});}
+  box.innerHTML=`<strong>${esc(parsed.title)}</strong> · ${parsed.type==='income'?'+':'−'} ${money(parsed.amount)} · ${esc(wLabel)}${dateTxt}`;
 }
 $('pasteMutasiInput')?.addEventListener('input',updatePasteMutasiPreview);
 $('pasteMutasiSaveBtn')?.addEventListener('click',()=>{

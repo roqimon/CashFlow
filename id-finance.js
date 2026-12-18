@@ -316,7 +316,7 @@
 
     let title = '';
     if (isIncome) {
-      const senderMatch = text.match(/\b(?:dari|dr\.?)\s+(?:(?:rek(?:ening)?|akun|nama)\s+)?([A-Za-z][A-Za-z .'@_-]{1,40}?)(?=\s+(?:tgl|tanggal|pada|jam|pukul|ref|no\.?\s*ref|nomor|berhasil|sukses|saldo|cabang|ke|di|rp|idr|sebesar|sebanyak|via|melalui|lewat|dengan)\b|\s*[.,;]|\s*$)/i);
+      const senderMatch = text.match(/\b(?:dari|dr\.?)\s+(?:(?:rek(?:ening)?|akun|nama)\s+)?([A-Za-z][A-Za-z .'@_-]{1,40}?)(?=\s+(?:tgl|tanggal|pada|jam|pukul|ref|no\.?\s*ref|nomor|berhasil|sukses|saldo|cabang|ke|di|rp|idr|sebesar|sebanyak|via|melalui|lewat|dengan|\d{4}-\d{2}-\d{2}|\d{1,2}[\/-]\d{1,2}[\/-]\d{2,4})\b|\s*[.,;]|\s*$)/i);
       title = senderMatch ? titleCaseName(senderMatch[1]) : '';
       if (!title) title = 'Transfer Masuk';
     } else {
@@ -332,13 +332,41 @@
       }
     }
 
+    // Tanggal transaksi dari notif: "tgl 18/12/2026", "18-12-2026", "18 Des 2026",
+    // "2026-12-18". Ditulis dd/mm/yyyy di formattedInput karena parseInput hanya
+    // mengenali format itu (18-12-2026 dan 2026-12-18 lolos jadi bagian judul).
+    const makeDate = (y, mo, d) => {
+      y = Number(y); mo = Number(mo); d = Number(d);
+      if (y < 100) y += 2000;
+      if (!(y >= 2000 && y <= 2100 && mo >= 1 && mo <= 12 && d >= 1 && d <= 31)) return null;
+      const dt = new Date(y, mo - 1, d);
+      if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return null;
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const oldest = new Date(today); oldest.setDate(oldest.getDate() - 400);
+      if (dt > today || dt < oldest) return null;
+      const p2 = n => String(n).padStart(2, '0');
+      return { iso: `${y}-${p2(mo)}-${p2(d)}`, tok: `${p2(d)}/${p2(mo)}/${y}` };
+    };
+    let parsedDate = null;
+    const dmy = text.match(/\b(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})\b/);
+    if (dmy) parsedDate = makeDate(dmy[3], dmy[2], dmy[1]);
+    if (!parsedDate) {
+      const iso = text.match(/\b(\d{4})-(\d{1,2})-(\d{1,2})\b/);
+      if (iso) parsedDate = makeDate(iso[1], iso[2], iso[3]);
+    }
+    if (!parsedDate) {
+      const MON = { jan: 1, feb: 2, peb: 2, mar: 3, apr: 4, mei: 5, may: 5, jun: 6, jul: 7, agu: 8, agt: 8, aug: 8, sep: 9, okt: 10, oct: 10, nov: 11, des: 12, dec: 12 };
+      const txt = text.match(/\b(\d{1,2})\s+(jan|feb|peb|mar|apr|mei|may|jun|jul|agu|agt|aug|sep|okt|oct|nov|des|dec)[a-z]*\.?\s+(\d{4})\b/i);
+      if (txt) parsedDate = makeDate(txt[3], MON[txt[2].toLowerCase()], txt[1]);
+    }
     const walletId = inferWalletId(text);
     return {
       title,
       amount,
       type: isIncome ? 'income' : 'expense',
       walletId,
-      formattedInput: `${isIncome ? '+' : ''}${title} ${amount}`
+      date: parsedDate ? parsedDate.iso : null,
+      formattedInput: `${isIncome ? '+' : ''}${title} ${amount}${parsedDate ? ' ' + parsedDate.tok : ''}`
     };
   }
 
