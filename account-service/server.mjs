@@ -1,5 +1,6 @@
 import http from 'node:http';
 import fs from 'node:fs/promises';
+import { readFileSync, writeFileSync, mkdirSync, chmodSync } from 'node:fs';
 import path from 'node:path';
 import { createHash, randomBytes, randomUUID, scrypt as scryptCallback, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
@@ -207,18 +208,46 @@ function rejectReason(raw) {
 }
 const DUMMY_PASSWORD_HASH = await passwordHash('cashflow-invalid-account-password');
 
+// ---- Model AI global (diatur akun Rohim di ST/ArusKas; berlaku semua aplikasi & akun) ----
+// Urutan default: Fenrir -> AppVerse -> Sumopod. Sumopod hanya glm-5.3-flash.
+const AI_SETTING_FILE = process.env.AI_SETTING_FILE || '/var/lib/ai-model/setting.json';
+const AI_PROVIDER_ORDER = ['fenrir', 'appverse', 'sumopod'];
+const AI_PROVIDER_LABELS = { fenrir: 'Fenrir (unlimited)', appverse: 'AppVerse', sumopod: 'Sumopod' };
+const AI_PROVIDER_MODELS = {
+  fenrir: 'deepseek/deepseek-v4.1-flash',
+  appverse: 'tokenplan/deepseek-v4.1-flash-1214-censored',
+  sumopod: 'glm-5.3-flash',
+};
+function readAiModelSetting() {
+  try {
+    const raw = JSON.parse(readFileSync(AI_SETTING_FILE, 'utf8'));
+    const id = String(raw?.provider || '').toLowerCase();
+    if (AI_PROVIDER_ORDER.includes(id)) return id;
+  } catch {}
+  return 'fenrir';
+}
+function writeAiModelSetting(provider, updatedBy) {
+  mkdirSync(path.dirname(AI_SETTING_FILE), { recursive: true });
+  writeFileSync(AI_SETTING_FILE, JSON.stringify({ provider, updatedAt: new Date().toISOString(), updatedBy: updatedBy || '' }, null, 2));
+  try { chmodSync(AI_SETTING_FILE, 0o666); } catch {}
+}
 function getConfiguredAiProviders() {
-  // Aturan user: pembacaan nota & voice HANYA glm-5.3-flash dari Sumopod.
-  // Provider lain (Gemini/DeepSeek/GPT) sengaja tidak pernah dipakai.
-  if (process.env.AI_PROVIDERS_JSON) {
-    try {
-      const list = JSON.parse(process.env.AI_PROVIDERS_JSON);
-      const allowed = (Array.isArray(list) ? list : []).filter(p => p && p.apiKey && p.model === 'glm-5.3-flash'
-        && String(p.endpoint || '').replace(/\/+$/, '') === 'https://ai.sumopod.com/v1');
-      if (allowed.length) return allowed;
-    } catch {}
-  }
-  return [];
+  let sumopod = null;
+  try {
+    const list = JSON.parse(process.env.AI_PROVIDERS_JSON || '[]');
+    const found = (Array.isArray(list) ? list : []).find(p => p && p.apiKey && p.model === 'glm-5.3-flash'
+      && String(p.endpoint || '').replace(/\/+$/, '') === 'https://ai.sumopod.com/v1');
+    if (found) {
+      sumopod = { ...found, endpoint: 'https://ai.sumopod.com/v1', model: 'glm-5.3-flash', reasoningEffort: 'low', timeoutMs: found.timeoutMs || 15000 };
+    }
+  } catch {}
+  const defs = {
+    fenrir: { name: 'fenrir-deepseek', endpoint: 'http://127.0.0.1:8788/v1', apiKey: process.env.FENRIR_API_KEY || 'fenrir-local', model: AI_PROVIDER_MODELS.fenrir, reasoningEffort: 'low', timeoutMs: 20000 },
+    appverse: { name: 'appverse-deepseek', endpoint: 'https://ai.appverse.id/v1', apiKey: process.env.APPVERSE_API_KEY || '', model: AI_PROVIDER_MODELS.appverse, reasoningEffort: 'low', timeoutMs: 45000 },
+    sumopod,
+  };
+  const start = Math.max(0, AI_PROVIDER_ORDER.indexOf(readAiModelSetting()));
+  return AI_PROVIDER_ORDER.slice(start).map(id => defs[id]).filter(p => p && p.apiKey);
 }
 
 async function callUpstreamAi({ messages, max_tokens = 400, temperature = 0.1, response_format = null }) {
@@ -306,7 +335,11 @@ function estimateAiCost(providerName, modelName, usage = {}, now = new Date()) {
   const totalTokens = Number(usage?.total_tokens) || (promptTokens + outTokens);
 
   let rateHit = 0.003, rateMiss = 0.15, rateOut = 0.60;
-  if (String(modelName).includes('gpt-6-luna')) {
+  if (String(providerName).includes('fenrir')) {
+    rateHit = 0; rateMiss = 0; rateOut = 0; // paket unlimited
+  } else if (String(providerName).includes('appverse')) {
+    rateHit = 0.04; rateMiss = 0.04; rateOut = 0.12; // deepseek-v4.1-flash-1214-censored
+  } else if (String(modelName).includes('gpt-6-luna')) {
     rateHit = 0.01; rateMiss = 0.10; rateOut = 0.50;
   } else if (String(providerName).includes('sumopod') && String(modelName).includes('deepseek-flash')) {
     rateHit = 0.003; rateMiss = 0.15; rateOut = 0.60;
@@ -1067,6 +1100,24 @@ async function handle(req, res) {
       if (!account) return json(res, 401, { error: 'Silakan masuk kembali.' });
       if (req.method === 'GET') return await syncGet(account.id, res);
       if (req.method === 'POST') return await syncPost(account.id, await bodyJson(req), res);
+      return json(res, 405, { error: 'Metode tidak didukung.' });
+    }
+    if (route === 'ai-setting') {
+      const account = await currentAccount(req);
+      if (!account) return json(res, 401, { error: 'Silakan masuk kembali.' });
+      const adminEmail = String(process.env.AI_SETTING_ADMIN_EMAIL || 'roqimon@gmail.com').trim().toLowerCase();
+      const canEdit = String(account.email || '').trim().toLowerCase() === adminEmail;
+      const options = AI_PROVIDER_ORDER.map(id => ({ id, label: AI_PROVIDER_LABELS[id], model: AI_PROVIDER_MODELS[id] }));
+      if (req.method === 'GET') return json(res, 200, { provider: readAiModelSetting(), canEdit, options });
+      if (req.method === 'POST') {
+        if (!canEdit) return json(res, 403, { error: 'Pengaturan model hanya untuk akun admin.' });
+        const data = await bodyJson(req);
+        const provider = String(data.provider || '').trim().toLowerCase();
+        if (!AI_PROVIDER_ORDER.includes(provider)) return json(res, 400, { error: 'Provider tidak dikenal.' });
+        try { writeAiModelSetting(provider, `ArusKas:${account.email}`); }
+        catch { return json(res, 500, { error: 'Gagal menyimpan pengaturan model.' }); }
+        return json(res, 200, { provider });
+      }
       return json(res, 405, { error: 'Metode tidak didukung.' });
     }
     if (route === 'ai') {

@@ -360,6 +360,8 @@
     if(!user)throw new Error('Silakan masuk akun untuk melihat pengeluaran AI.');
     return serverCall(`ai-usage?days=${Math.min(90,Math.max(1,Number(days)||30))}`);
   }
+  async function aiSettingGet(){ return serverCall('ai-setting'); }
+  async function aiSettingSave(provider){ return serverCall('ai-setting',{method:'POST',body:{provider}}); }
   async function callAi(body){
     if(!user)throw new Error('Silakan masuk akun untuk menggunakan fitur AI.');
     return serverCall('ai',{method:'POST',body});
@@ -563,6 +565,6 @@
     return serverCall('ingest-token',{method:'DELETE'});
   }
   function storageDataChanged(){if(user){queueSync();saveCacheSoon()}}
-  root.AccountSync={start,transactionsChanged:noteTransactionChanges,storageDataChanged,syncNow,uploadReceipt:queueReceiptUpload,deleteReceipt:queueReceiptDelete,callAi,runAiScreen,refreshAiStatus,getAiUsage,syncFamilyLedger,getFamilyInfo,getCachedFamily:getFamilyLedgerCache,createFamilyLedger,joinFamilyLedger,leaveFamilyLedger,getIngestTokenStatus,createIngestToken,revokeIngestToken,isSignedIn:()=>!!user,currentUser:()=>user};
+  root.AccountSync={start,transactionsChanged:noteTransactionChanges,storageDataChanged,syncNow,uploadReceipt:queueReceiptUpload,deleteReceipt:queueReceiptDelete,callAi,runAiScreen,refreshAiStatus,aiSettingGet,aiSettingSave,getAiUsage,syncFamilyLedger,getFamilyInfo,getCachedFamily:getFamilyLedgerCache,createFamilyLedger,joinFamilyLedger,leaveFamilyLedger,getIngestTokenStatus,createIngestToken,revokeIngestToken,isSignedIn:()=>!!user,currentUser:()=>user};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>start().catch(error=>setMessage(error.message,'error')),{once:true});else start().catch(error=>setMessage(error.message,'error'));
 })(window);

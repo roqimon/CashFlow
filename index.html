@@ -1043,6 +1043,18 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
             <button class="primary install-card-btn" type="button" data-action="install-app" id="installCardBtn">Pasang</button>
           </section>
 
+          <div class="settings-group" id="settingsAiModelGroup" role="group" aria-labelledby="settingsGroupAiModel" style="display:none">
+            <div class="settings-group-title" id="settingsGroupAiModel">MODEL AI (ADMIN)</div>
+            <div class="settings-list">
+              <div style="padding:12px 14px">
+                <label for="aiSettingProvider" class="settings-row-sub" style="display:block;margin-bottom:6px">Dipakai ST &amp; ArusKas untuk semua akun</label>
+                <select id="aiSettingProvider" class="form-control" style="width:100%;height:44px;border-radius:12px;font-weight:700;margin-bottom:8px"></select>
+                <button id="aiSettingSaveBtn" class="primary" type="button" style="width:100%;height:44px;border-radius:12px;font-weight:800">Simpan Model</button>
+                <div id="aiSettingStatus" class="settings-row-sub" style="margin-top:8px;min-height:16px"></div>
+              </div>
+            </div>
+          </div>
+
           <section class="card backup-reminder-card" id="backupCard" hidden aria-label="Pengingat cadangan data">
             <div class="backup-reminder-head">
               <span class="backup-reminder-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="m7.5 10 4.5 4.5 4.5-4.5"/><path d="M4 19.5h16"/></svg></span>
@@ -2163,14 +2175,14 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
 <script src="./receipt-analysis.js?v=20261212.1"></script>
 <script src="./mutation-import.js?v=1"></script>
 <script src="./shortcut-date.js?v=20261212.2"></script>
-<script src="./account-client.js?v=20261218.1"></script>
+<script src="./account-client.js?v=20261219.1"></script>
 <script>
 (function(){
 'use strict';
 let deferredInstallPrompt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e;window.__deferredInstallPrompt=e;window.dispatchEvent(new Event('aruskas-install-available'));const b=document.getElementById('installBtn');if(b)b.style.display='block'});window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;window.__deferredInstallPrompt=null;window.dispatchEvent(new Event('aruskas-installed'));const b=document.getElementById('installBtn');if(b)b.style.display='none';if(typeof toast==='function')toast('ArusKas sudah dipasang di HP.')});
 if('serviceWorker' in navigator){
   navigator.serviceWorker.addEventListener('controllerchange',()=>{/* do not auto reload on background controller change */});
-  window.addEventListener('load',()=>{if(window.__APP_CONFIG__&&window.__APP_CONFIG__.NATIVE)return;navigator.serviceWorker.register('./sw.js?v=20261219.1').then(reg=>{reg.update()}).catch(()=>{})});
+  window.addEventListener('load',()=>{if(window.__APP_CONFIG__&&window.__APP_CONFIG__.NATIVE)return;navigator.serviceWorker.register('./sw.js?v=20261219.2').then(reg=>{reg.update()}).catch(()=>{})});
 }
 if(window.visualViewport){
   const onVPChange=()=>{
@@ -2191,7 +2203,7 @@ document.addEventListener('focusout',e=>{
   }
 });
 document.addEventListener('focusin',e=>{const el=e.target;if(!el||!el.matches||!el.matches('input:not([type=checkbox]):not([type=radio]),textarea,select'))return;setTimeout(()=>{if(document.activeElement!==el)return;try{const r=el.getBoundingClientRect();const vh=window.visualViewport?window.visualViewport.height:window.innerHeight;if(r.bottom>vh-10)el.scrollIntoView({block:'center',behavior:'smooth'});}catch(_){}},280);});
-const APP_VERSION='10.54', APP_RELEASE_NOTE='Dukungan kemasan APK Android: akun/AI tersambung ke server produksi lewat token, plus jembatan native untuk unduh cadangan, cetak PDF, notifikasi pengingat, dan bagikan WhatsApp.';
+const APP_VERSION='10.55', APP_RELEASE_NOTE='Pemilih model AI global khusus akun Rohim (Fenrir -> AppVerse -> Sumopod) yang berlaku untuk ST & ArusKas semua akun.';
 const KEY_TX='aruskas_transactions_v4_st', KEY_SC='aruskas_shortcuts_v3_fixed', KEY_CATMEM='aruskas_catmem_v1', KEY_POCKETMEM='aruskas_pocketmem_v1', KEY_TITLEMEM='aruskas_titlemem_v1', KEY_THEME='aruskas_theme_mode_v1', KEY_CATDEL='aruskas_deleted_categories_v1', KEY_CATREC='aruskas_category_records_v1', KEY_GEMINI_API='aruskas_gemini_api_key', KEY_POCKETS='aruskas_budget_pockets_v1', KEY_POCKET_TRANSFERS='aruskas_budget_transfers_v1', KEY_FREE_BALANCE_ADJUSTMENTS='aruskas_free_balance_adjustments_v1', KEY_SAVINGS='aruskas_savings_goals_v1', KEY_SHARE_WA='aruskas_share_wa_prefs_v1', KEY_ADD_ACTION='aruskas_add_action_v1', KEY_POCKET_ORDER='aruskas_pocket_order_v1', KEY_FREE_CUSTOM_CONFIG='aruskas_free_custom_config_v1', KEY_HOME_TX_LIMIT='aruskas_home_tx_limit_v1', KEY_HOME_DONUT_RANGE='aruskas_home_donut_range_v1';
 const savingsCore=window.AruskasSavings;
 let savingsFilter='active', selectedSavingsGoalId='', editingSavingsGoalId='', editingSavingsGoalReturn='';
@@ -3569,7 +3581,35 @@ function weekNum(d){const s=startWeek(d);const y=new Date(s.getFullYear(),0,1);r
 function inRange(t,s,e){const x=new Date(t.createdAt).getTime();return x>=s.getTime()&&x<=e.getTime()} function sorted(a){return [...a].sort((x,y)=>new Date(y.createdAt)-new Date(x.createdAt))}
 function appHash(p=page,layer=''){return '#'+(p||'home')+(layer?'/'+layer:'')}
 function parseAppHash(){const raw=location.hash.replace(/^#/,'');const parts=raw.split('/').filter(Boolean);return{page:parts[0]||'home',layer:parts[1]||''}}
-function navigate(p,updateHistory=true){const prevPage=page;if(selectMode)exitSelectMode();if(pocketSelectMode)exitPocketSelectMode();if(scSelectMode)exitScSelectMode();if(typeof catSelectMode !== 'undefined' && catSelectMode) exitCatSelectMode();if(p==='shortcut')p='settings';if(!document.querySelector(`[data-page="${p}"]`))p='home';page=p;try{localStorage.setItem('aruskas_active_page',p)}catch(e){}document.querySelectorAll('.page').forEach(el=>el.classList.toggle('active',el.dataset.page===p));const activeNav=(p==='savings'||p==='home')?'home':p;document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('active',b.dataset.nav===activeNav||(b.dataset.nav==='settings'&&(p==='settings'||p==='shortcut'))));const meta={home:['Beranda','Ringkasan dan input cepat'],transactions:['Transaksi','Daftar lengkap, rincian, ubah, dan saring'],add:['Tambah','Input fokus satu baris'],report:['Laporan','Diagram porsi dan tren arus kas'],settings:['Pengaturan',''],shortcut:['Pengaturan',''],savings:['Tabungan','Pantau tujuan dan setoranmu']}[p]||['Beranda','Ringkasan'];document.querySelector('.topbar')?.classList.toggle('report-centered',p==='report'||p==='transactions'||p==='settings');document.querySelector('.topbar')?.classList.toggle('home-topbar',p==='home');$('pageTitle').textContent=meta[0];$('pageSubtitle').textContent=meta[1];$('settingsUpdateButton')?.toggleAttribute('hidden',p!=='settings');if(p==='home'){activeInputDestination='auto';txFilter={type:'all',search:'',category:'',start:null,end:null,source:'all',session:null,pocket:null};}if(p==='settings'){renderThemeControls();renderAddClickActionControls();renderHomeTxLimitControls();updateNativeHint();updateInstallCard();updateAppLockLabel();updateReminderLabel();updateBackupReminder();if($('geminiApiKeyInput'))$('geminiApiKeyInput').value=getGeminiApiKey();}document.querySelectorAll('#typeFilter button').forEach(b=>b.classList.toggle('active',b.dataset.type===txFilter.type));document.querySelectorAll('#sourceFilter button').forEach(b=>b.classList.toggle('active',b.dataset.source===txFilter.source));render();if(p==='add'){syncSaveState('focusInput');setTimeout(()=>$('focusInput')?.focus({preventScroll:true}),80);}if(updateHistory&&prevPage!==p){pageStack.push(prevPage);try{if(p==='home')history.pushState({app:true,page:'home',guard:true},'',appHash('home','guard'));else history.pushState({app:true,page:p},'',appHash(p))}catch{}}updateBackButton()}
+let aiSettingOptions=[];
+function renderAiSettingData(data){
+  const group=$('settingsAiModelGroup'); if(!group) return;
+  if(!data?.canEdit){ group.style.display='none'; return; }
+  group.style.display='';
+  aiSettingOptions=Array.isArray(data.options)?data.options:[];
+  const sel=$('aiSettingProvider');
+  if(sel && aiSettingOptions.length){ sel.innerHTML=aiSettingOptions.map(o=>`<option value="${esc(o.id)}">${esc(o.label)} — ${esc(o.model)}</option>`).join(''); sel.value=data.provider||'fenrir'; }
+  if($('aiSettingStatus')) $('aiSettingStatus').textContent='Berlaku untuk ST & ArusKas semua akun.';
+}
+async function loadAiSettingPanel(){
+  try{
+    if(!window.AccountSync?.aiSettingGet){ return; }
+    const data=await window.AccountSync.aiSettingGet();
+    renderAiSettingData(data);
+  }catch(e){ const g=$('settingsAiModelGroup'); if(g) g.style.display='none'; }
+}
+document.getElementById('aiSettingSaveBtn')?.addEventListener('click', async()=>{
+  const sel=$('aiSettingProvider'); const st=$('aiSettingStatus');
+  if(!sel||!window.AccountSync?.aiSettingSave) return;
+  if(st) st.textContent='Menyimpan...';
+  try{
+    const r=await window.AccountSync.aiSettingSave(sel.value);
+    const label=(aiSettingOptions.find(o=>o.id===(r?.provider||sel.value))||{}).label||sel.value;
+    if(st) st.textContent='Tersimpan: model aktif '+label+'. Berlaku untuk ST & ArusKas semua akun.';
+  }catch(e){ if(st) st.textContent='Gagal menyimpan: '+(e?.message||'coba lagi'); }
+});
+window.addEventListener('load',()=>setTimeout(()=>{try{loadAiSettingPanel();}catch(e){}},1500));
+function navigate(p,updateHistory=true){const prevPage=page;if(selectMode)exitSelectMode();if(pocketSelectMode)exitPocketSelectMode();if(scSelectMode)exitScSelectMode();if(typeof catSelectMode !== 'undefined' && catSelectMode) exitCatSelectMode();if(p==='shortcut')p='settings';if(p==='settings')setTimeout(()=>{try{loadAiSettingPanel();}catch(e){}},0);if(!document.querySelector(`[data-page="${p}"]`))p='home';page=p;try{localStorage.setItem('aruskas_active_page',p)}catch(e){}document.querySelectorAll('.page').forEach(el=>el.classList.toggle('active',el.dataset.page===p));const activeNav=(p==='savings'||p==='home')?'home':p;document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('active',b.dataset.nav===activeNav||(b.dataset.nav==='settings'&&(p==='settings'||p==='shortcut'))));const meta={home:['Beranda','Ringkasan dan input cepat'],transactions:['Transaksi','Daftar lengkap, rincian, ubah, dan saring'],add:['Tambah','Input fokus satu baris'],report:['Laporan','Diagram porsi dan tren arus kas'],settings:['Pengaturan',''],shortcut:['Pengaturan',''],savings:['Tabungan','Pantau tujuan dan setoranmu']}[p]||['Beranda','Ringkasan'];document.querySelector('.topbar')?.classList.toggle('report-centered',p==='report'||p==='transactions'||p==='settings');document.querySelector('.topbar')?.classList.toggle('home-topbar',p==='home');$('pageTitle').textContent=meta[0];$('pageSubtitle').textContent=meta[1];$('settingsUpdateButton')?.toggleAttribute('hidden',p!=='settings');if(p==='home'){activeInputDestination='auto';txFilter={type:'all',search:'',category:'',start:null,end:null,source:'all',session:null,pocket:null};}if(p==='settings'){renderThemeControls();renderAddClickActionControls();renderHomeTxLimitControls();updateNativeHint();updateInstallCard();updateAppLockLabel();updateReminderLabel();updateBackupReminder();if($('geminiApiKeyInput'))$('geminiApiKeyInput').value=getGeminiApiKey();}document.querySelectorAll('#typeFilter button').forEach(b=>b.classList.toggle('active',b.dataset.type===txFilter.type));document.querySelectorAll('#sourceFilter button').forEach(b=>b.classList.toggle('active',b.dataset.source===txFilter.source));render();if(p==='add'){syncSaveState('focusInput');setTimeout(()=>$('focusInput')?.focus({preventScroll:true}),80);}if(updateHistory&&prevPage!==p){pageStack.push(prevPage);try{if(p==='home')history.pushState({app:true,page:'home',guard:true},'',appHash('home','guard'));else history.pushState({app:true,page:p},'',appHash(p))}catch{}}updateBackButton()}
 function currentHistoryPage(){return page||'home'}
 function ensureHomeHistoryGuard(){if(page!=='home')return;try{const st=history.state||{};if(st.app&&st.page==='home'&&st.guard&&!st.layer)return;if(st.page!=='home'||st.layer){history.replaceState({app:true,page:'home',root:true},'',appHash('home'))}history.pushState({app:true,page:'home',guard:true},'',appHash('home','guard'))}catch(e){}}
 function initHistoryGuard(){try{const cur=page||'home';if(cur==='home'){history.replaceState({app:true,page:'home',root:true},'',appHash('home'));history.pushState({app:true,page:'home',guard:true},'',appHash('home','guard'));}else{history.replaceState({app:true,page:cur},'',appHash(cur));}}catch(e){}}
