@@ -1045,7 +1045,7 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
 
           <div class="settings-group" id="settingsAiModelGroup" role="group" aria-labelledby="settingsGroupAiModel" style="display:none">
             <div class="settings-group-title" id="settingsGroupAiModel">MODEL AI (ADMIN)</div>
-            <div class="settings-list">
+            <div class="settings-list" style="overflow:visible; position:relative; z-index:5">
               <div style="padding:12px 14px">
                 <label for="aiSettingProvider" class="settings-row-sub" style="display:block;margin-bottom:6px">Dipakai ST &amp; ArusKas untuk semua akun</label>
                 <div style="margin-bottom:10px"><select id="aiSettingProvider" class="form-control" style="width:100%;height:44px;border-radius:12px;font-weight:700"></select></div>
@@ -2182,7 +2182,7 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
 let deferredInstallPrompt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e;window.__deferredInstallPrompt=e;window.dispatchEvent(new Event('aruskas-install-available'));const b=document.getElementById('installBtn');if(b)b.style.display='block'});window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;window.__deferredInstallPrompt=null;window.dispatchEvent(new Event('aruskas-installed'));const b=document.getElementById('installBtn');if(b)b.style.display='none';if(typeof toast==='function')toast('ArusKas sudah dipasang di HP.')});
 if('serviceWorker' in navigator){
   navigator.serviceWorker.addEventListener('controllerchange',()=>{/* do not auto reload on background controller change */});
-  window.addEventListener('load',()=>{if(window.__APP_CONFIG__&&window.__APP_CONFIG__.NATIVE)return;navigator.serviceWorker.register('./sw.js?v=20261219.4').then(reg=>{reg.update()}).catch(()=>{})});
+  window.addEventListener('load',()=>{if(window.__APP_CONFIG__&&window.__APP_CONFIG__.NATIVE)return;navigator.serviceWorker.register('./sw.js?v=20261219.5').then(reg=>{reg.update()}).catch(()=>{})});
 }
 if(window.visualViewport){
   const onVPChange=()=>{
@@ -2203,7 +2203,7 @@ document.addEventListener('focusout',e=>{
   }
 });
 document.addEventListener('focusin',e=>{const el=e.target;if(!el||!el.matches||!el.matches('input:not([type=checkbox]):not([type=radio]),textarea,select'))return;setTimeout(()=>{if(document.activeElement!==el)return;try{const r=el.getBoundingClientRect();const vh=window.visualViewport?window.visualViewport.height:window.innerHeight;if(r.bottom>vh-10)el.scrollIntoView({block:'center',behavior:'smooth'});}catch(_){}},280);});
-const APP_VERSION='10.57', APP_RELEASE_NOTE='Pemilih model AI global (khusus akun Rohim) tampil rapi: label pilihan langsung terbaca dan kartu admin tidak tersembunyi.';
+const APP_VERSION='10.58', APP_RELEASE_NOTE='Pemilih model AI global (khusus akun Rohim) tampil rapi: label pilihan langsung terbaca dan kartu admin tidak tersembunyi.';
 const KEY_TX='aruskas_transactions_v4_st', KEY_SC='aruskas_shortcuts_v3_fixed', KEY_CATMEM='aruskas_catmem_v1', KEY_POCKETMEM='aruskas_pocketmem_v1', KEY_TITLEMEM='aruskas_titlemem_v1', KEY_THEME='aruskas_theme_mode_v1', KEY_CATDEL='aruskas_deleted_categories_v1', KEY_CATREC='aruskas_category_records_v1', KEY_GEMINI_API='aruskas_gemini_api_key', KEY_POCKETS='aruskas_budget_pockets_v1', KEY_POCKET_TRANSFERS='aruskas_budget_transfers_v1', KEY_FREE_BALANCE_ADJUSTMENTS='aruskas_free_balance_adjustments_v1', KEY_SAVINGS='aruskas_savings_goals_v1', KEY_SHARE_WA='aruskas_share_wa_prefs_v1', KEY_ADD_ACTION='aruskas_add_action_v1', KEY_POCKET_ORDER='aruskas_pocket_order_v1', KEY_FREE_CUSTOM_CONFIG='aruskas_free_custom_config_v1', KEY_HOME_TX_LIMIT='aruskas_home_tx_limit_v1', KEY_HOME_DONUT_RANGE='aruskas_home_donut_range_v1';
 const savingsCore=window.AruskasSavings;
 let savingsFilter='active', selectedSavingsGoalId='', editingSavingsGoalId='', editingSavingsGoalReturn='';
