@@ -2170,7 +2170,7 @@ body.keyboard-open .nav{opacity:0!important;pointer-events:none!important;transf
 let deferredInstallPrompt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e;window.__deferredInstallPrompt=e;window.dispatchEvent(new Event('aruskas-install-available'));const b=document.getElementById('installBtn');if(b)b.style.display='block'});window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;window.__deferredInstallPrompt=null;window.dispatchEvent(new Event('aruskas-installed'));const b=document.getElementById('installBtn');if(b)b.style.display='none';if(typeof toast==='function')toast('ArusKas sudah dipasang di HP.')});
 if('serviceWorker' in navigator){
   navigator.serviceWorker.addEventListener('controllerchange',()=>{/* do not auto reload on background controller change */});
-  window.addEventListener('load',()=>{if(window.__APP_CONFIG__&&window.__APP_CONFIG__.NATIVE)return;navigator.serviceWorker.register('./sw.js?v=20261207.6').then(reg=>{reg.update()}).catch(()=>{})});
+  window.addEventListener('load',()=>{if(window.__APP_CONFIG__&&window.__APP_CONFIG__.NATIVE)return;navigator.serviceWorker.register('./sw.js?v=20261219.1').then(reg=>{reg.update()}).catch(()=>{})});
 }
 if(window.visualViewport){
   const onVPChange=()=>{
@@ -5865,7 +5865,7 @@ function pratinjau(inputId,boxId){
     box.innerHTML=`<div class="focus-preview-row"><span class="focus-preview-icon">${renderIcon(item.icon)}</span><div class="focus-preview-copy"><small>${item.type==='income'?'↑ Pemasukan':'↓ Pengeluaran'} · ${esc(item.category)}${destBadge}${dateBadge}</small><strong>${esc(item.title)}</strong></div><strong class="focus-preview-amount">${item.type==='income'?'+':'−'} ${money(item.amount)}</strong></div>${splitNote}${storeTip}`;
   }else{
     box.removeAttribute('data-type');
-    const hasKey=!!getGeminiApiKey();
+    const hasKey=!!(hasConfiguredCustomAi()||getGeminiApiKey());
     const aiBtnHtml=hasKey?`<button type="button" class="tag-btn" data-action="ai-fix" data-target="${inputId}" style="margin-left:8px;padding:3px 9px;font-size:11.5px;font-weight:800;border-radius:999px;background:var(--green);color:#fff;border:none;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:4px">✨ Rapikan AI</button>`:'';
     box.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;gap:6px"><span>${esc(r.msg)}${destBadge}${dateBadge}</span>${aiBtnHtml}</div>${splitNote}${storeTip}`;
   }
@@ -6014,12 +6014,8 @@ let confirmResolve=null;function confirmBox({title='Konfirmasi',message='Lanjutk
 function resolveConfirm(ok){if(!confirmResolve)return;if(confirmVoiceRecognition){try{confirmVoiceRecognition.abort()}catch(e){}confirmVoiceRecognition=null}closeModalLayer('confirmModal');const resolve=confirmResolve;confirmResolve=null;resolve(!!ok)}
 
 function getGeminiApiKeys(){
-  const custom = localStorage.getItem(KEY_GEMINI_API) || '';
-  const fromConfig = Array.isArray(window.__APP_CONFIG__?.GEMINI_API_KEYS)
-    ? window.__APP_CONFIG__.GEMINI_API_KEYS
-    : (window.__APP_CONFIG__?.GEMINI_API_KEY ? [window.__APP_CONFIG__.GEMINI_API_KEY] : []);
-  const rawList = custom ? custom.split(/[\n,]+/).map(k=>k.trim()).filter(Boolean) : fromConfig;
-  return Array.from(new Set(rawList.map(k=>k.trim()).filter(Boolean)));
+  // Gemini dinonaktifkan: AI hanya lewat server akun (Sumopod glm-5.3-flash).
+  return [];
 }
 
 function getGeminiApiKey(){
@@ -6136,50 +6132,9 @@ async function callGeminiWithRollingKeys(payload){
         console.warn('[ArusKas] Custom AI fetch error:', provider.name || provider.model, lastCustomErr);
       }
     }
-    if(lastCustomErr && !getGeminiApiKeys().length){
-      throw lastCustomErr;
-    }
+    if(lastCustomErr) throw lastCustomErr;
   }
-  const keys = getGeminiApiKeys();
-  if(!keys.length){
-    throw new Error('Kunci Gemini API belum diisi');
-  }
-  const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent';
-  let lastError = null;
-
-  const startedAt = Date.now();
-  for(let i = 0; i < keys.length; i++){
-    const apiKey = keys[i];
-    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    const timeoutId = controller ? setTimeout(() => controller.abort(), 10000) : null;
-    try {
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-        body: JSON.stringify(payload),
-        signal: controller ? controller.signal : undefined
-      });
-      if(timeoutId) clearTimeout(timeoutId);
-      if(res.ok){
-        return await res.json();
-      }
-      const errText = await res.text();
-      lastError = new Error(`Gemini API (${i+1}/${keys.length}) error (${res.status}): ${errText}`);
-      console.warn('[ArusKas] Gemini key failed:', i + 1, res.status, errText);
-      if(i < keys.length - 1){
-        console.info('[ArusKas] Auto-rolling ke Gemini API Key berikutnya...', i + 2);
-        continue;
-      }
-    } catch(networkErr){
-      if(timeoutId) clearTimeout(timeoutId);
-      lastError = networkErr && networkErr.name === 'AbortError'
-        ? new Error('Koneksi ke Gemini API timeout (>10 detik).')
-        : networkErr;
-      console.warn('[ArusKas] Gemini fetch network error with key', i + 1, networkErr);
-      if(i < keys.length - 1 && (Date.now() - startedAt) < 20000) continue;
-    }
-  }
-  throw lastError || new Error('Semua Gemini API Key gagal diproses.');
+  throw new Error('Layanan AI hanya lewat server akun (Sumopod glm-5.3-flash). Masuk akun dulu.');
 }
 
 function saveDirectTransaction(txData){
@@ -6551,7 +6506,7 @@ async function triggerAiCorrection(inputId){
   if(box){
     box.className='pratinjau';
     box.style.display='block';
-    box.innerHTML='<div style="display:flex;align-items:center;gap:8px"><span>✨</span><span>Menganalisa & mengoreksi via Gemini AI...</span></div>';
+    box.innerHTML='<div style="display:flex;align-items:center;gap:8px"><span>✨</span><span>Menganalisa & mengoreksi via AI...</span></div>';
   }
   try {
     const res=await aiCorrectTransactionText(rawText, apiKey);
@@ -7660,9 +7615,9 @@ async function executeReceiptAiScan(file, apiKey, options){
     if(statusBox){
       const rawMsg = String(err && err.message ? err.message : err || '').trim();
       let reason = 'Gagal membaca detail struk secara otomatis.';
-      if(/429|quota|resource_exhausted/i.test(rawMsg)) reason = 'Kuota Gemini API habis (429).';
-      else if(/401|403|api[_ ]?key|permission|unauthenticated/i.test(rawMsg)) reason = 'Kunci Gemini API tidak valid atau ditolak.';
-      else if(/404|not found/i.test(rawMsg)) reason = 'Model Gemini tidak ditemukan (404).';
+      if(/429|quota|resource_exhausted/i.test(rawMsg)) reason = 'Kuota layanan AI habis (429).';
+      else if(/401|403|api[_ ]?key|permission|unauthenticated/i.test(rawMsg)) reason = 'Kunci layanan AI tidak valid atau ditolak.';
+      else if(/404|not found/i.test(rawMsg)) reason = 'Model AI tidak ditemukan (404).';
       else if(rawMsg) reason = rawMsg.slice(0, 140);
       statusBox.className='pratinjau';
       statusBox.innerHTML=`📝 <strong>Nota belum terbaca otomatis.</strong> <small class="muted" style="display:block;margin-top:2px">Alasan: ${esc(reason)} Silakan masukkan nominal di bawah untuk mencatat langsung:</small>`;

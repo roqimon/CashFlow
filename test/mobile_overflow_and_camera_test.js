@@ -38,11 +38,11 @@ assert.ok(/aruskas-pwa-v(?:3[1-9]|[4-9]\d)/.test(sw), 'sw.js must be bumped to v
 assert.ok(/sw\.js\?v=\d{8}\.\d+/.test(html), 'index.html must register a versioned sw.js URL');
 console.log('✔ Service Worker cache version verified');
 
-console.log('--- Test 6: Gemini Receipt AI Scanner Configuration ---');
-assert.ok(html.includes("models/gemini-3.5-flash-lite:generateContent"), 'must use gemini-3.5-flash-lite endpoint');
-assert.ok(html.includes("window.__APP_CONFIG__.GEMINI_API_KEY"), 'must support external config API key');
+console.log('--- Test 6: Receipt AI Scanner lewat server (Sumopod glm-5.3-flash) ---');
+assert.ok(!html.includes("generativelanguage.googleapis.com"), 'tidak boleh memanggil Gemini langsung');
 assert.ok(html.includes("responseMimeType:'application/json'"), 'must specify responseMimeType application/json');
-console.log('✔ Gemini AI receipt scanner configuration verified');
+assert.ok(html.includes("window.AccountSync.callAi"), 'AI harus lewat proxy server akun');
+console.log('✔ Receipt AI scanner via server verified');
 
 console.log('--- Test 7: Mobile Layout Flexbox & Safe Render Safeguards ---');
 assert.ok(html.includes("display:flex!important;flex-direction:column!important;overflow:hidden!important"), 'mobile phone container must use column flexbox to pin nav bar');

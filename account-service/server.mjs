@@ -208,44 +208,17 @@ function rejectReason(raw) {
 const DUMMY_PASSWORD_HASH = await passwordHash('cashflow-invalid-account-password');
 
 function getConfiguredAiProviders() {
+  // Aturan user: pembacaan nota & voice HANYA glm-5.3-flash dari Sumopod.
+  // Provider lain (Gemini/DeepSeek/GPT) sengaja tidak pernah dipakai.
   if (process.env.AI_PROVIDERS_JSON) {
     try {
       const list = JSON.parse(process.env.AI_PROVIDERS_JSON);
-      if (Array.isArray(list) && list.length) return list.filter(p => p && p.endpoint && p.apiKey && p.model);
+      const allowed = (Array.isArray(list) ? list : []).filter(p => p && p.apiKey && p.model === 'glm-5.3-flash'
+        && String(p.endpoint || '').replace(/\/+$/, '') === 'https://ai.sumopod.com/v1');
+      if (allowed.length) return allowed;
     } catch {}
   }
-  const providers = [];
-  if (process.env.DEEPSEEK_API_KEY) {
-    providers.push({
-      name: 'deepseek-official',
-      endpoint: 'https://api.deepseek.com/v1',
-      apiKey: process.env.DEEPSEEK_API_KEY,
-      model: 'deepseek-flash',
-      thinkingDisabled: true,
-      timeoutMs: 12000
-    });
-  }
-  if (process.env.SUMOPOD_API_KEY) {
-    providers.push(
-      {
-        name: 'sumopod-gpt-6-luna',
-        endpoint: 'https://ai.sumopod.com/v1',
-        apiKey: process.env.SUMOPOD_API_KEY,
-        model: 'gpt-6-luna',
-        reasoningEffort: 'none',
-        timeoutMs: 10000
-      },
-      {
-        name: 'sumopod-deepseek-flash',
-        endpoint: 'https://ai.sumopod.com/v1',
-        apiKey: process.env.SUMOPOD_API_KEY,
-        model: 'deepseek-flash',
-        reasoningEffort: 'none',
-        timeoutMs: 12000
-      }
-    );
-  }
-  return providers;
+  return [];
 }
 
 async function callUpstreamAi({ messages, max_tokens = 400, temperature = 0.1, response_format = null }) {
